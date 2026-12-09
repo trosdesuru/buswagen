@@ -6,8 +6,8 @@
     "dev": "next dev --turbopack -H 0.0.0.0 -p 3000",
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 3000",
-    "lint": "tsc --noEmit",
-    "typecheck": "tsc --noEmit"
+    "lint": "NODE_OPTIONS='--max-old-space-size=1024' tsc --noEmit",
+    "typecheck": "NODE_OPTIONS='--max-old-space-size=1024' tsc --noEmit"
   },
   "dependencies": {
     "next": "^15.1.6",

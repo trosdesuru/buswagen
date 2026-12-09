@@ -4,7 +4,7 @@ WORKDIR /app
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN chown -R node:node /app
+RUN mkdir -p /app/.next /app/node_modules && chown -R node:node /app
 
 USER node
 
