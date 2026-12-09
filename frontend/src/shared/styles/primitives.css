@@ -187,8 +187,8 @@
     /* ------------------------------------------------------------------------
      4. TYPOGRAPHY — Familias, Pesos, Tamaños e Interlineados
      ------------------------------------------------------------------------ */
-    --font-sans: "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-alt: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: var(--font-google-alexandria), "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-alt: var(--font-google-poppins), "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
 
     --font-weight-light: 300;
     --font-weight-regular: 400;
