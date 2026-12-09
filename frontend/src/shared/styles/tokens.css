@@ -1,0 +1,295 @@
+/* ==========================================================================
+   Buswagen Design System — Tokens sincronizados desde Figma
+   Colecciones: Primitives · Semantic-Tokens (Light / Dark) · Tokens (px)
+   ========================================================================== */
+
+:root {
+    /* ------------------------------------------------------------------------
+     1. PRIMITIVES — Colores Base y Escalas
+     ------------------------------------------------------------------------ */
+    --color-core-black: #000000;
+    --color-core-white: #ffffff;
+
+    /* Gray */
+    --color-gray-50: #f4f4f4;
+    --color-gray-100: #e8e8e8;
+    --color-gray-200: #cbcbcb;
+    --color-gray-300: #b0b0b0;
+    --color-gray-400: #999999;
+    --color-gray-500: #7a7a7a;
+    --color-gray-600: #707070;
+    --color-gray-700: #666666;
+    --color-gray-800: #595959;
+    --color-gray-900: #3d3d3d;
+    --color-gray-950: #292929;
+
+    /* Blue (Operativo / Disponible / Acento) */
+    --color-blue-50: #9cd2f3;
+    --color-blue-100: #74bce9;
+    --color-blue-200: #59ace0;
+    --color-blue-300: #4b9ed2;
+    --color-blue-400: #4293c5;
+    --color-blue-500: #3784b3;
+    --color-blue-600: #2e76a2;
+    --color-blue-700: #266c98;
+    --color-blue-800: #1e5c82;
+    --color-blue-900: #154b6d;
+    --color-blue-950: #103c58;
+
+    /* Green (Asignado / Correcto) */
+    --color-green-5: #d7f3b5;
+    --color-green-100: #bbe883;
+    --color-green-200: #99cf58;
+    --color-green-300: #8dc648;
+    --color-green-400: #96d746;
+    --color-green-500: #83c434;
+    --color-green-600: #6ca724;
+    --color-green-700: #639f1a;
+    --color-green-800: #528217;
+    --color-green-900: #3e6310;
+    --color-green-950: #2f5007;
+
+    /* Red (Conflicto / Cancelado / Taller) */
+    --color-red-50: #f15d75;
+    --color-red-100: #e65069;
+    --color-red-200: #d04159;
+    --color-red-300: #ba334a;
+    --color-red-400: #a42238;
+    --color-red-500: #911d30;
+    --color-red-600: #801023;
+    --color-red-700: #6f0e1e;
+    --color-red-800: #590916;
+    --color-red-900: #4e0612;
+    --color-red-950: #3f040e;
+
+    /* Yellow & Orange (Pendiente / Aviso / Retraso) */
+    --color-yellow-50: #fff6a5;
+    --color-yellow-100: #f8ed8d;
+    --color-yellow-200: #e3d767;
+    --color-yellow-300: #cfc16e;
+    --color-yellow-400: #c3b748;
+    --color-yellow-500: #b3a73a;
+    --color-yellow-600: #9b9135;
+    --color-yellow-700: #82781f;
+    --color-yellow-800: #686013;
+    --color-yellow-900: #514a0c;
+    --color-yellow-950: #393408;
+
+    --color-orange-50: #fae4a8;
+    --color-orange-100: #f6dc96;
+    --color-orange-200: #eecc6e;
+    --color-orange-300: #e6c464;
+    --color-orange-400: #dab346;
+    --color-orange-500: #c29d37;
+    --color-orange-600: #b49232;
+    --color-orange-700: #9f7e20;
+    --color-orange-800: #967721;
+    --color-orange-900: #775c0e;
+    --color-orange-950: #6c5618;
+
+    /* Brown (Descanso / Relevo) */
+    --color-brown-100: #fad5b9;
+    --color-brown-200: #eec3a2;
+    --color-brown-300: #dfaf8a;
+    --color-brown-400: #cb966d;
+
+    /* Overlays */
+    --color-overlay-white-5: rgba(255, 255, 255, 0.05);
+    --color-overlay-white-10: rgba(255, 255, 255, 0.1);
+    --color-overlay-white-20: rgba(255, 255, 255, 0.2);
+    --color-overlay-white-40: rgba(255, 255, 255, 0.4);
+    --color-overlay-white-80: rgba(255, 255, 255, 0.8);
+    --color-overlay-white-95: rgba(255, 255, 255, 0.95);
+
+    --color-overlay-black-5: rgba(0, 0, 0, 0.05);
+    --color-overlay-black-10: rgba(0, 0, 0, 0.1);
+    --color-overlay-black-20: rgba(0, 0, 0, 0.2);
+    --color-overlay-black-40: rgba(0, 0, 0, 0.4);
+    --color-overlay-black-60: rgba(0, 0, 0, 0.6);
+    --color-overlay-black-80: rgba(0, 0, 0, 0.8);
+
+    --color-overlay-green-10: rgba(131, 196, 52, 0.1);
+    --color-overlay-green-20: rgba(131, 196, 52, 0.2);
+    --color-overlay-blue-10: rgba(55, 132, 179, 0.1);
+    --color-overlay-blue-20: rgba(55, 132, 179, 0.2);
+    --color-overlay-red-10: rgba(186, 51, 74, 0.1);
+    --color-overlay-red-20: rgba(186, 51, 74, 0.2);
+    --color-overlay-orange-10: rgba(218, 179, 70, 0.1);
+    --color-overlay-orange-20: rgba(218, 179, 70, 0.2);
+
+    /* ------------------------------------------------------------------------
+     2. TOKENS — Tipografía, Espaciado, Radios y Sombras
+     ------------------------------------------------------------------------ */
+    --font-family-font-base: "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-family-font-secondary: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+
+    /* Spacing */
+    --spacing-micro-ui-zero: 0px;
+    --spacing-micro-ui-4xs: 2px;
+    --spacing-micro-ui-3xs: 4px;
+    --spacing-micro-ui-2xs: 6px;
+    --spacing-micro-ui-xs: 8px;
+    --spacing-base-ui-sm: 12px;
+    --spacing-base-ui-md: 16px;
+    --spacing-base-ui-lg: 24px;
+    --spacing-macro-ui-xl: 32px;
+    --spacing-macro-ui-2xl: 48px;
+    --spacing-macro-ui-3xl: 64px;
+    --spacing-macro-ui-4xl: 80px;
+    --spacing-macro-ui-5xl: 96px;
+    --spacing-macro-ui-6xl: 128px;
+
+    /* Sizes */
+    --size-3xs: 8px;
+    --size-2xs: 10px;
+    --size-xs: 12px;
+    --size-sm: 14px;
+    --size-base: 16px;
+    --size-lg: 18px;
+    --size-xl: 20px;
+    --size-2xl: 24px;
+    --size-3xl: 30px;
+    --size-4xl: 36px;
+    --size-5xl: 48px;
+    --size-6xl: 64px;
+    --size-7xl: 72px;
+    --size-8xl: 96px;
+
+    /* Line Heights */
+    --line-height-12: 12px;
+    --line-height-16: 16px;
+    --line-height-18: 18px;
+    --line-height-20: 20px;
+    --line-height-24: 24px;
+    --line-height-28: 28px;
+    --line-height-32: 32px;
+    --line-height-36: 36px;
+    --line-height-42: 42px;
+
+    /* Border Radius */
+    --border-border-radius-zero: 0px;
+    --border-border-radius-2xs: 2px;
+    --border-border-radius-xs: 4px;
+    --border-border-radius-sm: 6px;
+    --border-border-radius-md: 8px;
+    --border-border-radius-lg: 12px;
+    --border-border-radius-xl: 16px;
+    --border-border-radius-2xl: 18px;
+    --border-border-radius-full: 999px;
+
+    /* Border Width */
+    --border-border-width-zero: 0px;
+    --border-border-width-3xs: 1px;
+    --border-border-width-2xs: 2px;
+    --border-border-width-xs: 4px;
+
+    /* Effect Styles (Shadows) */
+    --drop-shadow-shadow-right-10: 4px 0px 4px 0px rgba(0, 0, 0, 0.1);
+    --drop-shadow-shadow-right-25: 4px 0px 4px 0px rgba(0, 0, 0, 0.2);
+    --drop-shadow-shadow-bottom-25: 0px 4px 8px 2px rgba(0, 0, 0, 0.2);
+
+    /* ------------------------------------------------------------------------
+     3. SEMANTIC TOKENS — Modo Light (Por defecto)
+     ------------------------------------------------------------------------ */
+    --brand-white: #ffffff;
+    --brand-black: #000000;
+
+    /* Surfaces */
+    --color-surface-background: #ffffff;
+    --color-surface-primary: #f4f4f4;
+    --color-surface-secondary: #e8e8e8;
+    --color-surface-tertiary: #7a7a7a;
+    --color-surface-elevated: rgba(255, 255, 255, 0.4);
+    --color-surface-backdrop: #ffffff;
+    --color-surface-accent: #3784b3;
+    --color-surface-accent-2: #74bce9;
+    --color-surface-tooltip: #595959;
+    --color-surface-disabled: #e8e8e8;
+    --color-surface-hover-primary: rgba(0, 0, 0, 0.05);
+    --color-surface-placeholder: rgba(0, 0, 0, 0.05);
+    --color-surface-overlay-logout: rgba(186, 51, 74, 0.95);
+
+    /* Text */
+    --color-text-primary: #3d3d3d;
+    --color-text-secondary: #7a7a7a;
+    --color-text-tertiary: #b0b0b0;
+    --color-text-inverse: #ffffff;
+    --color-text-disabled: #999999;
+    --color-text-placeholder: #999999;
+    --color-text-accent-brand: #b49232;
+    --color-text-accent-span: #2e76a2;
+    --color-text-desctructive-logout: #ba334a;
+    --color-text-desctructive-error: #d04159;
+    --color-text-warning-warning: #ffbf4a;
+    --color-text-badge-available: #59ace0;
+    --color-text-accent-badge: #103c58;
+
+    /* Borders */
+    --color-border-primary: #3d3d3d;
+    --color-border-secondary: #707070;
+    --color-border-tertiary: #cbcbcb;
+    --color-border-disabled: #999999;
+    --color-border-accent: #3784b3;
+    --color-border-badge-accent: #74bce9;
+    --color-border-destructive-logout: #ba334a;
+
+    /* Status & Operational Badges */
+    --color-surface-status-warning: #dab346;
+    --color-surface-status-canceled: #a42238;
+    --color-status-avaliable: #3784b3;
+    --color-status-available: var(--color-status-avaliable);
+    --color-status-break: #cb966d;
+    --color-status-success: #528217;
+
+    --color-surface-badge-green: rgba(131, 196, 52, 0.2);
+    --color-surface-badge-blue: rgba(55, 132, 179, 0.2);
+    --color-surface-badge-red: rgba(186, 51, 74, 0.2);
+    --color-surface-badge-orange: rgba(218, 179, 70, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   4. SEMANTIC TOKENS — Modo Dark (Sincronizado con colección Semantic-Tokens)
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+    --brand-white: #000000;
+    --brand-black: #ffffff;
+
+    /* Surfaces */
+    --color-surface-background: #292929;
+    --color-surface-primary: #3d3d3d;
+    --color-surface-secondary: #595959;
+    --color-surface-tertiary: #7a7a7a;
+    --color-surface-elevated: rgba(41, 41, 41, 0.4);
+    --color-surface-backdrop: #ffffff;
+    --color-surface-accent: #3784b3;
+    --color-surface-accent-2: #9cd2f3;
+    --color-surface-tooltip: #cbcbcb;
+    --color-surface-disabled: #595959;
+    --color-surface-hover-primary: rgba(255, 255, 255, 0.1);
+    --color-surface-placeholder: rgba(255, 255, 255, 0.1);
+
+    /* Text */
+    --color-text-primary: #e8e8e8;
+    --color-text-secondary: #cbcbcb;
+    --color-text-tertiary: #999999;
+    --color-text-inverse: #3d3d3d;
+    --color-text-disabled: #b0b0b0;
+    --color-text-placeholder: #999999;
+    --color-text-accent-brand: #eecc6e;
+    --color-text-accent-span: #2e76a2;
+    --color-text-desctructive-logout: #f15d75;
+    --color-text-desctructive-error: #d04159;
+    --color-text-warning-warning: #ffbf4a;
+
+    /* Borders */
+    --color-border-primary: #e8e8e8;
+    --color-border-secondary: #999999;
+    --color-border-tertiary: #595959;
+    --color-border-destructive-logout: #f15d75;
+
+    /* Status */
+    --color-surface-status-canceled: #ba334a;
+    --color-status-avaliable: #4b9ed2;
+    --color-status-break: #eec3a2;
+    --color-status-success: #83c434;
+}
