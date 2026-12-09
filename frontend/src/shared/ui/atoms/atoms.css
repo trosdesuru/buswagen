@@ -1,7 +1,10 @@
 /* ==========================================================================
-   Átomos UI — Estilos conectados a tokens semánticos
+   Átomos UI — Estilos puros conectados únicamente a tokens semánticos
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. BADGE
+   -------------------------------------------------------------------------- */
 .bw-badge {
   display: inline-flex;
   align-items: center;
@@ -12,7 +15,7 @@
   font-family: var(--font-body);
   font-size: var(--type-label-xs-size);
   line-height: var(--type-label-xs-leading);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
@@ -25,7 +28,7 @@
 
 .bw-badge__meta {
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-medium);
 }
 
 .bw-badge--success {
@@ -33,6 +36,7 @@
   color: var(--status-success-fg);
   border-color: var(--status-success-border);
 }
+
 .bw-badge--success .bw-badge__dot {
   background-color: var(--status-success-fg);
 }
@@ -42,6 +46,7 @@
   color: var(--status-info-fg);
   border-color: var(--status-info-border);
 }
+
 .bw-badge--info .bw-badge__dot {
   background-color: var(--status-info-fg);
 }
@@ -51,6 +56,7 @@
   color: var(--status-warning-fg);
   border-color: var(--status-warning-border);
 }
+
 .bw-badge--warning .bw-badge__dot {
   background-color: var(--status-warning-fg);
 }
@@ -60,6 +66,7 @@
   color: var(--status-danger-fg);
   border-color: var(--status-danger-border);
 }
+
 .bw-badge--danger .bw-badge__dot {
   background-color: var(--status-danger-fg);
 }
@@ -69,11 +76,14 @@
   color: var(--status-neutral-fg);
   border-color: var(--status-neutral-border);
 }
+
 .bw-badge--neutral .bw-badge__dot {
   background-color: var(--status-neutral-fg);
 }
 
-/* Skeleton */
+/* --------------------------------------------------------------------------
+   2. SKELETON
+   -------------------------------------------------------------------------- */
 .bw-skeleton {
   display: block;
   width: 100%;
@@ -82,7 +92,207 @@
   border: var(--border-width-default) solid var(--border-subtle);
 }
 
-.bw-skeleton--none { border-radius: var(--radius-none); }
-.bw-skeleton--control { border-radius: var(--radius-control); }
-.bw-skeleton--card { border-radius: var(--radius-card); }
-.bw-skeleton--pill { border-radius: var(--radius-pill); }
+.bw-skeleton--none {
+  border-radius: var(--radius-none);
+}
+
+.bw-skeleton--control {
+  border-radius: var(--radius-control);
+}
+
+.bw-skeleton--card {
+  border-radius: var(--radius-card);
+}
+
+.bw-skeleton--pill {
+  border-radius: var(--radius-pill);
+}
+
+/* --------------------------------------------------------------------------
+   3. BUTTON
+   -------------------------------------------------------------------------- */
+.bw-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-inline-sm);
+  border-radius: var(--radius-control);
+  border: var(--border-width-default) solid transparent;
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.bw-button:focus-visible {
+  outline: var(--border-width-focus) solid var(--border-accent);
+  outline-offset: var(--border-width-focus);
+}
+
+.bw-button--sm {
+  padding: var(--inset-control-sm);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+}
+
+.bw-button--md {
+  padding: var(--inset-control);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+}
+
+.bw-button--full {
+  width: 100%;
+}
+
+.bw-button--primary {
+  background-color: var(--bg-accent);
+  color: var(--text-inverse);
+  border-color: var(--border-accent);
+}
+
+.bw-button--primary:hover:not(:disabled) {
+  background-color: var(--bg-accent-hover);
+  border-color: var(--bg-accent-hover);
+}
+
+.bw-button--secondary {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.bw-button--secondary:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.bw-button--ghost {
+  background-color: transparent;
+  color: var(--text-primary);
+}
+
+.bw-button--ghost:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
+
+.bw-button--danger {
+  background-color: var(--bg-danger);
+  color: var(--text-inverse);
+  border-color: var(--bg-danger);
+}
+
+.bw-button--danger:hover:not(:disabled) {
+  background-color: var(--bg-danger-hover);
+  border-color: var(--bg-danger-hover);
+}
+
+.bw-button:disabled {
+  background-color: var(--bg-disabled);
+  color: var(--text-disabled);
+  border-color: var(--border-disabled);
+  cursor: not-allowed;
+}
+
+.bw-button__spinner {
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  border: var(--border-width-focus) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: bw-spin 650ms linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes bw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. INPUT
+   -------------------------------------------------------------------------- */
+.bw-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+}
+
+.bw-field--full {
+  width: 100%;
+}
+
+.bw-field__label {
+  font-family: var(--font-body);
+  font-size: var(--type-label-sm-size);
+  line-height: var(--type-label-sm-leading);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+}
+
+.bw-field__required {
+  color: var(--text-danger-strong);
+  margin-left: var(--gap-inline-xs);
+}
+
+.bw-input {
+  width: 100%;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-control);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.bw-input--sm {
+  padding: var(--inset-control-sm);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+}
+
+.bw-input--md {
+  padding: var(--inset-control);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+}
+
+.bw-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.bw-input:hover:not(:disabled):not([aria-invalid="true"]) {
+  border-color: var(--border-strong);
+}
+
+.bw-input:focus-visible {
+  outline: none;
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 var(--border-width-default) var(--border-accent);
+}
+
+.bw-input[aria-invalid="true"] {
+  border-color: var(--border-danger);
+}
+
+.bw-input:disabled {
+  background-color: var(--bg-disabled);
+  color: var(--text-disabled);
+  border-color: var(--border-disabled);
+  cursor: not-allowed;
+}
+
+.bw-field__feedback {
+  font-family: var(--font-body);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-field__feedback--error {
+  color: var(--text-danger-strong);
+  font-weight: var(--weight-medium);
+}

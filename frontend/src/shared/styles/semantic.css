@@ -14,7 +14,10 @@
     --bg-elevated: var(--color-overlay-white-40);
     --bg-backdrop: var(--color-core-white);
     --bg-accent: var(--color-blue-500);
+    --bg-accent-hover: var(--color-blue-600);
     --bg-accent-subtle: var(--color-blue-100);
+    --bg-danger: var(--color-red-400);
+    --bg-danger-hover: var(--color-red-500);
     --bg-tooltip: var(--color-gray-800);
     --bg-disabled: var(--color-gray-100);
     --bg-hover: var(--color-overlay-black-5);
@@ -81,12 +84,13 @@
     --gap-inline-sm: var(--space-2);
     --gap-inline-md: var(--space-3);
 
-    --gap-stack-xs: var(--space-2);
+    --gap-stack-xs: var(--space-15);
     --gap-stack-sm: var(--space-3);
     --gap-stack-md: var(--space-4);
     --gap-section: var(--space-6);
 
     --inset-pill: var(--space-1) var(--space-2);
+    --inset-control-sm: var(--space-15) var(--space-2);
     --inset-control: var(--space-2) var(--space-3);
     --inset-card: var(--space-4);
     --inset-panel: var(--space-6);
@@ -100,14 +104,20 @@
     --radius-pill: var(--radius-full);
 
     --indicator-dot-size: var(--size-3xs);
+    --spinner-size: var(--size-sm);
     --skeleton-default-height: var(--size-md);
 
     /* ------------------------------------------------------------------------
-     7. ROLES TIPOGRÁFICOS (--font-* / --type-*)
+     7. ROLES TIPOGRÁFICOS (--font-* / --weight-* / --type-*)
      ------------------------------------------------------------------------ */
     --font-body: var(--font-sans);
     --font-display: var(--font-sans);
     --font-numeric: var(--font-alt);
+
+    --weight-regular: var(--font-weight-regular);
+    --weight-medium: var(--font-weight-medium);
+    --weight-semibold: var(--font-weight-semibold);
+    --weight-bold: var(--font-weight-bold);
 
     --type-label-xs-size: var(--text-size-xs);
     --type-label-xs-leading: var(--leading-xs);
@@ -142,7 +152,10 @@
     --bg-surface: var(--color-gray-900);
     --bg-surface-subtle: var(--color-gray-800);
     --bg-elevated: var(--color-overlay-gray-950-40);
+    --bg-accent-hover: var(--color-blue-400);
     --bg-accent-subtle: var(--color-blue-50);
+    --bg-danger: var(--color-red-300);
+    --bg-danger-hover: var(--color-red-200);
     --bg-tooltip: var(--color-gray-200);
     --bg-disabled: var(--color-gray-800);
     --bg-hover: var(--color-overlay-white-10);
@@ -191,6 +204,7 @@
     --gap-stack-md: var(--space-3);
 
     --inset-pill: var(--space-05) var(--space-2);
+    --inset-control-sm: var(--space-1) var(--space-2);
     --inset-control: var(--space-15) var(--space-2);
     --inset-card: var(--space-3);
 }
