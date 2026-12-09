@@ -3,16 +3,18 @@ services:
     image: postgres:16-alpine
     container_name: buswagen-db
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-buswagen}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-buswagen_dev_pass}
-      POSTGRES_DB: ${POSTGRES_DB:-buswagen_db}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - buswagen_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-buswagen} -d ${POSTGRES_DB:-buswagen_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -26,7 +28,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-buswagen}:${POSTGRES_PASSWORD:-buswagen_dev_pass}@db:5432/${POSTGRES_DB:-buswagen_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:

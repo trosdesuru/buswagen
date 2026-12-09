@@ -4,10 +4,15 @@ WORKDIR /app
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY package.json ./
+RUN chown -R node:node /app
+
+USER node
+
+COPY --chown=node:node package.json package-lock.json* ./
 RUN npm install
 
-COPY . .
+COPY --chown=node:node next.config.ts tsconfig.json ./
+COPY --chown=node:node src ./src
 
 EXPOSE 3000
 

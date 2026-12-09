@@ -13,16 +13,21 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
 
-    DATABASE_URL: str = (
-        "postgresql+asyncpg://buswagen:buswagen_dev_pass@db:5432/buswagen_db"
-    )
-    SECRET_KEY: str = "change-me-in-production-use-openssl-rand-hex-32"
+    DATABASE_URL: str = ""
+    SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
 
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
     DEMO_MODE_ENABLED: bool = True
     DEMO_ORG_SLUG: str = "autocares-demo"
+
+    @field_validator("DATABASE_URL", "SECRET_KEY")
+    @classmethod
+    def ensure_not_empty(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Missing required environment variable in .env")
+        return value
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
