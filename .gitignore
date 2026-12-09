@@ -1,5 +1,5 @@
 # ==========================================
-# Gobernanza interna
+# Gobernanza interna (NUNCA subir al remoto)
 # ==========================================
 ROADMAP.md
 
@@ -13,7 +13,7 @@ ROADMAP.md
 *.key
 
 # ==========================================
-# Python / Backend
+# Python / Backend (FastAPI)
 # ==========================================
 __pycache__/
 *.py[cod]
@@ -28,7 +28,7 @@ ENV/
 htmlcov/
 
 # ==========================================
-# Node / Frontend 
+# Node / Frontend (Next.js)
 # ==========================================
 node_modules/
 .next/
@@ -37,6 +37,7 @@ dist/
 build/
 .turbo/
 *.tsbuildinfo
+next-env.d.ts
 npm-debug.log*
 pnpm-debug.log*
 
