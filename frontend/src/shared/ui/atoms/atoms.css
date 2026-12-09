@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Átomos UI — Estilos conectados a tokens semánticos
+   ========================================================================== */
+
+.bw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-inline-xs);
+  padding: var(--inset-pill);
+  border-radius: var(--radius-pill);
+  border: var(--border-width-default) solid transparent;
+  font-family: var(--font-body);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.bw-badge__dot {
+  width: var(--indicator-dot-size);
+  height: var(--indicator-dot-size);
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.bw-badge__meta {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.bw-badge--success {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-fg);
+  border-color: var(--status-success-border);
+}
+.bw-badge--success .bw-badge__dot {
+  background-color: var(--status-success-fg);
+}
+
+.bw-badge--info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-fg);
+  border-color: var(--status-info-border);
+}
+.bw-badge--info .bw-badge__dot {
+  background-color: var(--status-info-fg);
+}
+
+.bw-badge--warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-fg);
+  border-color: var(--status-warning-border);
+}
+.bw-badge--warning .bw-badge__dot {
+  background-color: var(--status-warning-fg);
+}
+
+.bw-badge--danger {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border-color: var(--status-danger-border);
+}
+.bw-badge--danger .bw-badge__dot {
+  background-color: var(--status-danger-fg);
+}
+
+.bw-badge--neutral {
+  background-color: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
+  border-color: var(--status-neutral-border);
+}
+.bw-badge--neutral .bw-badge__dot {
+  background-color: var(--status-neutral-fg);
+}
+
+/* Skeleton */
+.bw-skeleton {
+  display: block;
+  width: 100%;
+  height: var(--skeleton-default-height);
+  background-color: var(--bg-placeholder);
+  border: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-skeleton--none { border-radius: var(--radius-none); }
+.bw-skeleton--control { border-radius: var(--radius-control); }
+.bw-skeleton--card { border-radius: var(--radius-card); }
+.bw-skeleton--pill { border-radius: var(--radius-pill); }

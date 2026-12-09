@@ -1,5 +1,5 @@
-export { StatusBadge } from "./StatusBadge";
-export type { OperationalStatus, StatusBadgeProps } from "./StatusBadge";
+export { Badge } from "./Badge";
+export type { BadgeProps, BadgeTone } from "./Badge";
 
 export { Skeleton } from "./Skeleton";
-export type { SkeletonProps } from "./Skeleton";
+export type { SkeletonProps, SkeletonShape } from "./Skeleton";
