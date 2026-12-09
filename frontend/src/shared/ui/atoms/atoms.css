@@ -213,7 +213,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   4. INPUT
+   4. INPUT & SELECT (Controles de Formulario)
    -------------------------------------------------------------------------- */
 .bw-field {
   display: flex;
@@ -238,7 +238,8 @@
   margin-left: var(--gap-inline-xs);
 }
 
-.bw-input {
+.bw-input,
+.bw-select {
   width: 100%;
   font-family: var(--font-body);
   color: var(--text-primary);
@@ -248,13 +249,15 @@
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.bw-input--sm {
+.bw-input--sm,
+.bw-select--sm {
   padding: var(--inset-control-sm);
   font-size: var(--type-label-xs-size);
   line-height: var(--type-label-xs-leading);
 }
 
-.bw-input--md {
+.bw-input--md,
+.bw-select--md {
   padding: var(--inset-control);
   font-size: var(--type-body-sm-size);
   line-height: var(--type-body-sm-leading);
@@ -264,25 +267,59 @@
   color: var(--text-placeholder);
 }
 
-.bw-input:hover:not(:disabled):not([aria-invalid="true"]) {
+.bw-input:hover:not(:disabled):not([aria-invalid="true"]),
+.bw-select:hover:not(:disabled):not([aria-invalid="true"]) {
   border-color: var(--border-strong);
 }
 
-.bw-input:focus-visible {
+.bw-input:focus-visible,
+.bw-select:focus-visible {
   outline: none;
   border-color: var(--border-accent);
   box-shadow: 0 0 0 var(--border-width-default) var(--border-accent);
 }
 
-.bw-input[aria-invalid="true"] {
+.bw-input[aria-invalid="true"],
+.bw-select[aria-invalid="true"] {
   border-color: var(--border-danger);
 }
 
-.bw-input:disabled {
+.bw-input:disabled,
+.bw-select:disabled {
   background-color: var(--bg-disabled);
   color: var(--text-disabled);
   border-color: var(--border-disabled);
   cursor: not-allowed;
+}
+
+.bw-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.bw-select {
+  appearance: none;
+  padding-right: var(--inset-select-end);
+  cursor: pointer;
+}
+
+.bw-select:disabled {
+  cursor: not-allowed;
+}
+
+.bw-select__chevron {
+  position: absolute;
+  right: var(--offset-control-end);
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.bw-select:disabled+.bw-select__chevron {
+  color: var(--text-disabled);
 }
 
 .bw-field__feedback {
@@ -295,4 +332,40 @@
 .bw-field__feedback--error {
   color: var(--text-danger-strong);
   font-weight: var(--weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   5. CARD
+   -------------------------------------------------------------------------- */
+.bw-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  border: var(--border-width-default) solid var(--border-default);
+}
+
+.bw-card--default {
+  background-color: var(--bg-canvas);
+}
+
+.bw-card--subtle {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.bw-card--elevated {
+  background-color: var(--bg-canvas);
+  box-shadow: var(--elevation-card);
+}
+
+.bw-card--pad-none {
+  padding: var(--inset-none);
+}
+
+.bw-card--pad-md {
+  padding: var(--inset-card);
+}
+
+.bw-card--pad-lg {
+  padding: var(--inset-panel);
 }
