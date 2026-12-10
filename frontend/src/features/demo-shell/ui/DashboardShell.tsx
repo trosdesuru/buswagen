@@ -9,7 +9,7 @@ import { BookCustomDemoBanner } from "./BookCustomDemoBanner";
 import { RoleDemoSwitcher } from "./RoleDemoSwitcher";
 import "./shell.css";
 
-const AVAILABLE_ROUTES = new Set<string>(["/dispatch"]);
+const AVAILABLE_ROUTES = new Set<string>(["/dispatch", "/fleet"]);
 
 interface DashboardShellProps {
   readonly children: ReactNode;
