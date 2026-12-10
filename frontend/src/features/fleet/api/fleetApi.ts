@@ -23,7 +23,7 @@ export interface TenantRequestHeaders {
 }
 
 function getApiBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/";
 }
 
 function buildHeaders(tenant: TenantRequestHeaders): Record<string, string> {

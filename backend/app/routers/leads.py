@@ -15,7 +15,6 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 @router.post(
     "/demo-access",
-    response_model=DemoAccessResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def create_demo_access(
