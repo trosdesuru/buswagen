@@ -15,7 +15,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="es" className={fontVariablesClassName}>
+    <html lang="es" className={fontVariablesClassName} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

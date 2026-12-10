@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -5,6 +7,10 @@ from app.core.config import settings
 from app.models.fleet import Driver, DriverStatus, Vehicle, VehicleStatus
 from app.models.organization import Organization
 from app.models.user import User, UserRole
+
+DEPOT_ZONA_FRANCA = "Cochera Zona Franca"
+DEPOT_SUR = "Cocheras Sur"
+DEPOT_NORTE = "Cochera Norte"
 
 DEMO_USERS: tuple[tuple[str, str, UserRole], ...] = (
     ("admin@autocaresdemo.es", "Elena Ferrer (Dirección)", UserRole.ADMIN),
@@ -15,7 +21,7 @@ DEMO_USERS: tuple[tuple[str, str, UserRole], ...] = (
         "Núria Camps (Sub-inspección)",
         UserRole.SUB_INSPECTOR,
     ),
-    ("rrhh@autocaresdemo.es", "laura.gomez@autocaresdemo.es", UserRole.HR_FINANCE),
+    ("rrhh@autocaresdemo.es", "Laura Gómez (RRHH y Finanzas)", UserRole.HR_FINANCE),
     ("conductor@autocaresdemo.es", "Javier Navarro (Conductor)", UserRole.DRIVER),
 )
 
@@ -25,7 +31,7 @@ DEMO_VEHICLES: tuple[tuple[str, str, str, int, str, VehicleStatus], ...] = (
         "4120-KLM",
         "Mercedes-Benz Intouro",
         55,
-        "Cochera Zona Franca",
+        DEPOT_ZONA_FRANCA,
         VehicleStatus.ACTIVE,
     ),
     (
@@ -33,7 +39,7 @@ DEMO_VEHICLES: tuple[tuple[str, str, str, int, str, VehicleStatus], ...] = (
         "8894-PRT",
         "Irisbus Crossway LE",
         59,
-        "Cochera Zona Franca",
+        DEPOT_ZONA_FRANCA,
         VehicleStatus.MAINTENANCE,
     ),
     (
@@ -41,7 +47,7 @@ DEMO_VEHICLES: tuple[tuple[str, str, str, int, str, VehicleStatus], ...] = (
         "2051-MNR",
         "Scania Touring HD",
         55,
-        "Cocheras Sur",
+        DEPOT_SUR,
         VehicleStatus.RESERVE,
     ),
     (
@@ -49,7 +55,7 @@ DEMO_VEHICLES: tuple[tuple[str, str, str, int, str, VehicleStatus], ...] = (
         "6319-LBV",
         "MAN Lion's Intercity",
         57,
-        "Cochera Zona Franca",
+        DEPOT_ZONA_FRANCA,
         VehicleStatus.ACTIVE,
     ),
     (
@@ -57,7 +63,7 @@ DEMO_VEHICLES: tuple[tuple[str, str, str, int, str, VehicleStatus], ...] = (
         "7482-NDX",
         "Volvo 8900",
         61,
-        "Cochera Norte",
+        DEPOT_NORTE,
         VehicleStatus.ACTIVE,
     ),
     (
@@ -65,7 +71,7 @@ DEMO_VEHICLES: tuple[tuple[str, str, str, int, str, VehicleStatus], ...] = (
         "9103-JHG",
         "Iveco Evadys",
         53,
-        "Cocheras Sur",
+        DEPOT_SUR,
         VehicleStatus.RESERVE,
     ),
 )
@@ -90,6 +96,10 @@ DEMO_DRIVERS: tuple[tuple[str, str, str, str, DriverStatus], ...] = (
         DriverStatus.AVAILABLE,
     ),
 )
+
+
+def _build_locked_demo_credential() -> str:
+    return f"!locked-demo-{uuid.uuid4().hex}"
 
 
 async def seed_demo_tenant(session: AsyncSession) -> None:
@@ -122,7 +132,7 @@ async def seed_demo_tenant(session: AsyncSession) -> None:
                     email=email,
                     full_name=full_name,
                     role=role,
-                    hashed_password="demo-sandbox-non-login",
+                    hashed_password=_build_locked_demo_credential(),
                     is_active=True,
                 )
             )

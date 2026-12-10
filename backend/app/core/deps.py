@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated
 
@@ -92,8 +92,8 @@ CurrentTenant = Annotated[TenantContext, Depends(get_tenant_context)]
 
 def require_permission(
     permission: Permission,
-) -> Callable[[CurrentTenant], Awaitable[TenantContext]]:
-    async def _verify_permission(ctx: CurrentTenant) -> TenantContext:
+) -> Callable[[CurrentTenant], TenantContext]:
+    def _verify_permission(ctx: CurrentTenant) -> TenantContext:
         if not has_permission(ctx.role, permission):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

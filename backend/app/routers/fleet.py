@@ -15,7 +15,7 @@ from app.schemas.fleet import (
 router = APIRouter(prefix="/api/v1/fleet", tags=["fleet"])
 
 
-@router.get("/overview", response_model=FleetOverviewResponse)
+@router.get("/overview")
 async def get_fleet_overview(
     db: DbSession,
     ctx: FleetReadTenant,
@@ -43,7 +43,7 @@ async def get_fleet_overview(
     )
 
 
-@router.get("/vehicles", response_model=list[VehicleRead])
+@router.get("/vehicles")
 async def list_vehicles(
     db: DbSession,
     ctx: FleetReadTenant,
@@ -58,11 +58,7 @@ async def list_vehicles(
     return [VehicleRead.model_validate(item) for item in result.scalars().all()]
 
 
-@router.post(
-    "/vehicles",
-    response_model=VehicleRead,
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post("/vehicles", status_code=status.HTTP_201_CREATED)
 async def create_vehicle(
     payload: VehicleCreate,
     db: DbSession,
@@ -91,7 +87,7 @@ async def create_vehicle(
     return VehicleRead.model_validate(vehicle)
 
 
-@router.get("/drivers", response_model=list[DriverRead])
+@router.get("/drivers")
 async def list_drivers(
     db: DbSession,
     ctx: FleetReadTenant,
@@ -106,11 +102,7 @@ async def list_drivers(
     return [DriverRead.model_validate(item) for item in result.scalars().all()]
 
 
-@router.post(
-    "/drivers",
-    response_model=DriverRead,
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post("/drivers", status_code=status.HTTP_201_CREATED)
 async def create_driver(
     payload: DriverCreate,
     db: DbSession,
