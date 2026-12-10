@@ -1,0 +1,281 @@
+/* ==========================================================================
+   Buswagen App Shell Multi-Rol & Sandbox Banner
+   100% conectado a tokens semánticos en rem
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CUSTOM DEMO BANNER (Banner superior de sesión personalizada)
+   -------------------------------------------------------------------------- */
+.bw-demo-banner {
+    background-color: var(--bg-banner);
+    color: var(--text-on-banner);
+    padding: var(--inset-control) var(--inset-card);
+    border-bottom: var(--border-width-default) solid var(--border-accent);
+}
+
+.bw-demo-banner__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-inline-md);
+}
+
+.bw-demo-banner__info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+}
+
+.bw-demo-banner__text {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    color: var(--text-on-banner);
+}
+
+.bw-demo-banner__muted {
+    color: var(--text-on-banner-muted);
+}
+
+.bw-demo-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+}
+
+.bw-demo-banner__confirmed {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-semibold);
+    color: var(--text-on-banner);
+    background-color: var(--bg-accent);
+    padding: var(--inset-pill);
+    border-radius: var(--radius-pill);
+}
+
+.bw-demo-banner__exit {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-medium);
+    color: var(--text-on-banner-muted);
+    text-decoration: none;
+    padding: var(--inset-control-sm);
+}
+
+.bw-demo-banner__exit:hover {
+    color: var(--text-on-banner);
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   2. SHELL LAYOUT (Sidebar + Topbar + Workspace)
+   -------------------------------------------------------------------------- */
+.bw-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+.bw-shell__body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+}
+
+/* Sidebar */
+.bw-shell__sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--gap-section);
+    padding: var(--inset-card);
+    background-color: var(--bg-canvas);
+    border-right: var(--border-width-default) solid var(--border-default);
+    box-shadow: var(--elevation-sidebar);
+}
+
+.bw-shell__sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-section);
+}
+
+.bw-shell__brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-stack-xs);
+    padding-bottom: var(--gap-stack-md);
+    border-bottom: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-shell__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+    font-family: var(--font-display);
+    font-size: var(--type-heading-md-size);
+    line-height: var(--type-heading-md-leading);
+    font-weight: var(--weight-black);
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.bw-shell__brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--inset-pill);
+    border-radius: var(--radius-control);
+    background-color: var(--bg-accent);
+    color: var(--text-inverse);
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-bold);
+}
+
+.bw-shell__tenant {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-semibold);
+    color: var(--text-secondary);
+}
+
+.bw-shell__nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-stack-xs);
+}
+
+.bw-shell__nav-caption {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-semibold);
+    color: var(--text-secondary);
+    padding: 0 var(--space-2);
+}
+
+.bw-shell__nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-inline-sm);
+    padding: var(--inset-control);
+    border-radius: var(--radius-control);
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    font-weight: var(--weight-medium);
+    color: var(--text-primary);
+    text-decoration: none;
+    border: var(--border-width-default) solid transparent;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.bw-shell__nav-link:hover {
+    background-color: var(--bg-hover);
+}
+
+.bw-shell__nav-link--active {
+    background-color: var(--bg-accent-tint);
+    border-color: var(--border-accent);
+    color: var(--text-accent);
+    font-weight: var(--weight-semibold);
+}
+
+.bw-shell__nav-tag {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    color: var(--text-secondary);
+}
+
+.bw-shell__role-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-stack-xs);
+    padding: var(--inset-card);
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-shell__role-summary {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    color: var(--text-secondary);
+}
+
+/* Main Column */
+.bw-shell__main-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.bw-shell__topbar {
+    min-height: var(--layout-topbar-height);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-inline-md);
+    padding: var(--inset-control) var(--inset-panel);
+    background-color: var(--bg-canvas);
+    border-bottom: var(--border-width-default) solid var(--border-default);
+}
+
+.bw-shell__topbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+}
+
+.bw-shell__mobile-toggle {
+    display: none;
+}
+
+.bw-shell__topbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-inline-md);
+}
+
+/* Role Demo Switcher */
+.bw-role-switcher {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+}
+
+.bw-role-switcher__select-wrap {
+    display: flex;
+    align-items: center;
+}
+
+.bw-shell__content {
+    flex: 1;
+    padding: var(--inset-panel);
+}
+
+@media (max-width: 60rem) {
+    .bw-shell__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bw-shell__sidebar {
+        display: none;
+    }
+
+    .bw-shell__sidebar--open {
+        display: flex;
+        border-right: none;
+        border-bottom: var(--border-width-default) solid var(--border-default);
+    }
+
+    .bw-shell__mobile-toggle {
+        display: inline-flex;
+    }
+}

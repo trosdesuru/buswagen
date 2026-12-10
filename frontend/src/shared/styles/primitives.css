@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nivel 1: PRIMITIVES — Escalas Puras
+   Nivel 1: PRIMITIVES — Escalas Puras (Único archivo con valores literales)
    Base tipográfica: 1rem = 16px
    ========================================================================== */
 
@@ -122,7 +122,7 @@
     --color-overlay-orange-20: rgba(218, 179, 70, 0.2);
 
     /* ------------------------------------------------------------------------
-     2. SPACING — Escala Uniforme
+     2. SPACING — Escala Uniforme en rem (1 unidad = 0.25rem / 4px)
      ------------------------------------------------------------------------ */
     --space-0: 0;
     --space-05: 0.125rem;
@@ -153,7 +153,7 @@
     /* 128px */
 
     /* ------------------------------------------------------------------------
-     3. SIZES — Dimensiones Finitas
+     3. SIZES — Dimensiones Finitas en rem
      ------------------------------------------------------------------------ */
     --size-3xs: 0.5rem;
     /* 8px */
@@ -177,15 +177,19 @@
     /* 36px */
     --size-5xl: 3rem;
     /* 48px */
+    --size-topbar: 3.5rem;
+    /* 56px */
     --size-6xl: 4rem;
     /* 64px */
     --size-7xl: 4.5rem;
     /* 72px */
     --size-8xl: 6rem;
     /* 96px */
+    --size-sidebar: 16rem;
+    /* 256px */
 
     /* ------------------------------------------------------------------------
-     4. TYPOGRAPHY — Familias, Pesos, Tamaños e Interlineados
+     4. TYPOGRAPHY — Familias (next/font), Pesos, Tamaños e Interlineados
      ------------------------------------------------------------------------ */
     --font-sans: var(--font-google-alexandria), "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-alt: var(--font-google-poppins), "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
