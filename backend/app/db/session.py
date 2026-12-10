@@ -31,7 +31,10 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db() -> None:
+    import app.models.fleet  # noqa: F401
     import app.models.lead  # noqa: F401
+    import app.models.organization  # noqa: F401
+    import app.models.user  # noqa: F401
 
     async with async_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
