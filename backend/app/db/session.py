@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+from importlib import import_module
 
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
@@ -31,10 +32,13 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db() -> None:
-    import app.models.fleet
-    import app.models.lead
-    import app.models.organization
-    import app.models.user
+    for model_module in (
+        "app.models.fleet",
+        "app.models.lead",
+        "app.models.organization",
+        "app.models.user",
+    ):
+        import_module(model_module)
 
     async with async_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
