@@ -5,13 +5,18 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.db.session import init_db
+from app.db.seed_demo import seed_demo_tenant
+from app.db.session import AsyncSessionLocal, init_db
+from app.routers.fleet import router as fleet_router
 from app.routers.leads import router as leads_router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await init_db()
+    if settings.DEMO_MODE_ENABLED:
+        async with AsyncSessionLocal() as session:
+            await seed_demo_tenant(session)
     yield
 
 
@@ -32,6 +37,7 @@ app.add_middleware(
 )
 
 app.include_router(leads_router)
+app.include_router(fleet_router)
 
 
 @app.get("/health", tags=["system"])
