@@ -4,213 +4,232 @@
    ========================================================================== */
 
 :root {
-  /* ------------------------------------------------------------------------
+   /* ------------------------------------------------------------------------
      1. SUPERFICIES (--bg-*)
      ------------------------------------------------------------------------ */
-  --bg-canvas: var(--color-core-white);
-  --bg-surface: var(--color-gray-50);
-  --bg-surface-subtle: var(--color-gray-100);
-  --bg-surface-muted: var(--color-gray-500);
-  --bg-elevated: var(--color-overlay-white-40);
-  --bg-backdrop: var(--color-core-white);
-  --bg-accent: var(--color-blue-500);
-  --bg-accent-hover: var(--color-blue-600);
-  --bg-accent-subtle: var(--color-blue-100);
-  --bg-danger: var(--color-red-400);
-  --bg-danger-hover: var(--color-red-500);
-  --bg-danger-overlay: var(--color-overlay-red-95);
-  --bg-tooltip: var(--color-gray-800);
-  --bg-disabled: var(--color-gray-100);
-  --bg-hover: var(--color-overlay-black-5);
-  --bg-placeholder: var(--color-overlay-black-5);
+   --bg-canvas: var(--color-core-white);
+   --bg-surface: var(--color-gray-50);
+   --bg-surface-subtle: var(--color-gray-100);
+   --bg-surface-muted: var(--color-gray-500);
+   --bg-elevated: var(--color-overlay-white-40);
+   --bg-backdrop: var(--color-core-white);
+   --bg-accent: var(--color-blue-500);
+   --bg-accent-hover: var(--color-blue-600);
+   --bg-accent-subtle: var(--color-blue-100);
+   --bg-accent-tint: var(--color-overlay-blue-10);
+   --bg-contrast: var(--color-blue-950);
+   --bg-danger: var(--color-red-400);
+   --bg-danger-hover: var(--color-red-500);
+   --bg-tooltip: var(--color-gray-800);
+   --bg-disabled: var(--color-gray-100);
+   --bg-hover: var(--color-overlay-black-5);
+   --bg-placeholder: var(--color-overlay-black-5);
+   --bg-danger-overlay: var(--color-overlay-red-95);
 
-  /* ------------------------------------------------------------------------
+   /* ------------------------------------------------------------------------
      2. TEXTO (--text-*)
      ------------------------------------------------------------------------ */
-  --text-primary: var(--color-gray-900);
-  --text-secondary: var(--color-gray-500);
-  --text-muted: var(--color-gray-300);
-  --text-inverse: var(--color-core-white);
-  --text-disabled: var(--color-gray-400);
-  --text-placeholder: var(--color-gray-400);
-  --text-accent: var(--color-blue-600);
-  --text-brand-highlight: var(--color-orange-600);
-  --text-danger: var(--color-red-200);
-  --text-danger-strong: var(--color-red-300);
-  --text-warning: var(--color-amber-400);
-  --text-badge-info: var(--color-blue-950);
+   --text-primary: var(--color-gray-900);
+   --text-secondary: var(--color-gray-500);
+   --text-muted: var(--color-gray-300);
+   --text-inverse: var(--color-core-white);
+   --text-inverse-muted: var(--color-blue-100);
+   --text-disabled: var(--color-gray-400);
+   --text-placeholder: var(--color-gray-400);
+   --text-accent: var(--color-blue-600);
+   --text-brand-highlight: var(--color-orange-600);
+   --text-danger: var(--color-red-200);
+   --text-danger-strong: var(--color-red-300);
+   --text-warning: var(--color-amber-400);
+   --text-badge-info: var(--color-blue-950);
 
-  /* ------------------------------------------------------------------------
+   /* ------------------------------------------------------------------------
      3. BORDES (--border-*)
      ------------------------------------------------------------------------ */
-  --border-default: var(--color-gray-200);
-  --border-subtle: var(--color-gray-100);
-  --border-strong: var(--color-gray-900);
-  --border-disabled: var(--color-gray-400);
-  --border-accent: var(--color-blue-500);
-  --border-badge-info: var(--color-blue-100);
-  --border-danger: var(--color-red-300);
+   --border-default: var(--color-gray-200);
+   --border-subtle: var(--color-gray-100);
+   --border-strong: var(--color-gray-900);
+   --border-disabled: var(--color-gray-400);
+   --border-accent: var(--color-blue-500);
+   --border-badge-info: var(--color-blue-100);
+   --border-danger: var(--color-red-300);
 
-  --border-width-default: var(--border-width-thin);
-  --border-width-focus: var(--border-width-medium);
+   --border-width-default: var(--border-width-thin);
+   --border-width-focus: var(--border-width-medium);
 
-  /* ------------------------------------------------------------------------
+   /* ------------------------------------------------------------------------
      4. ESTADOS OPERATIVOS UNIFICADOS (--status-<tono>-<propiedad>)
      ------------------------------------------------------------------------ */
-  --status-success-bg: var(--color-overlay-green-20);
-  --status-success-fg: var(--color-green-800);
-  --status-success-border: var(--color-green-600);
+   --status-success-bg: var(--color-overlay-green-20);
+   --status-success-fg: var(--color-green-800);
+   --status-success-border: var(--color-green-600);
 
-  --status-info-bg: var(--color-overlay-blue-20);
-  --status-info-fg: var(--color-blue-950);
-  --status-info-border: var(--color-blue-200);
+   --status-info-bg: var(--color-overlay-blue-20);
+   --status-info-fg: var(--color-blue-950);
+   --status-info-border: var(--color-blue-200);
 
-  --status-warning-bg: var(--color-overlay-orange-20);
-  --status-warning-fg: var(--color-orange-900);
-  --status-warning-border: var(--color-orange-400);
+   --status-warning-bg: var(--color-overlay-orange-20);
+   --status-warning-fg: var(--color-orange-900);
+   --status-warning-border: var(--color-orange-400);
 
-  --status-danger-bg: var(--color-overlay-red-20);
-  --status-danger-fg: var(--color-red-300);
-  --status-danger-border: var(--color-red-400);
+   --status-danger-bg: var(--color-overlay-red-20);
+   --status-danger-fg: var(--color-red-300);
+   --status-danger-border: var(--color-red-400);
 
-  --status-neutral-bg: var(--color-gray-100);
-  --status-neutral-fg: var(--color-gray-700);
-  --status-neutral-border: var(--color-brown-400);
+   --status-neutral-bg: var(--color-gray-100);
+   --status-neutral-fg: var(--color-gray-700);
+   --status-neutral-border: var(--color-brown-400);
 
-  /* ------------------------------------------------------------------------
+   /* ------------------------------------------------------------------------
      5. ESPACIADO E INSETS DE LAYOUT (--gap-* / --inset-* / --offset-*)
      ------------------------------------------------------------------------ */
-  --gap-inline-xs: var(--space-15);
-  --gap-inline-sm: var(--space-2);
-  --gap-inline-md: var(--space-3);
+   --gap-inline-xs: var(--space-15);
+   --gap-inline-sm: var(--space-2);
+   --gap-inline-md: var(--space-3);
+   --gap-inline-lg: var(--space-4);
 
-  --gap-stack-xs: var(--space-15);
-  --gap-stack-sm: var(--space-3);
-  --gap-stack-md: var(--space-4);
-  --gap-section: var(--space-6);
+   --gap-stack-xs: var(--space-15);
+   --gap-stack-sm: var(--space-3);
+   --gap-stack-md: var(--space-4);
+   --gap-section: var(--space-6);
+   --gap-section-lg: var(--space-12);
 
-  --inset-none: var(--space-0);
-  --inset-pill: var(--space-1) var(--space-2);
-  --inset-control-sm: var(--space-15) var(--space-2);
-  --inset-control: var(--space-2) var(--space-3);
-  --inset-card: var(--space-4);
-  --inset-panel: var(--space-6);
+   --inset-none: var(--space-0);
+   --inset-pill: var(--space-1) var(--space-2);
+   --inset-pill-lg: var(--space-2) var(--space-4);
+   --inset-control-sm: var(--space-15) var(--space-2);
+   --inset-control: var(--space-2) var(--space-3);
+   --inset-control-lg: var(--space-3) var(--space-6);
+   --inset-card: var(--space-4);
+   --inset-panel: var(--space-6);
+   --inset-section: var(--space-12);
 
-  --offset-control-end: var(--space-3);
-  --inset-select-end: var(--space-8);
+   --offset-control-end: var(--space-3);
+   --inset-select-end: var(--space-8);
 
-  /* ------------------------------------------------------------------------
+   /* ------------------------------------------------------------------------
      6. FORMA Y TAMAÑOS DE INDICADORES (--radius-* / --indicator-* / --icon-*)
      ------------------------------------------------------------------------ */
-  --radius-control: var(--radius-md);
-  --radius-card: var(--radius-lg);
-  --radius-panel: var(--radius-xl);
-  --radius-pill: var(--radius-full);
+   --radius-control: var(--radius-md);
+   --radius-card: var(--radius-lg);
+   --radius-panel: var(--radius-xl);
+   --radius-pill: var(--radius-full);
 
-  --indicator-dot-size: var(--size-3xs);
-  --spinner-size: var(--size-sm);
-  --icon-size-sm: var(--size-md);
-  --skeleton-default-height: var(--size-md);
+   --indicator-dot-size: var(--size-3xs);
+   --spinner-size: var(--size-sm);
+   --icon-size-sm: var(--size-md);
+   --skeleton-default-height: var(--size-md);
 
-  /* ------------------------------------------------------------------------
+   /* ------------------------------------------------------------------------
      7. ROLES TIPOGRÁFICOS (--font-* / --weight-* / --type-*)
      ------------------------------------------------------------------------ */
-  --font-body: var(--font-sans);
-  --font-display: var(--font-sans);
-  --font-numeric: var(--font-alt);
+   --font-body: var(--font-sans);
+   --font-display: var(--font-sans);
+   --font-numeric: var(--font-alt);
 
-  --weight-regular: var(--font-weight-regular);
-  --weight-medium: var(--font-weight-medium);
-  --weight-semibold: var(--font-weight-semibold);
-  --weight-bold: var(--font-weight-bold);
+   --weight-regular: var(--font-weight-regular);
+   --weight-medium: var(--font-weight-medium);
+   --weight-semibold: var(--font-weight-semibold);
+   --weight-bold: var(--font-weight-bold);
+   --weight-black: var(--font-weight-black);
 
-  --type-label-xs-size: var(--text-size-xs);
-  --type-label-xs-leading: var(--leading-xs);
-  --type-label-sm-size: var(--text-size-sm);
-  --type-label-sm-leading: var(--leading-sm);
+   --type-label-xs-size: var(--text-size-xs);
+   --type-label-xs-leading: var(--leading-xs);
+   --type-label-sm-size: var(--text-size-sm);
+   --type-label-sm-leading: var(--leading-sm);
 
-  --type-body-sm-size: var(--text-size-sm);
-  --type-body-sm-leading: var(--leading-md);
-  --type-body-md-size: var(--text-size-md);
-  --type-body-md-leading: var(--leading-lg);
+   --type-body-sm-size: var(--text-size-sm);
+   --type-body-sm-leading: var(--leading-md);
+   --type-body-md-size: var(--text-size-md);
+   --type-body-md-leading: var(--leading-lg);
+   --type-body-lg-size: var(--text-size-lg);
+   --type-body-lg-leading: var(--leading-xl);
 
-  --type-heading-sm-size: var(--text-size-lg);
-  --type-heading-sm-leading: var(--leading-lg);
-  --type-heading-md-size: var(--text-size-xl);
-  --type-heading-md-leading: var(--leading-xl);
-  --type-heading-lg-size: var(--text-size-2xl);
-  --type-heading-lg-leading: var(--leading-2xl);
+   --type-heading-sm-size: var(--text-size-lg);
+   --type-heading-sm-leading: var(--leading-lg);
+   --type-heading-md-size: var(--text-size-xl);
+   --type-heading-md-leading: var(--leading-xl);
+   --type-heading-lg-size: var(--text-size-2xl);
+   --type-heading-lg-leading: var(--leading-2xl);
 
-  /* ------------------------------------------------------------------------
+   --type-display-md-size: var(--text-size-3xl);
+   --type-display-md-leading: var(--leading-3xl);
+   --type-display-lg-size: var(--text-size-4xl);
+   --type-display-lg-leading: var(--leading-4xl);
+
+   /* ------------------------------------------------------------------------
      8. ELEVACIÓN (--elevation-*)
      ------------------------------------------------------------------------ */
-  --elevation-sidebar: var(--shadow-right-sm);
-  --elevation-drawer: var(--shadow-right-md);
-  --elevation-dropdown: var(--shadow-bottom-md);
-  --elevation-card: var(--shadow-bottom-md);
+   --elevation-sidebar: var(--shadow-right-sm);
+   --elevation-drawer: var(--shadow-right-md);
+   --elevation-dropdown: var(--shadow-bottom-md);
+   --elevation-card: var(--shadow-bottom-md);
 }
 
 /* ==========================================================================
    MODO OSCURO — Reasignación exclusiva de alias semánticos
    ========================================================================== */
 [data-theme="dark"] {
-  --bg-canvas: var(--color-gray-950);
-  --bg-surface: var(--color-gray-900);
-  --bg-surface-subtle: var(--color-gray-800);
-  --bg-elevated: var(--color-overlay-gray-950-40);
-  --bg-accent-hover: var(--color-blue-400);
-  --bg-accent-subtle: var(--color-blue-50);
-  --bg-danger: var(--color-red-300);
-  --bg-danger-hover: var(--color-red-200);
-  --bg-tooltip: var(--color-gray-200);
-  --bg-disabled: var(--color-gray-800);
-  --bg-hover: var(--color-overlay-white-10);
-  --bg-placeholder: var(--color-overlay-white-10);
+   --bg-canvas: var(--color-gray-950);
+   --bg-surface: var(--color-gray-900);
+   --bg-surface-subtle: var(--color-gray-800);
+   --bg-elevated: var(--color-overlay-gray-950-40);
+   --bg-accent-hover: var(--color-blue-400);
+   --bg-accent-subtle: var(--color-blue-50);
+   --bg-accent-tint: var(--color-overlay-blue-20);
+   --bg-contrast: var(--color-gray-900);
+   --bg-danger: var(--color-red-300);
+   --bg-danger-hover: var(--color-red-200);
+   --bg-tooltip: var(--color-gray-200);
+   --bg-disabled: var(--color-gray-800);
+   --bg-hover: var(--color-overlay-white-10);
+   --bg-placeholder: var(--color-overlay-white-10);
 
-  --text-primary: var(--color-gray-100);
-  --text-secondary: var(--color-gray-200);
-  --text-muted: var(--color-gray-400);
-  --text-inverse: var(--color-gray-900);
-  --text-disabled: var(--color-gray-300);
-  --text-brand-highlight: var(--color-orange-200);
-  --text-danger: var(--color-red-50);
-  --text-danger-strong: var(--color-red-100);
-  --text-badge-info: var(--color-blue-50);
+   --text-primary: var(--color-gray-100);
+   --text-secondary: var(--color-gray-200);
+   --text-muted: var(--color-gray-400);
+   --text-inverse: var(--color-gray-900);
+   --text-inverse-muted: var(--color-gray-200);
+   --text-disabled: var(--color-gray-300);
+   --text-brand-highlight: var(--color-orange-200);
+   --text-danger: var(--color-red-50);
+   --text-danger-strong: var(--color-red-100);
+   --text-badge-info: var(--color-blue-50);
 
-  --border-default: var(--color-gray-800);
-  --border-subtle: var(--color-gray-900);
-  --border-strong: var(--color-gray-100);
-  --border-badge-info: var(--color-blue-400);
-  --border-danger: var(--color-red-100);
+   --border-default: var(--color-gray-800);
+   --border-subtle: var(--color-gray-900);
+   --border-strong: var(--color-gray-100);
+   --border-badge-info: var(--color-blue-400);
+   --border-danger: var(--color-red-100);
 
-  --status-success-fg: var(--color-green-400);
-  --status-success-border: var(--color-green-500);
+   --status-success-fg: var(--color-green-400);
+   --status-success-border: var(--color-green-500);
 
-  --status-info-fg: var(--color-blue-100);
-  --status-info-border: var(--color-blue-300);
+   --status-info-fg: var(--color-blue-100);
+   --status-info-border: var(--color-blue-300);
 
-  --status-warning-fg: var(--color-orange-200);
-  --status-warning-border: var(--color-orange-300);
+   --status-warning-fg: var(--color-orange-200);
+   --status-warning-border: var(--color-orange-300);
 
-  --status-danger-fg: var(--color-red-50);
-  --status-danger-border: var(--color-red-200);
+   --status-danger-fg: var(--color-red-50);
+   --status-danger-border: var(--color-red-200);
 
-  --status-neutral-bg: var(--color-gray-800);
-  --status-neutral-fg: var(--color-gray-200);
-  --status-neutral-border: var(--color-brown-200);
+   --status-neutral-bg: var(--color-gray-800);
+   --status-neutral-fg: var(--color-gray-200);
+   --status-neutral-border: var(--color-brown-200);
 }
 
 /* ==========================================================================
    DENSIDAD OPERATIVA — Modo Compacto para Torre de Control
    ========================================================================== */
 [data-density="compact"] {
-  --gap-inline-xs: var(--space-1);
-  --gap-inline-sm: var(--space-15);
-  --gap-stack-sm: var(--space-2);
-  --gap-stack-md: var(--space-3);
+   --gap-inline-xs: var(--space-1);
+   --gap-inline-sm: var(--space-15);
+   --gap-stack-sm: var(--space-2);
+   --gap-stack-md: var(--space-3);
 
-  --inset-pill: var(--space-05) var(--space-2);
-  --inset-control-sm: var(--space-1) var(--space-2);
-  --inset-control: var(--space-15) var(--space-2);
-  --inset-card: var(--space-3);
+   --inset-pill: var(--space-05) var(--space-2);
+   --inset-control-sm: var(--space-1) var(--space-2);
+   --inset-control: var(--space-15) var(--space-2);
+   --inset-card: var(--space-3);
 }
