@@ -1,6 +1,6 @@
-import { Badge, Button } from "../atoms";
+import { cn } from "@shared/lib/cn";
+import { Badge, Button, type BadgeTone } from "../atoms";
 import { Avatar } from "../atoms/Avatar";
-import type { BadgeTone } from "../atoms/Badge";
 
 export interface EmployeeAssignment {
   readonly rowKey: string;
@@ -15,23 +15,41 @@ export interface EmployeeAssignment {
   readonly nextService: string;
   readonly nextServiceDuration?: string;
   readonly monthlyHours: number;
+  readonly monthlyHoursLabel: string;
   readonly assignDisabled?: boolean;
 }
 
-interface EmployeeAssignmentRowProps {
+export interface EmployeeAssignmentRowProps {
   readonly employee: EmployeeAssignment;
+  readonly isSelected?: boolean;
+  readonly onSelect?: (rowKey: string) => void;
 }
 
 export function EmployeeAssignmentRow({
   employee,
+  isSelected = false,
+  onSelect,
 }: Readonly<EmployeeAssignmentRowProps>) {
+  function handleSelect(): void {
+    onSelect?.(employee.rowKey);
+  }
+
   return (
-    <tr>
+    <tr
+      className={cn(isSelected && "bw-dispatch-service-row--selected")}
+      aria-selected={isSelected || undefined}
+    >
       <td>
         <div className="bw-dispatch-employee-cell">
           <Avatar kind="employee" />
           <span className="bw-dispatch-cell-copy">
-            <span>{employee.name}</span>
+            {onSelect ? (
+              <Button variant="ghost" size="xs" onClick={handleSelect}>
+                {employee.name}
+              </Button>
+            ) : (
+              <span>{employee.name}</span>
+            )}
             <small>{employee.id}</small>
           </span>
         </div>
@@ -77,14 +95,15 @@ export function EmployeeAssignmentRow({
           >
             {employee.monthlyHours}%
           </progress>
-          <small>brand / Medium / xs</small>
+          <small>{employee.monthlyHoursLabel}</small>
         </span>
       </td>
       <td>
         <Button
           variant="dots-vertical"
           size="sm"
-          aria-label={`Más opciones para ${employee.name}`}
+          onClick={onSelect ? handleSelect : undefined}
+          aria-label={`Ver detalles de ${employee.name}`}
         />
       </td>
     </tr>
