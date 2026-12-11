@@ -1,4 +1,6 @@
+import { IconChevronDown } from "@tabler/icons-react";
 import { useId, type ComponentPropsWithRef } from "react";
+import { cn } from "@shared/lib/cn";
 import "./atoms.css";
 
 export type SelectSize = "sm" | "md";
@@ -9,10 +11,8 @@ export interface SelectOption {
   readonly disabled?: boolean;
 }
 
-export interface SelectProps extends Omit<
-  ComponentPropsWithRef<"select">,
-  "size"
-> {
+export interface SelectProps
+  extends Omit<ComponentPropsWithRef<"select">, "size"> {
   readonly label: string;
   readonly options: readonly SelectOption[];
   readonly placeholder?: string;
@@ -46,26 +46,15 @@ export function Select({
   const feedbackText = errorMessage ?? helperText;
 
   const describedBy =
-    [ariaDescribedBy, feedbackText ? feedbackId : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+    cn(ariaDescribedBy, feedbackText ? feedbackId : undefined) || undefined;
 
   const resolvedDefaultValue =
     value === undefined && defaultValue === undefined && placeholder
       ? ""
       : defaultValue;
 
-  const wrapperClasses = ["bw-field", fullWidth ? "bw-field--full" : ""]
-    .filter(Boolean)
-    .join(" ");
-
-  const selectClasses = [
-    "bw-select",
-    `bw-select--${controlSize}`,
-    className ?? "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const wrapperClasses = cn("bw-field", fullWidth && "bw-field--full");
+  const selectClasses = cn("bw-select", `bw-select--${controlSize}`, className);
 
   return (
     <div className={wrapperClasses}>
@@ -105,30 +94,20 @@ export function Select({
           ))}
         </select>
 
-        <svg
+        <IconChevronDown
           className="bw-select__chevron"
-          viewBox="0 0 20 20"
-          fill="none"
+          stroke={1.75}
           aria-hidden="true"
-        >
-          <path
-            d="M5.5 7.75L10 12.25L14.5 7.75"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        />
       </div>
 
       {feedbackText ? (
         <p
           id={feedbackId}
-          className={
-            hasError
-              ? "bw-field__feedback bw-field__feedback--error"
-              : "bw-field__feedback"
-          }
+          className={cn(
+            "bw-field__feedback",
+            hasError && "bw-field__feedback--error",
+          )}
           role={hasError ? "alert" : undefined}
         >
           {feedbackText}

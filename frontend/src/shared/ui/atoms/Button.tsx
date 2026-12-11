@@ -1,4 +1,6 @@
+import { IconDotsVertical, IconSelector } from "@tabler/icons-react";
 import type { ComponentPropsWithRef } from "react";
+import { cn } from "@shared/lib/cn";
 import "./atoms.css";
 
 export type ButtonVariant =
@@ -32,17 +34,20 @@ export function Button({
   ...rest
 }: Readonly<ButtonProps>) {
   const isDisabled = Boolean(disabled || isLoading);
+  const isIconOnly = variant === "dots-vertical";
+  const showDotsIcon = isIconOnly && !isLoading;
+  const showDropdownIcon = variant === "borderless" && icon;
+  const resolvedAriaLabel =
+    ariaLabel ?? (isIconOnly ? "Más opciones" : undefined);
 
-  const classes = [
+  const classes = cn(
     "bw-button",
     `bw-button--${variant}`,
     `bw-button--${size}`,
-    fullWidth ? "bw-button--full" : "",
-    isLoading ? "bw-button--loading" : "",
-    className ?? "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    fullWidth && "bw-button--full",
+    isLoading && "bw-button--loading",
+    className,
+  );
 
   return (
     <button
@@ -50,24 +55,30 @@ export function Button({
       className={classes}
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
-      aria-label={
-        ariaLabel ??
-        (variant === "dots-vertical" ? "Más opciones" : undefined)
-      }
+      aria-label={resolvedAriaLabel}
       {...rest}
     >
       {isLoading ? (
         <span className="bw-button__spinner" aria-hidden="true" />
       ) : null}
-      {variant === "dots-vertical" ? (
-        isLoading ? null : (
-          <span className="bw-button__dots-icon" aria-hidden="true" />
-        )
-      ) : (
+
+      {showDotsIcon ? (
+        <IconDotsVertical
+          className="bw-button__icon"
+          stroke={1.75}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      {isIconOnly ? null : (
         <>
           {children}
-          {variant === "borderless" && icon ? (
-            <span className="bw-button__dropdown-icon" aria-hidden="true" />
+          {showDropdownIcon ? (
+            <IconSelector
+              className="bw-button__icon"
+              stroke={1.75}
+              aria-hidden="true"
+            />
           ) : null}
         </>
       )}
