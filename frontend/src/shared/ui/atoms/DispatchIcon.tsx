@@ -1,3 +1,19 @@
+import {
+  IconBus,
+  IconChevronDown,
+  IconChevronRight,
+  IconChevronUp,
+  IconDots,
+  IconHome,
+  IconMoon,
+  IconRoute,
+  IconSearch,
+  IconSettings,
+  IconUserCircle,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
+import { cn } from "@shared/lib/cn";
 import "./atoms.css";
 
 export type DispatchIconName =
@@ -15,36 +31,47 @@ export type DispatchIconName =
   | "sort-up"
   | "theme";
 
-const ICON_SOURCES: Record<DispatchIconName, string> = {
-  chevron: "/images/dispatch/icon-chevron.svg",
-  close: "/images/dispatch/icon-close.svg",
-  drivers: "/images/dispatch/icon-drivers.svg",
-  fleet: "/images/dispatch/icon-fleet.svg",
-  home: "/images/dispatch/icon-home.svg",
-  "more-horizontal": "/images/dispatch/icon-more-horizontal.svg",
-  profile: "/images/dispatch/icon-profile.svg",
-  search: "/images/dispatch/icon-search.svg",
-  services: "/images/dispatch/icon-services.svg",
-  settings: "/images/dispatch/icon-settings.svg",
-  "sort-down": "/images/dispatch/icon-sort-down.svg",
-  "sort-up": "/images/dispatch/icon-sort-up.svg",
-  theme: "/images/dispatch/icon-theme.svg",
+type TablerIconComponent = typeof IconHome;
+
+const ICON_COMPONENTS: Record<DispatchIconName, TablerIconComponent> = {
+  chevron: IconChevronRight,
+  close: IconX,
+  drivers: IconUsers,
+  fleet: IconBus,
+  home: IconHome,
+  "more-horizontal": IconDots,
+  profile: IconUserCircle,
+  search: IconSearch,
+  services: IconRoute,
+  settings: IconSettings,
+  "sort-down": IconChevronDown,
+  "sort-up": IconChevronUp,
+  theme: IconMoon,
 };
+
+const COMPACT_ICONS = new Set<DispatchIconName>(["sort-up", "sort-down"]);
 
 export interface DispatchIconProps {
   readonly name: DispatchIconName;
+  readonly size?: number;
+  readonly stroke?: number;
   readonly className?: string;
 }
 
 export function DispatchIcon({
   name,
+  size,
+  stroke = 1.75,
   className,
 }: Readonly<DispatchIconProps>) {
+  const IconComponent = ICON_COMPONENTS[name];
+  const resolvedSize = size ?? (COMPACT_ICONS.has(name) ? 10 : 16);
+
   return (
-    <img
-      className={["bw-dispatch-icon", className].filter(Boolean).join(" ")}
-      src={ICON_SOURCES[name]}
-      alt=""
+    <IconComponent
+      className={cn("bw-dispatch-icon", className)}
+      size={resolvedSize}
+      stroke={stroke}
       aria-hidden="true"
     />
   );
