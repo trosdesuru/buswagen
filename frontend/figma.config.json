@@ -1,0 +1,10 @@
+{
+  "codeConnect": {
+    "parser": "react",
+    "include": [
+      "src/shared/ui/**/*.tsx",
+      "src/shared/ui/**/*.figma.tsx"
+    ],
+    "exclude": ["node_modules/**", ".next/**"]
+  }
+}

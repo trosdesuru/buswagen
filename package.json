@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@figma/code-connect": "^2.2.0"
+  }
+}

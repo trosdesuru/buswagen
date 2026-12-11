@@ -26,6 +26,7 @@
   --bg-hover: var(--color-overlay-black-5);
   --bg-placeholder: var(--color-overlay-black-5);
   --bg-danger-overlay: var(--color-overlay-red-95);
+  --bg-button-primary-hover-overlay: var(--color-overlay-black-5);
 
   /* ------------------------------------------------------------------------
      2. TEXTO (--text-*)
@@ -83,6 +84,17 @@
   --status-neutral-fg: var(--color-gray-700);
   --status-neutral-border: var(--color-brown-400);
 
+  --badge-success-bg: var(--status-success-bg);
+  --badge-success-fg: var(--status-success-fg);
+  --badge-info-bg: var(--status-info-bg);
+  --badge-info-fg: var(--color-blue-500);
+  --badge-warning-bg: var(--status-warning-bg);
+  --badge-warning-fg: var(--color-brown-400);
+  --badge-danger-bg: var(--status-danger-bg);
+  --badge-danger-fg: var(--color-red-400);
+  --badge-neutral-bg: var(--status-neutral-bg);
+  --badge-neutral-fg: var(--color-gray-400);
+
   /* ------------------------------------------------------------------------
      5. ESPACIADO, INSETS Y DIMENSIONES DE LAYOUT (--gap-* / --inset-* / --layout-*)
      ------------------------------------------------------------------------ */
@@ -90,6 +102,7 @@
   --gap-inline-sm: var(--space-2);
   --gap-inline-md: var(--space-3);
   --gap-inline-lg: var(--space-4);
+  --gap-button-icon: var(--space-1);
 
   --gap-stack-xs: var(--space-15);
   --gap-stack-sm: var(--space-3);
@@ -100,6 +113,9 @@
   --inset-none: var(--space-0);
   --inset-pill: var(--space-1) var(--space-2);
   --inset-pill-lg: var(--space-2) var(--space-4);
+  --inset-badge: var(--space-1) var(--space-15);
+  --inset-button-primary: var(--space-15) var(--space-2);
+  --inset-button-borderless: var(--space-1) var(--space-15);
   --inset-control-sm: var(--space-15) var(--space-2);
   --inset-control: var(--space-2) var(--space-3);
   --inset-control-lg: var(--space-3) var(--space-6);
@@ -120,10 +136,14 @@
   --radius-card: var(--radius-lg);
   --radius-panel: var(--radius-xl);
   --radius-pill: var(--radius-full);
+  --radius-badge: var(--radius-xs);
+  --radius-button: var(--radius-sm);
 
   --indicator-dot-size: var(--size-3xs);
   --spinner-size: var(--size-sm);
   --icon-size-sm: var(--size-md);
+  --icon-button-chevron-height: var(--size-2xs);
+  --icon-button-target-size: var(--size-4xl);
   --skeleton-default-height: var(--size-md);
 
   /* ------------------------------------------------------------------------
@@ -141,6 +161,13 @@
 
   --type-label-xs-size: var(--text-size-xs);
   --type-label-xs-leading: var(--leading-xs);
+  --type-badge-leading: var(--leading-2xs);
+  --type-button-xs-size: var(--text-size-xs);
+  --type-button-xs-leading: var(--text-size-xs);
+  --type-button-sm-size: var(--text-size-sm);
+  --type-button-sm-leading: var(--text-size-sm);
+  --type-button-md-size: var(--text-size-md);
+  --type-button-md-leading: var(--text-size-md);
   --type-label-sm-size: var(--text-size-sm);
   --type-label-sm-leading: var(--leading-sm);
 
@@ -226,6 +253,13 @@
   --status-neutral-bg: var(--color-gray-800);
   --status-neutral-fg: var(--color-gray-200);
   --status-neutral-border: var(--color-brown-200);
+
+  --badge-success-fg: var(--status-success-fg);
+  --badge-info-fg: var(--status-info-fg);
+  --badge-warning-fg: var(--status-warning-fg);
+  --badge-danger-fg: var(--status-danger-fg);
+  --badge-neutral-bg: var(--status-neutral-bg);
+  --badge-neutral-fg: var(--status-neutral-fg);
 }
 
 /* ==========================================================================

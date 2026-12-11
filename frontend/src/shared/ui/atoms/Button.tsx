@@ -1,14 +1,21 @@
 import type { ComponentPropsWithRef } from "react";
 import "./atoms.css";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "borderless"
+  | "dots-vertical";
+export type ButtonSize = "xs" | "sm" | "md";
 
 export interface ButtonProps extends ComponentPropsWithRef<"button"> {
   readonly variant?: ButtonVariant;
   readonly size?: ButtonSize;
   readonly fullWidth?: boolean;
   readonly isLoading?: boolean;
+  readonly icon?: boolean;
 }
 
 export function Button({
@@ -16,10 +23,12 @@ export function Button({
   size = "md",
   fullWidth = false,
   isLoading = false,
+  icon = false,
   disabled,
   type = "button",
   className,
   children,
+  "aria-label": ariaLabel,
   ...rest
 }: Readonly<ButtonProps>) {
   const isDisabled = Boolean(disabled || isLoading);
@@ -41,12 +50,27 @@ export function Button({
       className={classes}
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
+      aria-label={
+        ariaLabel ??
+        (variant === "dots-vertical" ? "Más opciones" : undefined)
+      }
       {...rest}
     >
       {isLoading ? (
         <span className="bw-button__spinner" aria-hidden="true" />
       ) : null}
-      {children}
+      {variant === "dots-vertical" ? (
+        isLoading ? null : (
+          <span className="bw-button__dots-icon" aria-hidden="true" />
+        )
+      ) : (
+        <>
+          {children}
+          {variant === "borderless" && icon ? (
+            <span className="bw-button__dropdown-icon" aria-hidden="true" />
+          ) : null}
+        </>
+      )}
     </button>
   );
 }
