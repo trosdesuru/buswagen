@@ -1,28 +1,139 @@
 "use client";
 
 import { useState } from "react";
+import { Badge, Button, Card, type BadgeTone } from "../atoms";
 import { DispatchBrandHeader } from "../molecules/DispatchBrandHeader";
+import type { EmployeeAssignment } from "../molecules/EmployeeAssignmentRow";
 import { DispatchSidebar } from "./DispatchSidebar";
 import { EmployeeAssignmentTable } from "./EmployeeAssignmentTable";
-import { EmployeeDetailsDrawer } from "./EmployeeDetailsDrawer";
+import {
+  EmployeeDetailsDrawer,
+  type EmployeeDetailsSummary,
+} from "./EmployeeDetailsDrawer";
 import "./dispatch-workspace.css";
 
-export function DispatchWorkspace() {
+export interface DispatchWorkspaceProps {
+  readonly organizationName: string;
+  readonly userName: string;
+  readonly roleLabel: string;
+  readonly roleTone: BadgeTone;
+  readonly subtitle: string;
+  readonly employees: readonly EmployeeAssignment[];
+  readonly detailsByDriverId: Readonly<Record<string, EmployeeDetailsSummary>>;
+  readonly isLoading: boolean;
+  readonly errorMessage: string | null;
+  readonly isForbidden: boolean;
+  readonly onRetry: () => void;
+  readonly onSwitchToTrafficRole: () => void;
+}
+
+export function DispatchWorkspace({
+  organizationName,
+  userName,
+  roleLabel,
+  roleTone,
+  subtitle,
+  employees,
+  detailsByDriverId,
+  isLoading,
+  errorMessage,
+  isForbidden,
+  onRetry,
+  onSwitchToTrafficRole,
+}: Readonly<DispatchWorkspaceProps>) {
   const [drawerOpen, setDrawerOpen] = useState(true);
+  const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
+
+  const hasValidSelection =
+    selectedDriverId !== null && Boolean(detailsByDriverId[selectedDriverId]);
+  const resolvedSelectedId = hasValidSelection
+    ? selectedDriverId
+    : employees[0]?.rowKey ?? null;
+
+  const selectedEmployeeDetails = resolvedSelectedId
+    ? detailsByDriverId[resolvedSelectedId]
+    : undefined;
+
+  function handleSelectEmployee(rowKey: string): void {
+    setSelectedDriverId(rowKey);
+    setDrawerOpen(true);
+  }
 
   return (
     <div className="bw-dispatch-page">
-      <DispatchBrandHeader />
+      <DispatchBrandHeader organizationName={organizationName} />
+
       <div className="bw-dispatch-body">
-        <DispatchSidebar />
+        <DispatchSidebar
+          userName={userName}
+          roleLabel={roleLabel}
+          roleTone={roleTone}
+        />
+
         <main className="bw-dispatch-main">
-          <EmployeeAssignmentTable
-            onOpenDetails={() => setDrawerOpen(true)}
-            showDetailsButton={!drawerOpen}
-          />
+          {isForbidden ? (
+            <Card
+              as="section"
+              variant="default"
+              padding="lg"
+              className="bw-dispatch-table-card"
+            >
+              <div>
+                <Badge tone="danger" label="Acceso restringido · RBAC 403" />
+              </div>
+              <h2>Tu perfil actual no puede consultar la Torre de Control</h2>
+              <p>
+                {errorMessage ??
+                  "El rol activo carece del permiso fleet:read en el servidor multi-tenant."}
+              </p>
+              <div>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={onSwitchToTrafficRole}
+                >
+                  Cambiar a Jefatura de Tráfico
+                </Button>
+              </div>
+            </Card>
+          ) : errorMessage ? (
+            <Card
+              as="section"
+              variant="default"
+              padding="lg"
+              className="bw-dispatch-table-card"
+            >
+              <div role="alert">{errorMessage}</div>
+              <div>
+                <Button variant="secondary" size="sm" onClick={onRetry}>
+                  Reintentar conexión
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            <EmployeeAssignmentTable
+              title="Plantilla operativa"
+              subtitle={subtitle}
+              employees={employees}
+              isLoading={isLoading}
+              selectedDriverId={resolvedSelectedId}
+              showDetailsButton={
+                !drawerOpen && Boolean(selectedEmployeeDetails)
+              }
+              onSelectEmployee={handleSelectEmployee}
+              onOpenDetails={() => setDrawerOpen(true)}
+            />
+          )}
         </main>
-        {drawerOpen ? (
-          <EmployeeDetailsDrawer onClose={() => setDrawerOpen(false)} />
+
+        {drawerOpen &&
+        selectedEmployeeDetails &&
+        !isForbidden &&
+        !errorMessage ? (
+          <EmployeeDetailsDrawer
+            employee={selectedEmployeeDetails}
+            onClose={() => setDrawerOpen(false)}
+          />
         ) : null}
       </div>
     </div>

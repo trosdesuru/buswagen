@@ -1,100 +1,105 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Card, Input } from "../atoms";
+import { useMemo, useState } from "react";
+import { Button, Card, Input, Skeleton } from "../atoms";
 import { DispatchIcon } from "../atoms/DispatchIcon";
 import {
   EmployeeAssignmentRow,
   type EmployeeAssignment,
 } from "../molecules/EmployeeAssignmentRow";
 
-const EMPLOYEES: readonly EmployeeAssignment[] = [
-  {
-    rowKey: "fernando-12980",
-    id: "12980",
-    name: "Fernando Martínez",
-    status: "Disponible",
-    tone: "success",
-    assignedService: "Ruta 67 - Ajuntament de ...",
-    serviceDuration: "2h 35m",
-    vehicle: "Iveco - Nombre Modelo",
-    vehicleId: "5374",
-    nextService: "Ruta 90 - Ajuntament de ...",
-    nextServiceDuration: "3h 50m",
-    monthlyHours: 75,
-  },
-  {
-    rowKey: "unavailable",
-    id: "brand / Medium / xs",
-    name: "Body / B5 / Regular / xs",
-    status: "No Disponible",
-    tone: "danger",
-    assignedService: "",
-    vehicle: "Baja Médica / Vacaciones",
-    nextService: "",
-    monthlyHours: 0,
-    assignDisabled: true,
-  },
-  {
-    rowKey: "warning",
-    id: "brand / Medium / xs",
-    name: "Body / B5 / Regular / xs",
-    status: "Warning",
-    tone: "warning",
-    assignedService: "",
-    vehicle: "",
-    nextService: "",
-    monthlyHours: 40,
-  },
-  {
-    rowKey: "en-route-first",
-    id: "brand / Medium / xs",
-    name: "Body / B5 / Regular / xs",
-    status: "En ruta",
-    tone: "info",
-    assignedService: "Body / B5 / Regular / xs",
-    vehicle: "Body / B5 / Regular / xs",
-    nextService: "Body / B5 / Regular / xs",
-    monthlyHours: 78,
-  },
-  {
-    rowKey: "en-route-second",
-    id: "brand / Medium / xs",
-    name: "Body / B5 / Regular / xs",
-    status: "En ruta",
-    tone: "info",
-    assignedService: "Body / B5 / Regular / xs",
-    vehicle: "Body / B5 / Regular / xs",
-    nextService: "Body / B5 / Regular / xs",
-    monthlyHours: 52,
-  },
+type SortColumnKey = "name" | "status" | "monthlyHours";
+type SortDirection = "asc" | "desc";
+
+interface TableColumnConfig {
+  readonly label: string;
+  readonly sortKey?: SortColumnKey;
+}
+
+const TABLE_COLUMNS: readonly TableColumnConfig[] = [
+  { label: "Nombre", sortKey: "name" },
+  { label: "Estado", sortKey: "status" },
+  { label: "Servicio Asignado" },
+  { label: "Vehículo" },
+  { label: "Siguiente Servicio" },
+  { label: "Total Horas Mensuales", sortKey: "monthlyHours" },
 ];
 
-const TABLE_COLUMNS = [
-  "Nombre",
-  "Status",
-  "Servicio Asignado",
-  "Vehículo",
-  "Siguiente Servicio",
-  "Total Horas Mensuales",
-];
+function compareEmployees(
+  a: EmployeeAssignment,
+  b: EmployeeAssignment,
+  key: SortColumnKey,
+  direction: SortDirection,
+): number {
+  const factor = direction === "asc" ? 1 : -1;
+  if (key === "monthlyHours") {
+    return (a.monthlyHours - b.monthlyHours) * factor;
+  }
+  return a[key].localeCompare(b[key], "es") * factor;
+}
 
-interface EmployeeAssignmentTableProps {
-  readonly onOpenDetails: () => void;
+function getAriaSort(
+  columnKey: SortColumnKey | undefined,
+  activeKey: SortColumnKey,
+  direction: SortDirection,
+): "ascending" | "descending" | "none" | undefined {
+  if (!columnKey) {
+    return undefined;
+  }
+  if (columnKey !== activeKey) {
+    return "none";
+  }
+  return direction === "asc" ? "ascending" : "descending";
+}
+
+export interface EmployeeAssignmentTableProps {
+  readonly title?: string;
+  readonly subtitle?: string;
+  readonly employees: readonly EmployeeAssignment[];
+  readonly isLoading?: boolean;
+  readonly selectedDriverId?: string | null;
   readonly showDetailsButton: boolean;
+  readonly onSelectEmployee: (rowKey: string) => void;
+  readonly onOpenDetails: () => void;
 }
 
 export function EmployeeAssignmentTable({
-  onOpenDetails,
+  title = "Plantilla operativa",
+  subtitle = "Sincronizado con maestros de flota",
+  employees,
+  isLoading = false,
+  selectedDriverId = null,
   showDetailsButton,
+  onSelectEmployee,
+  onOpenDetails,
 }: Readonly<EmployeeAssignmentTableProps>) {
   const [query, setQuery] = useState("");
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const visibleEmployees = EMPLOYEES.filter((employee) =>
-    `${employee.name} ${employee.id} ${employee.status}`
-      .toLocaleLowerCase()
-      .includes(normalizedQuery),
-  );
+  const [sortKey, setSortKey] = useState<SortColumnKey>("name");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+
+  function handleSort(columnKey: SortColumnKey): void {
+    if (sortKey === columnKey) {
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+      return;
+    }
+    setSortKey(columnKey);
+    setSortDirection("asc");
+  }
+
+  const visibleEmployees = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const filtered = normalizedQuery
+      ? employees.filter((employee) =>
+          `${employee.name} ${employee.id} ${employee.status}`
+            .toLocaleLowerCase()
+            .includes(normalizedQuery),
+        )
+      : employees;
+
+    return [...filtered].sort((a, b) =>
+      compareEmployees(a, b, sortKey, sortDirection),
+    );
+  }, [employees, query, sortKey, sortDirection]);
 
   return (
     <Card
@@ -106,8 +111,8 @@ export function EmployeeAssignmentTable({
     >
       <header className="bw-dispatch-table-header">
         <div className="bw-dispatch-table-header__title">
-          <h2>Heading / H4 / Medium / Base</h2>
-          <p>brand / Light / 2xs</p>
+          <h2>{title}</h2>
+          <p>{subtitle}</p>
         </div>
         <div className="bw-dispatch-table-header__actions">
           <div className="bw-dispatch-search">
@@ -116,7 +121,7 @@ export function EmployeeAssignmentTable({
               className="bw-dispatch-search__input"
               label="Buscar conductores"
               aria-label="Buscar conductores"
-              placeholder="input"
+              placeholder="Buscar conductor o código..."
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -127,10 +132,7 @@ export function EmployeeAssignmentTable({
               Ver detalles
             </Button>
           ) : (
-            <span
-              className="bw-dispatch-table-header__menu"
-              aria-hidden="true"
-            >
+            <span className="bw-dispatch-table-header__menu" aria-hidden="true">
               <DispatchIcon name="more-horizontal" />
             </span>
           )}
@@ -138,39 +140,75 @@ export function EmployeeAssignmentTable({
       </header>
 
       <div className="bw-dispatch-table-scroll">
-        <table className="bw-dispatch-table">
-          <thead>
-            <tr>
-              {TABLE_COLUMNS.map((column) => (
-                <th scope="col" key={column}>
-                  <span>{column}</span>
-                  <span className="bw-dispatch-sort-icons" aria-hidden="true">
-                    <DispatchIcon name="sort-up" />
-                    <DispatchIcon name="sort-down" />
-                  </span>
-                </th>
-              ))}
-              <th scope="col" className="bw-dispatch-table__actions-heading">
-                <span className="bw-dispatch-visually-hidden">Acciones</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibleEmployees.map((employee) => (
-              <EmployeeAssignmentRow
-                key={employee.rowKey}
-                employee={employee}
-              />
-            ))}
-          </tbody>
-        </table>
-        {visibleEmployees.length === 0 ? (
-          <p className="bw-dispatch-table-empty">
-            No hay conductores que coincidan con la búsqueda.
-          </p>
-        ) : null}
-      </div>
+        {isLoading ? (
+          <div className="bw-dispatch-table-empty">
+            <Skeleton height="2.75rem" />
+          </div>
+        ) : (
+          <>
+            <table className="bw-dispatch-table">
+              <thead>
+                <tr>
+                  {TABLE_COLUMNS.map((column) => (
+                    <th
+                      scope="col"
+                      key={column.label}
+                      aria-sort={getAriaSort(
+                        column.sortKey,
+                        sortKey,
+                        sortDirection,
+                      )}
+                    >
+                      {column.sortKey ? (
+                        <Button
+                          variant="borderless"
+                          size="xs"
+                          onClick={() => handleSort(column.sortKey!)}
+                        >
+                          <span>{column.label}</span>
+                          <span
+                            className="bw-dispatch-sort-icons"
+                            aria-hidden="true"
+                          >
+                            <DispatchIcon name="sort-up" />
+                            <DispatchIcon name="sort-down" />
+                          </span>
+                        </Button>
+                      ) : (
+                        <span>{column.label}</span>
+                      )}
+                    </th>
+                  ))}
+                  <th
+                    scope="col"
+                    className="bw-dispatch-table__actions-heading"
+                  >
+                    <span className="bw-dispatch-visually-hidden">
+                      Acciones
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleEmployees.map((employee) => (
+                  <EmployeeAssignmentRow
+                    key={employee.rowKey}
+                    employee={employee}
+                    isSelected={employee.rowKey === selectedDriverId}
+                    onSelect={onSelectEmployee}
+                  />
+                ))}
+              </tbody>
+            </table>
 
+            {visibleEmployees.length === 0 ? (
+              <p className="bw-dispatch-table-empty">
+                No hay conductores que coincidan con la búsqueda.
+              </p>
+            ) : null}
+          </>
+        )}
+      </div>
     </Card>
   );
 }
