@@ -1,9 +1,5 @@
 import type { OperationalRole } from "@features/demo-shell/model/roleConfig";
-import {
-  ApiClientError,
-  apiRequest,
-  type TenantContextHeaders,
-} from "@shared/api/client";
+import { apiRequest, type TenantContextHeaders } from "@shared/api/client";
 import type {
   DriverCreatePayload,
   DriverItem,
@@ -12,7 +8,7 @@ import type {
   VehicleItem,
 } from "../model/fleetTypes";
 
-export { ApiClientError as FleetApiError };
+export { ApiClientError as FleetApiError } from "@shared/api/client";
 
 export interface TenantRequestHeaders extends TenantContextHeaders {
   readonly orgSlug: string;

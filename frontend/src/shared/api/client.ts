@@ -26,9 +26,17 @@ export interface ApiRequestOptions {
 
 const DEFAULT_API_BASE_URL = "http://localhost:8000";
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}
+
 export function getApiBaseUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_BASE_URL;
-  return raw.replace(/\/+$/, "");
+  return stripTrailingSlashes(raw);
 }
 
 function buildApiUrl(path: string): string {
@@ -36,30 +44,44 @@ function buildApiUrl(path: string): string {
   return `${getApiBaseUrl()}${normalizedPath}`;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function getNonEmptyString(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function extractFirstValidationMessage(
+  detail: readonly unknown[],
+): string | null {
+  const firstItem = detail[0];
+  if (!isRecord(firstItem)) {
+    return null;
+  }
+  return getNonEmptyString(firstItem.msg);
+}
+
 export function extractApiErrorMessage(
   payload: unknown,
   fallback: string,
 ): string {
-  if (typeof payload === "object" && payload !== null && "detail" in payload) {
-    const detail = (payload as { readonly detail: unknown }).detail;
+  if (!isRecord(payload)) {
+    return fallback;
+  }
 
-    if (typeof detail === "string" && detail.trim().length > 0) {
-      return detail;
-    }
+  const { detail } = payload;
+  const directMessage = getNonEmptyString(detail);
+  if (directMessage) {
+    return directMessage;
+  }
 
-    if (Array.isArray(detail) && detail.length > 0) {
-      const firstItem: unknown = detail[0];
-      if (
-        typeof firstItem === "object" &&
-        firstItem !== null &&
-        "msg" in firstItem
-      ) {
-        const msg = (firstItem as { readonly msg: unknown }).msg;
-        if (typeof msg === "string" && msg.trim().length > 0) {
-          return msg;
-        }
-      }
-    }
+  if (Array.isArray(detail)) {
+    return extractFirstValidationMessage(detail) ?? fallback;
   }
 
   return fallback;
