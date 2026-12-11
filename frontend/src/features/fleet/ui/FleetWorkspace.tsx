@@ -5,13 +5,12 @@ import { useDemoSession } from "@features/demo-shell/model/DemoSessionContext";
 import type {
   OperationalRole,
   RoleDefinition,
+  StoredDemoSession,
 } from "@features/demo-shell/model/roleConfig";
+import { ApiClientError } from "@shared/api/client";
+import { cn } from "@shared/lib/cn";
 import { Badge, Button, Card, Skeleton } from "@shared/ui/atoms";
-import {
-  FleetApiError,
-  fetchFleetOverview,
-  type TenantRequestHeaders,
-} from "../api/fleetApi";
+import { fetchFleetOverview, type TenantRequestHeaders } from "../api/fleetApi";
 import {
   DRIVER_STATUS_META,
   VEHICLE_STATUS_META,
@@ -60,7 +59,7 @@ function useFleetOverview(tenant: TenantRequestHeaders) {
         if (error instanceof DOMException && error.name === "AbortError") {
           return;
         }
-        const isApiError = error instanceof FleetApiError;
+        const isApiError = error instanceof ApiClientError;
         setState({
           overview: null,
           isLoading: false,
@@ -187,10 +186,10 @@ function FleetKpiSection({
   driversCount,
   availableDriversCount,
 }: FleetKpiSectionProps) {
-  const maintenanceClassName =
-    maintenanceCount > 0
-      ? "bw-fleet__kpi-value bw-fleet__kpi-value--danger"
-      : "bw-fleet__kpi-value";
+  const maintenanceClassName = cn(
+    "bw-fleet__kpi-value",
+    maintenanceCount > 0 && "bw-fleet__kpi-value--danger",
+  );
 
   return (
     <section
@@ -379,7 +378,7 @@ function DriversTableCard({ isLoading, drivers }: DriversTableCardProps) {
 }
 
 interface FleetWorkspaceHeaderProps {
-  readonly session: ReturnType<typeof useDemoSession>["session"];
+  readonly session: StoredDemoSession;
   readonly roleDefinition: RoleDefinition;
   readonly hasWriteAccess: boolean;
   readonly showVehicleForm: boolean;
@@ -583,104 +582,46 @@ export function FleetWorkspace() {
 
   return (
     <div className="bw-fleet">
-      <header className="bw-fleet__header">
-        <div className="bw-fleet__header-copy">
-          <div className="bw-fleet__badges">
-            <Badge
-              tone={roleDefinition.badgeTone}
-              label={`Rol: ${roleDefinition.label}`}
-            />
-            <Badge tone="neutral" label={session.demoOrgName} />
-            <Badge
-              tone={hasWriteAccess ? "success" : "info"}
-              label={
-                hasWriteAccess
-                  ? "Permiso: Lectura y Edición"
-                  : "Permiso: Solo Lectura"
-              }
-            />
-          </div>
-
-          <h1 className="bw-fleet__title">Maestros de Flota y Conductores</h1>
-
-          <p className="bw-fleet__subtitle">
-            Inventario aislado por empresa ({session.demoOrgSlug}) con estado
-            operativo en tiempo real para la planificación de líneas regulares.
-          </p>
-        </div>
-
-        {hasWriteAccess ? (
-          <div className="bw-fleet__header-actions">
-            <Button
-              variant={showVehicleForm ? "secondary" : "primary"}
-              size="sm"
-              onClick={() => setShowVehicleForm((prev) => !prev)}
-            >
-              {showVehicleForm ? "Cerrar alta vehículo" : "+ Nuevo vehículo"}
-            </Button>
-            <Button
-              variant={showDriverForm ? "secondary" : "primary"}
-              size="sm"
-              onClick={() => setShowDriverForm((prev) => !prev)}
-            >
-              {showDriverForm ? "Cerrar alta conductor" : "+ Nuevo conductor"}
-            </Button>
-          </div>
-        ) : null}
-      </header>
+      <FleetWorkspaceHeader
+        session={session}
+        roleDefinition={roleDefinition}
+        hasWriteAccess={hasWriteAccess}
+        showVehicleForm={showVehicleForm}
+        showDriverForm={showDriverForm}
+        onToggleVehicleForm={() => setShowVehicleForm((prev) => !prev)}
+        onToggleDriverForm={() => setShowDriverForm((prev) => !prev)}
+      />
 
       {showReadOnlyNotice ? (
-        <output className="bw-fleet__notice">
-          <p className="bw-fleet__notice-text">
-            Estás visualizando la flota en modo{" "}
-            <strong>solo lectura ({roleDefinition.label})</strong>. Para dar de
-            alta autocares o conductores, cambia al perfil de{" "}
-            <strong>Jefatura de Tráfico</strong> o{" "}
-            <strong>Dirección / Admin</strong>.
-          </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setActiveRole("traffic_manager")}
-          >
-            Activar modo edición (Tráfico)
-          </Button>
-        </output>
+        <FleetReadOnlyNotice
+          roleDefinition={roleDefinition}
+          onActivateEditMode={() => setActiveRole("traffic_manager")}
+        />
       ) : null}
 
       {errorMessage ? (
-        <div className="bw-fleet-form__error" role="alert">
-          {errorMessage}{" "}
-          <Button variant="ghost" size="sm" onClick={() => void reload()}>
-            Reintentar
-          </Button>
-        </div>
+        <FleetErrorBanner
+          errorMessage={errorMessage}
+          onReload={() => void reload()}
+        />
       ) : null}
 
       {showVehicleForm || showDriverForm ? (
-        <div className="bw-fleet__forms-grid">
-          {showVehicleForm ? (
-            <VehicleCreateForm
-              tenant={tenant}
-              onCreated={(created) => {
-                appendVehicle(created);
-                setShowVehicleForm(false);
-              }}
-              onCancel={() => setShowVehicleForm(false)}
-            />
-          ) : null}
-
-          {showDriverForm ? (
-            <DriverCreateForm
-              tenant={tenant}
-              onCreated={(created) => {
-                appendDriver(created);
-                setShowDriverForm(false);
-              }}
-              onCancel={() => setShowDriverForm(false)}
-            />
-          ) : null}
-        </div>
+        <FleetCreateForms
+          tenant={tenant}
+          showVehicleForm={showVehicleForm}
+          showDriverForm={showDriverForm}
+          onVehicleCreated={(created) => {
+            appendVehicle(created);
+            setShowVehicleForm(false);
+          }}
+          onDriverCreated={(created) => {
+            appendDriver(created);
+            setShowDriverForm(false);
+          }}
+          onCancelVehicle={() => setShowVehicleForm(false)}
+          onCancelDriver={() => setShowDriverForm(false)}
+        />
       ) : null}
 
       <FleetKpiSection
