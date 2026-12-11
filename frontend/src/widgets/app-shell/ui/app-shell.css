@@ -1,0 +1,266 @@
+/* ==========================================================================
+   AppShell Unificado (Estética Figma) — 100% conectado a tokens semánticos
+   ========================================================================== */
+
+.bw-app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+1. TOP BAR (Cabecera minimalista de marca y utilidades de sesión)
+   -------------------------------------------------------------------------- */
+.bw-app-shell__header {
+    min-height: var(--layout-topbar-height);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-inline-md);
+    padding: var(--inset-control) var(--inset-panel);
+    background-color: var(--bg-surface);
+    border-bottom: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-app-shell__header-left {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+}
+
+.bw-app-shell__mobile-toggle {
+    display: none;
+}
+
+.bw-app-shell__brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--gap-inline-sm);
+    text-decoration: none;
+    color: var(--text-primary);
+}
+
+.bw-app-shell__brand-name {
+    font-family: var(--font-display);
+    font-size: var(--type-heading-md-size);
+    line-height: var(--type-heading-md-leading);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.02em;
+}
+
+.bw-app-shell__org-name {
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-medium);
+    color: var(--text-secondary);
+}
+
+.bw-app-shell__header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+}
+
+.bw-app-shell__exit-link {
+    padding: var(--inset-button-borderless);
+    border-radius: var(--radius-button);
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-medium);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition:
+        color 140ms ease,
+        background-color 140ms ease;
+}
+
+.bw-app-shell__exit-link:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+2. BODY GRID (Sidebar Figma en rem + Área de trabajo fluida)
+   -------------------------------------------------------------------------- */
+.bw-app-shell__body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+    min-height: calc(100vh - var(--layout-topbar-height));
+}
+
+.bw-app-shell__sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--gap-section);
+    padding: var(--inset-card) var(--inset-control);
+    background-color: var(--bg-surface);
+    border-right: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-app-shell__sidebar-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-stack-md);
+}
+
+.bw-app-shell__nav-section h2 {
+    padding: var(--inset-button-borderless);
+    color: var(--text-secondary);
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+    font-weight: var(--weight-regular);
+}
+
+.bw-app-shell__nav-section ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-inline-xs);
+    list-style: none;
+}
+
+/* Estilos compartidos de NavigationItem para todas las rutas */
+.bw-dispatch-nav-item {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+    padding: var(--inset-control-sm);
+    border-radius: var(--radius-xs);
+    color: var(--text-primary);
+    font-size: var(--type-label-sm-size);
+    line-height: var(--type-label-sm-leading);
+    font-weight: var(--weight-regular);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color 140ms ease,
+        color 140ms ease;
+}
+
+a.bw-dispatch-nav-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.bw-dispatch-nav-item--active {
+    background-color: var(--bg-accent-tint);
+    color: var(--text-accent);
+    font-weight: var(--weight-medium);
+}
+
+.bw-dispatch-nav-item__chevron {
+    margin-left: auto;
+}
+
+.bw-dispatch-icon {
+    display: block;
+    flex: 0 0 auto;
+}
+
+/* Pie de sidebar: selector de rol demo + ficha de perfil */
+.bw-app-shell__sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-stack-sm);
+    padding-top: var(--gap-stack-sm);
+    border-top: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-app-shell__role-switcher .bw-role-switcher,
+.bw-app-shell__role-switcher .bw-role-switcher__select-wrap,
+.bw-app-shell__role-switcher .bw-field {
+    width: 100%;
+}
+
+.bw-app-shell__profile {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-inline-sm);
+    padding: var(--inset-button-borderless);
+}
+
+.bw-app-shell__profile-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-inline-xs);
+    font-size: var(--type-label-xs-size);
+    line-height: var(--type-label-xs-leading);
+}
+
+.bw-app-shell__profile-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--weight-medium);
+    color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+3. MAIN WORKSPACE & DISPATCH STAGE (Sin porcentajes rígidos ni solapes)
+   -------------------------------------------------------------------------- */
+.bw-app-shell__main {
+    min-width: 0;
+    padding: var(--inset-panel);
+}
+
+.bw-app-shell__dispatch-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-stack-md);
+    align-items: start;
+}
+
+.bw-app-shell__dispatch-stage--with-drawer {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+}
+
+.bw-app-shell__dispatch-primary {
+    min-width: 0;
+}
+
+.bw-app-shell__dispatch-stage .bw-dispatch-table-card {
+    width: 100%;
+}
+
+.bw-app-shell__dispatch-stage .bw-dispatch-drawer {
+    position: static;
+    width: 100%;
+    border: var(--border-width-default) solid var(--border-default);
+    border-radius: var(--radius-card);
+    background-color: var(--bg-canvas);
+    box-shadow: var(--elevation-card);
+}
+
+@media (max-width: 72rem) {
+    .bw-app-shell__dispatch-stage--with-drawer {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 60rem) {
+    .bw-app-shell__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bw-app-shell__sidebar {
+        display: none;
+    }
+
+    .bw-app-shell__sidebar--open {
+        display: flex;
+        border-right: none;
+        border-bottom: var(--border-width-default) solid var(--border-default);
+    }
+
+    .bw-app-shell__mobile-toggle {
+        display: inline-flex;
+    }
+}
