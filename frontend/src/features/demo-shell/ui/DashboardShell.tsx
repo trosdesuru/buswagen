@@ -27,6 +27,10 @@ export function DashboardShell({ children }: DashboardShellProps) {
     .filter(Boolean)
     .join(" ");
 
+  if (pathname === "/dispatch") {
+    return children;
+  }
+
   return (
     <div className="bw-shell" data-density={density}>
       <BookCustomDemoBanner />

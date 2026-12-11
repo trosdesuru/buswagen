@@ -427,3 +427,46 @@
 .bw-card--pad-lg {
   padding: var(--inset-panel);
 }
+
+/* --------------------------------------------------------------------------
+   6. AVATAR
+   -------------------------------------------------------------------------- */
+.bw-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.bw-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bw-avatar--employee {
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+.bw-avatar--employee.bw-avatar--sm {
+  width: calc(var(--gap-section) + var(--gap-inline-sm));
+  height: calc(var(--gap-section) + var(--gap-inline-sm));
+  -webkit-mask-image: url("/images/dispatch/avatar-mask-sm.svg");
+  mask-image: url("/images/dispatch/avatar-mask-sm.svg");
+}
+
+.bw-avatar--employee.bw-avatar--lg {
+  width: calc(var(--icon-button-target-size) + var(--gap-inline-xs));
+  height: calc(var(--icon-button-target-size) + var(--gap-inline-xs));
+  -webkit-mask-image: url("/images/dispatch/avatar-mask-lg.svg");
+  mask-image: url("/images/dispatch/avatar-mask-lg.svg");
+}
+
+.bw-avatar--vehicle {
+  width: calc(var(--gap-section) + var(--gap-inline-sm));
+  height: calc(var(--gap-section) + var(--gap-inline-sm));
+  border-radius: var(--radius-pill);
+}

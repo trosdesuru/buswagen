@@ -15,3 +15,9 @@ export type { SelectOption, SelectProps, SelectSize } from "./Select";
 
 export { Card } from "./Card";
 export type { CardElement, CardPadding, CardProps, CardVariant } from "./Card";
+
+export { Avatar } from "./Avatar";
+export type { AvatarKind, AvatarProps, AvatarSize } from "./Avatar";
+
+export { DispatchIcon } from "./DispatchIcon";
+export type { DispatchIconName, DispatchIconProps } from "./DispatchIcon";

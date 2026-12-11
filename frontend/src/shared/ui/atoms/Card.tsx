@@ -3,7 +3,7 @@ import "./atoms.css";
 
 export type CardVariant = "default" | "subtle" | "elevated";
 export type CardPadding = "none" | "md" | "lg";
-export type CardElement = "div" | "section" | "article";
+export type CardElement = "div" | "section" | "article" | "aside";
 
 export interface CardProps extends ComponentPropsWithoutRef<"div"> {
   readonly variant?: CardVariant;
