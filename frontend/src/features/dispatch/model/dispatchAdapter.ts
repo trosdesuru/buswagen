@@ -3,15 +3,57 @@ import {
   type DriverItem,
   type DriverStatus,
   type FleetOverviewData,
-} from "@features/fleet/model/fleetTypes";
-import type { EmployeeAssignment } from "@shared/ui/molecules/EmployeeAssignmentRow";
-import type { EmployeeDetailsSummary } from "@shared/ui/organisms/EmployeeDetailsDrawer";
+} from "@entities/fleet/model/fleetTypes";
+import type { BadgeTone } from "@shared/ui/atoms";
+
+export interface DispatchServiceItem {
+  readonly id: string;
+  readonly vehicleLabel: string;
+  readonly vehicleMeta: string;
+  readonly serviceLabel: string;
+  readonly serviceSchedule: string;
+  readonly statusLabel?: string;
+  readonly statusTone?: BadgeTone;
+  readonly selected?: boolean;
+}
+
+export interface DispatchDriverRow {
+  readonly rowKey: string;
+  readonly employeeCode: string;
+  readonly fullName: string;
+  readonly statusLabel: string;
+  readonly statusTone: BadgeTone;
+  readonly assignedService: string;
+  readonly serviceDuration?: string;
+  readonly vehicleLabel: string;
+  readonly vehicleMeta?: string;
+  readonly nextService: string;
+  readonly nextServiceDuration?: string;
+  readonly monthlyHoursPercent: number;
+  readonly monthlyHoursLabel: string;
+  readonly assignDisabled: boolean;
+}
+
+export interface DispatchDriverDetails {
+  readonly id: string;
+  readonly fullName: string;
+  readonly employeeCode: string;
+  readonly licenseNumber: string;
+  readonly phone: string | null;
+  readonly statusLabel: string;
+  readonly statusTone: BadgeTone;
+  readonly monthlyHoursLabel: string;
+  readonly createdAt: string;
+  readonly activeServices: readonly DispatchServiceItem[];
+  readonly upcomingServices: readonly DispatchServiceItem[];
+}
 
 export interface DispatchViewModel {
   readonly organizationName: string;
   readonly subtitle: string;
-  readonly employees: readonly EmployeeAssignment[];
-  readonly detailsByDriverId: Readonly<Record<string, EmployeeDetailsSummary>>;
+  readonly driversCount: number;
+  readonly rows: readonly DispatchDriverRow[];
+  readonly detailsByDriverId: Readonly<Record<string, DispatchDriverDetails>>;
 }
 
 const SERVICE_LABEL_BY_STATUS: Record<DriverStatus, string> = {
@@ -28,39 +70,39 @@ const UNAVAILABLE_STATUSES = new Set<DriverStatus>([
   "inactive",
 ]);
 
-function mapDriverToRow(driver: DriverItem): EmployeeAssignment {
+function mapDriverToRow(driver: DriverItem): DispatchDriverRow {
   const statusMeta = DRIVER_STATUS_META[driver.status];
   const isUnavailable = UNAVAILABLE_STATUSES.has(driver.status);
 
   return {
     rowKey: driver.id,
-    id: driver.employee_code,
-    name: driver.full_name,
-    status: statusMeta.label,
-    tone: statusMeta.tone,
+    employeeCode: driver.employee_code,
+    fullName: driver.full_name,
+    statusLabel: statusMeta.label,
+    statusTone: statusMeta.tone,
     assignedService: SERVICE_LABEL_BY_STATUS[driver.status],
     serviceDuration: driver.status === "on_duty" ? "Turno en curso" : undefined,
-    vehicle: "Sin vehículo asignado",
+    vehicleLabel: "Sin vehículo asignado",
     nextService: "Sin programar",
-    monthlyHours: 0,
+    monthlyHoursPercent: 0,
     monthlyHoursLabel: "0 h / 160 h",
     assignDisabled: isUnavailable,
   };
 }
 
-function mapDriverToDetails(driver: DriverItem): EmployeeDetailsSummary {
+function mapDriverToDetails(driver: DriverItem): DispatchDriverDetails {
   const statusMeta = DRIVER_STATUS_META[driver.status];
-  const subheadingParts = [driver.employee_code, driver.license_number];
-
-  if (driver.phone) {
-    subheadingParts.push(driver.phone);
-  }
 
   return {
+    id: driver.id,
     fullName: driver.full_name,
-    employeeCode: subheadingParts.join(" · "),
+    employeeCode: driver.employee_code,
+    licenseNumber: driver.license_number,
+    phone: driver.phone,
     statusLabel: statusMeta.label,
     statusTone: statusMeta.tone,
+    monthlyHoursLabel: "0 h / 160 h",
+    createdAt: driver.created_at,
     activeServices: [],
     upcomingServices: [],
   };
@@ -69,8 +111,8 @@ function mapDriverToDetails(driver: DriverItem): EmployeeDetailsSummary {
 export function mapFleetOverviewToDispatch(
   overview: FleetOverviewData,
 ): DispatchViewModel {
-  const employees = overview.drivers.map(mapDriverToRow);
-  const detailsByDriverId: Record<string, EmployeeDetailsSummary> = {};
+  const rows = overview.drivers.map(mapDriverToRow);
+  const detailsByDriverId: Record<string, DispatchDriverDetails> = {};
 
   for (const driver of overview.drivers) {
     detailsByDriverId[driver.id] = mapDriverToDetails(driver);
@@ -88,7 +130,8 @@ export function mapFleetOverviewToDispatch(
   return {
     organizationName: overview.organization_name,
     subtitle,
-    employees,
+    driversCount: overview.drivers.length,
+    rows,
     detailsByDriverId,
   };
 }

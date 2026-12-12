@@ -5,7 +5,7 @@ import type { FleetTenantContext } from "@entities/fleet/model/fleetTypes";
 import { useFleetOverview } from "@entities/fleet/model/useFleetOverview";
 import { useDemoSession } from "@features/demo-shell/model/DemoSessionContext";
 import { mapFleetOverviewToDispatch } from "@features/dispatch/model/dispatchAdapter";
-import { DispatchWorkspace } from "@shared/ui/organisms/DispatchWorkspace";
+import { DispatchBoard } from "@widgets/dispatch-board/ui/DispatchBoard";
 
 export default function DispatchPage() {
   const { session, activeRole, setActiveRole } = useDemoSession();
@@ -30,9 +30,10 @@ export default function DispatchPage() {
   );
 
   return (
-    <DispatchWorkspace
+    <DispatchBoard
       subtitle={viewModel?.subtitle ?? "Cargando plantilla desde PostgreSQL..."}
-      employees={viewModel?.employees ?? []}
+      driversCount={viewModel?.driversCount ?? 0}
+      rows={viewModel?.rows ?? []}
       detailsByDriverId={viewModel?.detailsByDriverId ?? {}}
       isLoading={isLoading}
       errorMessage={errorMessage}
