@@ -70,7 +70,9 @@ async def get_tenant_context(
             detail="El entorno Sandbox Demo está deshabilitado.",
         )
 
-    if not organization.is_demo and (x_user_role is None or not x_user_role.strip()):
+    if not organization.is_demo and (
+        x_user_role is None or not x_user_role.strip()
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Se requiere cabecera X-User-Role para organizaciones productivas.",
@@ -114,4 +116,12 @@ FleetReadTenant = Annotated[
 FleetWriteTenant = Annotated[
     TenantContext,
     Depends(require_permission(Permission.FLEET_WRITE)),
+]
+DispatchReadTenant = Annotated[
+    TenantContext,
+    Depends(require_permission(Permission.DISPATCH_READ)),
+]
+DispatchPlanTenant = Annotated[
+    TenantContext,
+    Depends(require_permission(Permission.DISPATCH_PLAN)),
 ]
