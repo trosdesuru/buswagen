@@ -5,9 +5,76 @@ import type {
   DispatchTenantContext,
   ExpeditionAssignPayload,
   GenerateExpeditionsResult,
+  LineScheduleTemplateCreatePayload,
+  LineScheduleTemplateItem,
+  RegularLineCreatePayload,
+  RegularLineItem,
 } from "../model/dispatchTypes";
 
 export { ApiClientError as DispatchApiError } from "@shared/api/client";
+
+export function fetchRegularLines(
+  tenant: DispatchTenantContext,
+  includeInactive = false,
+  signal?: AbortSignal,
+): Promise<RegularLineItem[]> {
+  const query = includeInactive ? "?include_inactive=true" : "";
+
+  return apiRequest<RegularLineItem[]>(`/api/v1/dispatch/lines${query}`, {
+    method: "GET",
+    tenant,
+    signal,
+    fallbackErrorMessage: "No se pudieron cargar las líneas regulares.",
+  });
+}
+
+export function createRegularLineRequest(
+  tenant: DispatchTenantContext,
+  payload: RegularLineCreatePayload,
+): Promise<RegularLineItem> {
+  return apiRequest<RegularLineItem>("/api/v1/dispatch/lines", {
+    method: "POST",
+    tenant,
+    body: payload,
+    fallbackErrorMessage: "No se pudo registrar la línea regular.",
+  });
+}
+
+export function fetchLineTemplates(
+  tenant: DispatchTenantContext,
+  lineId: string,
+  includeInactive = false,
+  signal?: AbortSignal,
+): Promise<LineScheduleTemplateItem[]> {
+  const query = includeInactive ? "?include_inactive=true" : "";
+
+  return apiRequest<LineScheduleTemplateItem[]>(
+    `/api/v1/dispatch/lines/${encodeURIComponent(lineId)}/templates${query}`,
+    {
+      method: "GET",
+      tenant,
+      signal,
+      fallbackErrorMessage:
+        "No se pudieron cargar las plantillas horarias de la línea.",
+    },
+  );
+}
+
+export function createLineTemplateRequest(
+  tenant: DispatchTenantContext,
+  lineId: string,
+  payload: LineScheduleTemplateCreatePayload,
+): Promise<LineScheduleTemplateItem> {
+  return apiRequest<LineScheduleTemplateItem>(
+    `/api/v1/dispatch/lines/${encodeURIComponent(lineId)}/templates`,
+    {
+      method: "POST",
+      tenant,
+      body: payload,
+      fallbackErrorMessage: "No se pudo registrar la plantilla horaria.",
+    },
+  );
+}
 
 export function fetchDispatchBoard(
   tenant: DispatchTenantContext,

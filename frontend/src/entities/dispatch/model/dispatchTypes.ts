@@ -30,6 +30,37 @@ export interface RegularLineItem {
   readonly created_at: string;
 }
 
+export interface RegularLineCreatePayload {
+  readonly line_code: string;
+  readonly name: string;
+  readonly origin: string;
+  readonly destination: string;
+  readonly default_depot: string;
+  readonly estimated_km: number;
+  readonly estimated_minutes: number;
+  readonly is_active?: boolean;
+}
+
+export interface LineScheduleTemplateItem {
+  readonly id: string;
+  readonly organization_id: string;
+  readonly line_id: string;
+  readonly service_code: string;
+  readonly departure_time: string;
+  readonly arrival_time: string;
+  readonly weekdays: string;
+  readonly is_active: boolean;
+  readonly created_at: string;
+}
+
+export interface LineScheduleTemplateCreatePayload {
+  readonly service_code: string;
+  readonly departure_time: string;
+  readonly arrival_time: string;
+  readonly weekdays: string;
+  readonly is_active?: boolean;
+}
+
 export interface DailyExpeditionItem {
   readonly id: string;
   readonly organization_id: string;
