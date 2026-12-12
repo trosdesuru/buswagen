@@ -10,11 +10,14 @@
 }
 
 .bw-dispatch-board--with-drawer {
-  grid-template-columns: minmax(0, 1fr) 23rem;
+  grid-template-columns: minmax(0, 1fr) 24rem;
 }
 
 .bw-dispatch-board__primary {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
 }
 
 .bw-dispatch-board__state-card {
@@ -36,6 +39,76 @@
   font-size: var(--type-body-sm-size);
   line-height: var(--type-body-sm-leading);
   color: var(--text-secondary);
+}
+
+/* Bandeja de expediciones pendientes de asignar */
+.bw-dispatch-unassigned {
+  gap: var(--gap-stack-sm);
+}
+
+.bw-dispatch-unassigned__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-dispatch-unassigned__title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-dispatch-unassigned__title {
+  font-family: var(--font-display);
+  font-size: var(--type-body-md-size);
+  line-height: var(--type-body-md-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-unassigned__hint {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-dispatch-unassigned__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+}
+
+.bw-dispatch-unassigned__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-md);
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-dispatch-unassigned__row--active {
+  border-color: var(--border-accent);
+  background-color: var(--bg-accent-tint);
+}
+
+.bw-dispatch-unassigned__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+}
+
+.bw-dispatch-unassigned__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
 }
 
 /* Celdas de la tabla de conductores */
@@ -192,6 +265,13 @@
   min-width: 0;
 }
 
+.bw-dispatch-drawer__service-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--gap-button-icon);
+}
+
 .bw-dispatch-drawer__meta-list {
   display: flex;
   flex-direction: column;
@@ -222,6 +302,81 @@
   color: var(--text-primary);
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Formulario de asignación / edición de expedición en SideDrawer */
+.bw-dispatch-assign-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+}
+
+.bw-dispatch-assign-form__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-dispatch-assign-form__summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-dispatch-assign-form__summary-code {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-dispatch-assign-form__summary-route {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-assign-form__summary-meta {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-dispatch-assign-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-dispatch-assign-form__alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border: var(--border-width-default) solid var(--status-danger-border);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-medium);
+}
+
+.bw-dispatch-assign-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-inline-sm);
+  padding-top: var(--gap-stack-xs);
 }
 
 @media (max-width: 72rem) {

@@ -1,17 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  EXPEDITION_STATUS_META,
+  type DailyExpeditionItem,
+  type DispatchTenantContext,
+} from "@entities/dispatch/model/dispatchTypes";
+import type { DriverItem, VehicleItem } from "@entities/fleet/model/fleetTypes";
 import type {
   DispatchDriverDetails,
   DispatchDriverRow,
 } from "@features/dispatch/model/dispatchAdapter";
+import { ExpeditionAssignForm } from "@features/dispatch/ui/ExpeditionAssignForm";
 import { cn } from "@shared/lib/cn";
-import { Avatar, Badge, Button, Card } from "@shared/ui/atoms";
+import { AppIcon, Avatar, Badge, Button, Card } from "@shared/ui/atoms";
 import {
   DataTableCard,
   type DataTableColumn,
   type SortDirection,
 } from "@shared/ui/molecules/DataTableCard";
+import { SideDrawer } from "@shared/ui/molecules/SideDrawer";
 import { DriverDetailsDrawer } from "./DriverDetailsDrawer";
 import "./dispatch-board.css";
 
@@ -32,6 +40,25 @@ const DISPATCH_COLUMNS: readonly DataTableColumn<DispatchSortKey>[] = [
   },
 ];
 
+const UTC_CLOCK_FORMATTER = new Intl.DateTimeFormat("es-ES", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "UTC",
+});
+
+function formatExpeditionWindow(expedition: DailyExpeditionItem): string {
+  const start = new Date(expedition.planned_start);
+  const end = new Date(expedition.planned_end);
+  const startLabel = Number.isNaN(start.getTime())
+    ? "--:--"
+    : UTC_CLOCK_FORMATTER.format(start);
+  const endLabel = Number.isNaN(end.getTime())
+    ? "--:--"
+    : UTC_CLOCK_FORMATTER.format(end);
+  return `${startLabel} – ${endLabel}`;
+}
+
 function compareDriverRows(
   a: DispatchDriverRow,
   b: DispatchDriverRow,
@@ -43,6 +70,85 @@ function compareDriverRows(
     return (a.monthlyHoursPercent - b.monthlyHoursPercent) * factor;
   }
   return a[key].localeCompare(b[key], "es") * factor;
+}
+
+interface UnassignedExpeditionsCardProps {
+  readonly expeditions: readonly DailyExpeditionItem[];
+  readonly editingExpeditionId: string | null;
+  readonly canPlan: boolean;
+  readonly onSelectExpedition: (expeditionId: string) => void;
+}
+
+function UnassignedExpeditionsCard({
+  expeditions,
+  editingExpeditionId,
+  canPlan,
+  onSelectExpedition,
+}: Readonly<UnassignedExpeditionsCardProps>) {
+  return (
+    <Card
+      as="section"
+      variant="default"
+      padding="md"
+      className="bw-dispatch-unassigned"
+      aria-label="Expediciones pendientes de asignar"
+    >
+      <div className="bw-dispatch-unassigned__header">
+        <div className="bw-dispatch-unassigned__title-group">
+          <h2 className="bw-dispatch-unassigned__title">
+            Servicios sin asignar
+          </h2>
+          <Badge tone="warning" label={`${expeditions.length} pendientes`} />
+        </div>
+        <span className="bw-dispatch-unassigned__hint">
+          {canPlan
+            ? "Asigna vehículo y conductor desde el panel lateral"
+            : "Modo solo lectura"}
+        </span>
+      </div>
+
+      <div className="bw-dispatch-unassigned__list">
+        {expeditions.map((expedition) => {
+          const statusMeta = EXPEDITION_STATUS_META[expedition.status];
+          const isEditing = expedition.id === editingExpeditionId;
+
+          return (
+            <div
+              key={expedition.id}
+              className={cn(
+                "bw-dispatch-unassigned__row",
+                isEditing && "bw-dispatch-unassigned__row--active",
+              )}
+            >
+              <div className="bw-dispatch-unassigned__info">
+                <span className="bw-dispatch-board__cell-primary">
+                  {expedition.line.line_code} · {expedition.line.name}
+                </span>
+                <span className="bw-dispatch-board__cell-meta">
+                  {expedition.service_code} ·{" "}
+                  {formatExpeditionWindow(expedition)}
+                  {expedition.notes ? ` · ${expedition.notes}` : ""}
+                </span>
+              </div>
+
+              <div className="bw-dispatch-unassigned__actions">
+                <Badge tone={statusMeta.tone} label={statusMeta.label} />
+                {canPlan ? (
+                  <Button
+                    variant={isEditing ? "secondary" : "primary"}
+                    size="xs"
+                    onClick={() => onSelectExpedition(expedition.id)}
+                  >
+                    {isEditing ? "Editando" : "Asignar"}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
 }
 
 interface DispatchDriverTableRowProps {
@@ -152,27 +258,103 @@ function DispatchDriverTableRow({
   );
 }
 
+interface DispatchSidePanelProps {
+  readonly tenant: DispatchTenantContext;
+  readonly canPlan: boolean;
+  readonly vehicles: readonly VehicleItem[];
+  readonly drivers: readonly DriverItem[];
+  readonly editingExpedition: DailyExpeditionItem | undefined;
+  readonly selectedDriver: DispatchDriverDetails | undefined;
+  readonly drawerOpen: boolean;
+  readonly onCloseEditor: () => void;
+  readonly onCloseDriverDrawer: () => void;
+  readonly onEditExpedition: (expeditionId: string) => void;
+  readonly onAssignmentSaved: (updated: DailyExpeditionItem) => void;
+}
+
+function DispatchSidePanel({
+  tenant,
+  canPlan,
+  vehicles,
+  drivers,
+  editingExpedition,
+  selectedDriver,
+  drawerOpen,
+  onCloseEditor,
+  onCloseDriverDrawer,
+  onEditExpedition,
+  onAssignmentSaved,
+}: Readonly<DispatchSidePanelProps>) {
+  if (editingExpedition && canPlan) {
+    return (
+      <SideDrawer
+        title={`Asignar ${editingExpedition.service_code}`}
+        subtitle={`${editingExpedition.line.line_code} · ${editingExpedition.line.name}`}
+        leading={<AppIcon name="services" size={20} />}
+        closeLabel="Cerrar asignación de expedición"
+        onClose={onCloseEditor}
+      >
+        <ExpeditionAssignForm
+          key={editingExpedition.id}
+          tenant={tenant}
+          expedition={editingExpedition}
+          vehicles={vehicles}
+          drivers={drivers}
+          onSaved={onAssignmentSaved}
+          onCancel={onCloseEditor}
+        />
+      </SideDrawer>
+    );
+  }
+
+  if (drawerOpen && selectedDriver) {
+    return (
+      <DriverDetailsDrawer
+        driver={selectedDriver}
+        onClose={onCloseDriverDrawer}
+        onEditService={canPlan ? onEditExpedition : undefined}
+      />
+    );
+  }
+
+  return null;
+}
+
 export interface DispatchBoardProps {
+  readonly tenant: DispatchTenantContext;
+  readonly canPlan: boolean;
   readonly subtitle: string;
   readonly driversCount: number;
   readonly rows: readonly DispatchDriverRow[];
   readonly detailsByDriverId: Readonly<Record<string, DispatchDriverDetails>>;
+  readonly vehicles: readonly VehicleItem[];
+  readonly drivers: readonly DriverItem[];
+  readonly expeditionsById: Readonly<Record<string, DailyExpeditionItem>>;
+  readonly unassignedExpeditions: readonly DailyExpeditionItem[];
   readonly isLoading: boolean;
   readonly errorMessage: string | null;
   readonly isForbidden: boolean;
   readonly onRetry: () => void;
+  readonly onAssignmentSaved: () => void;
   readonly onSwitchToTrafficRole: () => void;
 }
 
 export function DispatchBoard({
+  tenant,
+  canPlan,
   subtitle,
   driversCount,
   rows,
   detailsByDriverId,
+  vehicles,
+  drivers,
+  expeditionsById,
+  unassignedExpeditions,
   isLoading,
   errorMessage,
   isForbidden,
   onRetry,
+  onAssignmentSaved,
   onSwitchToTrafficRole,
 }: Readonly<DispatchBoardProps>) {
   const [query, setQuery] = useState("");
@@ -180,6 +362,15 @@ export function DispatchBoard({
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
+  const [editingExpeditionId, setEditingExpeditionId] = useState<string | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!canPlan) {
+      setEditingExpeditionId(null);
+    }
+  }, [canPlan]);
 
   function handleSort(columnKey: DispatchSortKey): void {
     if (sortKey === columnKey) {
@@ -221,7 +412,7 @@ export function DispatchBoard({
         </h2>
         <p className="bw-dispatch-board__state-desc">
           {errorMessage ??
-            "El rol activo carece del permiso fleet:read en el servidor multi-tenant."}
+            "El rol activo carece del permiso dispatch:read en el servidor multi-tenant."}
         </p>
         <div>
           <Button variant="primary" size="sm" onClick={onSwitchToTrafficRole}>
@@ -262,21 +453,51 @@ export function DispatchBoard({
     ? detailsByDriverId[resolvedSelectedId]
     : undefined;
 
-  const showDrawer = drawerOpen && Boolean(selectedDriver);
+  const editingExpedition = editingExpeditionId
+    ? expeditionsById[editingExpeditionId]
+    : undefined;
+
+  const isEditingOpen = Boolean(editingExpedition && canPlan);
+  const showSidePanel =
+    isEditingOpen || (drawerOpen && Boolean(selectedDriver));
 
   function handleSelectDriver(rowKey: string): void {
+    setEditingExpeditionId(null);
     setSelectedDriverId(rowKey);
     setDrawerOpen(true);
+  }
+
+  function handleOpenEditor(expeditionId: string): void {
+    setEditingExpeditionId(expeditionId);
+    setDrawerOpen(true);
+  }
+
+  function handleSaved(updated: DailyExpeditionItem): void {
+    setEditingExpeditionId(null);
+    if (updated.driver_id) {
+      setSelectedDriverId(updated.driver_id);
+    }
+    setDrawerOpen(true);
+    onAssignmentSaved();
   }
 
   return (
     <div
       className={cn(
         "bw-dispatch-board",
-        showDrawer && "bw-dispatch-board--with-drawer",
+        showSidePanel && "bw-dispatch-board--with-drawer",
       )}
     >
       <div className="bw-dispatch-board__primary">
+        {!isLoading && unassignedExpeditions.length > 0 ? (
+          <UnassignedExpeditionsCard
+            expeditions={unassignedExpeditions}
+            editingExpeditionId={editingExpeditionId}
+            canPlan={canPlan}
+            onSelectExpedition={handleOpenEditor}
+          />
+        ) : null}
+
         <DataTableCard<DispatchSortKey>
           title="Torre de Control · Plantilla operativa"
           subtitle={subtitle}
@@ -295,7 +516,7 @@ export function DispatchBoard({
             onChange: setQuery,
           }}
           actions={
-            !drawerOpen && selectedDriver ? (
+            !showSidePanel && selectedDriver ? (
               <Button
                 variant="secondary"
                 size="sm"
@@ -320,12 +541,19 @@ export function DispatchBoard({
         </DataTableCard>
       </div>
 
-      {showDrawer && selectedDriver ? (
-        <DriverDetailsDrawer
-          driver={selectedDriver}
-          onClose={() => setDrawerOpen(false)}
-        />
-      ) : null}
+      <DispatchSidePanel
+        tenant={tenant}
+        canPlan={canPlan}
+        vehicles={vehicles}
+        drivers={drivers}
+        editingExpedition={editingExpedition}
+        selectedDriver={selectedDriver}
+        drawerOpen={drawerOpen}
+        onCloseEditor={() => setEditingExpeditionId(null)}
+        onCloseDriverDrawer={() => setDrawerOpen(false)}
+        onEditExpedition={handleOpenEditor}
+        onAssignmentSaved={handleSaved}
+      />
     </div>
   );
 }

@@ -85,22 +85,24 @@ function DrawerServiceList({
               </span>
             </span>
 
-            {service.statusLabel ? (
-              <Badge
-                tone={service.statusTone ?? "info"}
-                label={service.statusLabel}
-              />
-            ) : (
-              <Button
-                variant="borderless"
-                size="sm"
-                onClick={
-                  onEditService ? () => onEditService(service.id) : undefined
-                }
-              >
-                Editar
-              </Button>
-            )}
+            <div className="bw-dispatch-drawer__service-actions">
+              {service.statusLabel ? (
+                <Badge
+                  tone={service.statusTone ?? "info"}
+                  label={service.statusLabel}
+                />
+              ) : null}
+
+              {onEditService ? (
+                <Button
+                  variant="borderless"
+                  size="xs"
+                  onClick={() => onEditService(service.id)}
+                >
+                  Editar
+                </Button>
+              ) : null}
+            </div>
           </div>
         ))
       )}
