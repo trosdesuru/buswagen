@@ -1,16 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
-import type { FleetTenantContext } from "@entities/fleet/model/fleetTypes";
-import { useFleetOverview } from "@entities/fleet/model/useFleetOverview";
+import type { DispatchTenantContext } from "@entities/dispatch/model/dispatchTypes";
+import { useDispatchBoard } from "@entities/dispatch/model/useDispatchBoard";
 import { useDemoSession } from "@features/demo-shell/model/DemoSessionContext";
-import { mapFleetOverviewToDispatch } from "@features/dispatch/model/dispatchAdapter";
+import { mapDispatchBoardToViewModel } from "@features/dispatch/model/dispatchAdapter";
 import { DispatchBoard } from "@widgets/dispatch-board/ui/DispatchBoard";
 
 export default function DispatchPage() {
   const { session, activeRole, setActiveRole } = useDemoSession();
 
-  const tenant = useMemo<FleetTenantContext>(
+  const tenant = useMemo<DispatchTenantContext>(
     () => ({
       orgSlug: session.demoOrgSlug,
       role: activeRole,
@@ -18,20 +18,19 @@ export default function DispatchPage() {
     [session.demoOrgSlug, activeRole],
   );
 
-  const { overview, isLoading, errorStatus, errorMessage, reload } =
-    useFleetOverview(tenant, {
-      connectionErrorMessage:
-        "No se pudo cargar la Torre de Control. Verifica que el backend esté activo.",
-    });
+  const { board, isLoading, errorStatus, errorMessage, reload } =
+    useDispatchBoard(tenant);
 
   const viewModel = useMemo(
-    () => (overview ? mapFleetOverviewToDispatch(overview) : null),
-    [overview],
+    () => (board ? mapDispatchBoardToViewModel(board) : null),
+    [board],
   );
 
   return (
     <DispatchBoard
-      subtitle={viewModel?.subtitle ?? "Cargando plantilla desde PostgreSQL..."}
+      subtitle={
+        viewModel?.subtitle ?? "Cargando expediciones desde PostgreSQL..."
+      }
       driversCount={viewModel?.driversCount ?? 0}
       rows={viewModel?.rows ?? []}
       detailsByDriverId={viewModel?.detailsByDriverId ?? {}}
