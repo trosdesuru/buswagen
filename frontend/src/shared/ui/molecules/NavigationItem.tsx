@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { cn } from "@shared/lib/cn";
-import { DispatchIcon, type DispatchIconName } from "../atoms/DispatchIcon";
+import { AppIcon, type AppIconName } from "../atoms/AppIcon";
 
 export interface NavigationItemProps {
   readonly label: string;
-  readonly icon: DispatchIconName;
+  readonly icon: AppIconName;
   readonly href?: string;
   readonly active?: boolean;
   readonly hasChevron?: boolean;
@@ -21,20 +21,14 @@ export function NavigationItem({
   pressed,
   onClick,
 }: Readonly<NavigationItemProps>) {
-  const baseClassName = cn(
-    "bw-dispatch-nav-item",
-    active && "bw-dispatch-nav-item--active",
-  );
+  const baseClassName = cn("bw-nav-item", active && "bw-nav-item--active");
 
   const content = (
     <>
-      <DispatchIcon name={icon} />
+      <AppIcon name={icon} />
       <span>{label}</span>
       {hasChevron ? (
-        <DispatchIcon
-          name="chevron"
-          className="bw-dispatch-nav-item__chevron"
-        />
+        <AppIcon name="chevron" className="bw-nav-item__chevron" />
       ) : null}
     </>
   );
@@ -61,8 +55,8 @@ export function NavigationItem({
           className={cn(
             "bw-button bw-button--ghost bw-button--full",
             baseClassName,
+            "bw-nav-item--action",
           )}
-          style={{ justifyContent: "flex-start" }}
           aria-pressed={pressed}
           onClick={onClick}
         >
