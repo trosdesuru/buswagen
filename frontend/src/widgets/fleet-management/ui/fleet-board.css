@@ -1,0 +1,256 @@
+/* ==========================================================================
+   FleetBoard Widget — Estética Figma propagada a Flota (100% tokens semánticos)
+   ========================================================================== */
+
+.bw-fleet-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-section);
+}
+
+.bw-fleet-board__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-stack-md);
+}
+
+.bw-fleet-board__header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+  max-width: 46rem;
+}
+
+.bw-fleet-board__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-fleet-board__title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-lg-size);
+  line-height: var(--type-heading-lg-leading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.bw-fleet-board__subtitle {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-secondary);
+}
+
+.bw-fleet-board__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+/* KPI Strip */
+.bw-fleet-board__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-stack-md);
+}
+
+.bw-fleet-board__kpi-card {
+  gap: var(--gap-stack-xs);
+}
+
+.bw-fleet-board__kpi-label {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+
+.bw-fleet-board__kpi-value {
+  font-family: var(--font-numeric);
+  font-size: var(--type-heading-lg-size);
+  line-height: var(--type-heading-lg-leading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-fleet-board__kpi-value--accent {
+  color: var(--text-accent);
+}
+
+.bw-fleet-board__kpi-value--danger {
+  color: var(--text-danger-strong);
+}
+
+/* Notice & Error Banners */
+.bw-fleet-board__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-md);
+  padding: var(--inset-card);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-accent-tint);
+  border: var(--border-width-default) solid var(--border-accent);
+}
+
+.bw-fleet-board__notice-text {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-primary);
+}
+
+.bw-fleet-board__error-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border: var(--border-width-default) solid var(--status-danger-border);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+}
+
+.bw-fleet-board__forbidden {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+  max-width: 42rem;
+}
+
+.bw-fleet-board__forbidden-title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-md-size);
+  line-height: var(--type-heading-md-leading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.bw-fleet-board__forbidden-desc {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-secondary);
+}
+
+/* Workspace Stage (Tablas + SideDrawer de Figma) */
+.bw-fleet-board__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-stack-md);
+  align-items: start;
+}
+
+.bw-fleet-board__workspace--with-drawer {
+  grid-template-columns: minmax(0, 1fr) 25rem;
+}
+
+.bw-fleet-board__tables {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-stack-md);
+  align-items: start;
+}
+
+.bw-fleet-board__workspace--with-drawer .bw-fleet-board__tables {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Celdas de tabla alineadas con DispatchBoard */
+.bw-fleet-board__entity-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  min-width: 0;
+}
+
+.bw-fleet-board__cell-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+}
+
+.bw-fleet-board__cell-primary {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-fleet-board__cell-meta {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-fleet-board__num {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Formularios embebidos dentro de SideDrawer */
+.bw-fleet-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+}
+
+.bw-fleet-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-fleet-form__error {
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border: var(--border-width-default) solid var(--status-danger-border);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-medium);
+}
+
+.bw-fleet-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-inline-sm);
+  padding-top: var(--gap-stack-xs);
+}
+
+@media (max-width: 82rem) {
+  .bw-fleet-board__tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 72rem) {
+  .bw-fleet-board__workspace--with-drawer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 52rem) {
+  .bw-fleet-board__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 36rem) {
+  .bw-fleet-board__kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

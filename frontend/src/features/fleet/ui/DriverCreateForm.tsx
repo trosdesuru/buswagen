@@ -1,33 +1,37 @@
 "use client";
 
-import { useState, SubmitEvent } from "react";
-import { Button, Card, Input, Select } from "@shared/ui/atoms";
+import { useState, type SubmitEvent } from "react";
 import {
   FleetApiError,
   createDriverRequest,
-  type TenantRequestHeaders,
-} from "../api/fleetApi";
+} from "@entities/fleet/api/fleetApi";
 import {
   DRIVER_STATUS_OPTIONS,
-  INITIAL_DRIVER_FORM,
   isDriverStatus,
+  type DriverItem,
+  type FleetTenantContext,
+} from "@entities/fleet/model/fleetTypes";
+import { Button, Card, Input, Select } from "@shared/ui/atoms";
+import {
+  INITIAL_DRIVER_FORM,
   validateDriverForm,
   type DriverFormErrors,
   type DriverFormValues,
-  type DriverItem,
 } from "../model/fleetTypes";
 
-interface DriverCreateFormProps {
-  readonly tenant: TenantRequestHeaders;
+export interface DriverCreateFormProps {
+  readonly tenant: FleetTenantContext;
+  readonly embedded?: boolean;
   readonly onCreated: (driver: DriverItem) => void;
   readonly onCancel: () => void;
 }
 
 export function DriverCreateForm({
   tenant,
+  embedded = false,
   onCreated,
   onCancel,
-}: DriverCreateFormProps) {
+}: Readonly<DriverCreateFormProps>) {
   const [values, setValues] = useState<DriverFormValues>(INITIAL_DRIVER_FORM);
   const [errors, setErrors] = useState<DriverFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -82,85 +86,95 @@ export function DriverCreateForm({
     }
   }
 
-  return (
-    <Card variant="default" padding="lg" as="section">
-      <form className="bw-fleet-form" onSubmit={handleSubmit} noValidate>
+  const formContent = (
+    <form className="bw-fleet-form" onSubmit={handleSubmit} noValidate>
+      {!embedded ? (
         <div className="bw-fleet-form__head">
           <h2 className="bw-fleet-form__title">Alta de Conductor/a</h2>
           <p className="bw-fleet-form__desc">
             Incorpora personal de conducción a la plantilla de {tenant.orgSlug}.
           </p>
         </div>
+      ) : null}
 
-        <div className="bw-fleet-form__fields">
-          <Input
-            label="Código de empleado"
-            placeholder="Ej. COND-007"
-            required
-            value={values.employeeCode}
-            errorMessage={errors.employeeCode}
-            onChange={(e) => updateField("employeeCode", e.target.value)}
-          />
+      <div className="bw-fleet-form__fields">
+        <Input
+          label="Código de empleado"
+          placeholder="Ej. COND-007"
+          required
+          value={values.employeeCode}
+          errorMessage={errors.employeeCode}
+          onChange={(e) => updateField("employeeCode", e.target.value)}
+        />
 
-          <Input
-            label="Nombre y apellidos"
-            placeholder="Ej. David Casals"
-            required
-            value={values.fullName}
-            errorMessage={errors.fullName}
-            onChange={(e) => updateField("fullName", e.target.value)}
-          />
+        <Input
+          label="Nombre y apellidos"
+          placeholder="Ej. David Casals"
+          required
+          value={values.fullName}
+          errorMessage={errors.fullName}
+          onChange={(e) => updateField("fullName", e.target.value)}
+        />
 
-          <Input
-            label="Permiso D / CAP"
-            placeholder="Ej. D-5910283"
-            required
-            value={values.licenseNumber}
-            errorMessage={errors.licenseNumber}
-            onChange={(e) => updateField("licenseNumber", e.target.value)}
-          />
+        <Input
+          label="Permiso D / CAP"
+          placeholder="Ej. D-5910283"
+          required
+          value={values.licenseNumber}
+          errorMessage={errors.licenseNumber}
+          onChange={(e) => updateField("licenseNumber", e.target.value)}
+        />
 
-          <Input
-            label="Teléfono operativo"
-            type="tel"
-            placeholder="+34 610 112 207"
-            value={values.phone}
-            onChange={(e) => updateField("phone", e.target.value)}
-          />
+        <Input
+          label="Teléfono operativo"
+          type="tel"
+          placeholder="+34 610 112 207"
+          value={values.phone}
+          onChange={(e) => updateField("phone", e.target.value)}
+        />
 
-          <Select
-            label="Estado de disponibilidad"
-            options={DRIVER_STATUS_OPTIONS}
-            value={values.status}
-            onChange={(e) => {
-              const next = e.target.value;
-              if (isDriverStatus(next)) {
-                updateField("status", next);
-              }
-            }}
-          />
+        <Select
+          label="Estado de disponibilidad"
+          options={DRIVER_STATUS_OPTIONS}
+          value={values.status}
+          onChange={(e) => {
+            const next = e.target.value;
+            if (isDriverStatus(next)) {
+              updateField("status", next);
+            }
+          }}
+        />
+      </div>
+
+      {submitError ? (
+        <div className="bw-fleet-form__error" role="alert">
+          {submitError}
         </div>
+      ) : null}
 
-        {submitError ? (
-          <div className="bw-fleet-form__error" role="alert">
-            {submitError}
-          </div>
-        ) : null}
+      <div className="bw-fleet-form__actions">
+        <Button variant="ghost" size="sm" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button
+          type="submit"
+          variant="primary"
+          size="sm"
+          isLoading={isSubmitting}
+        >
+          {isSubmitting ? "Guardando..." : "Guardar conductor"}
+        </Button>
+      </div>
+    </form>
+  );
 
-        <div className="bw-fleet-form__actions">
-          <Button variant="ghost" size="sm" onClick={onCancel}>
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            isLoading={isSubmitting}
-          >
-            {isSubmitting ? "Guardando..." : "Guardar conductor"}
-          </Button>
-        </div>
-      </form>
+  if (embedded) {
+    return formContent;
+  }
+
+  return (
+    <Card variant="default" padding="lg" as="section">
+      {formContent}
     </Card>
   );
 }
