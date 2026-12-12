@@ -1,8 +1,10 @@
 import {
   IconAlertTriangle,
   IconBus,
+  IconCalendar,
   IconCheck,
   IconChevronDown,
+  IconChevronLeft,
   IconChevronRight,
   IconChevronUp,
   IconDots,
@@ -25,8 +27,10 @@ import "./atoms.css";
 
 export type AppIconName =
   | "alert"
+  | "calendar"
   | "check"
   | "chevron"
+  | "chevron-left"
   | "close"
   | "drivers"
   | "edit"
@@ -49,8 +53,10 @@ type TablerIconComponent = typeof IconHome;
 
 const ICON_COMPONENTS: Record<AppIconName, TablerIconComponent> = {
   alert: IconAlertTriangle,
+  calendar: IconCalendar,
   check: IconCheck,
   chevron: IconChevronRight,
+  "chevron-left": IconChevronLeft,
   close: IconX,
   drivers: IconUsers,
   edit: IconEdit,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   canPlanDispatch,
   type DailyExpeditionItem,
@@ -13,6 +13,9 @@ import { DispatchBoard } from "@widgets/dispatch-board/ui/DispatchBoard";
 
 export default function DispatchPage() {
   const { session, activeRole, setActiveRole } = useDemoSession();
+  const [selectedDate, setSelectedDate] = useState<string | undefined>(
+    undefined,
+  );
 
   const tenant = useMemo<DispatchTenantContext>(
     () => ({
@@ -23,7 +26,7 @@ export default function DispatchPage() {
   );
 
   const { board, isLoading, errorStatus, errorMessage, reload } =
-    useDispatchBoard(tenant);
+    useDispatchBoard(tenant, { serviceDate: selectedDate });
 
   const viewModel = useMemo(
     () => (board ? mapDispatchBoardToViewModel(board) : null),
@@ -54,10 +57,14 @@ export default function DispatchPage() {
     return index;
   }, [board]);
 
+  const activeServiceDate = selectedDate ?? board?.service_date ?? "";
+
   return (
     <DispatchBoard
       tenant={tenant}
       canPlan={canPlanDispatch(activeRole)}
+      serviceDate={activeServiceDate}
+      isCustomDate={selectedDate !== undefined}
       subtitle={
         viewModel?.subtitle ?? "Cargando expediciones desde PostgreSQL..."
       }
@@ -71,8 +78,9 @@ export default function DispatchPage() {
       isLoading={isLoading}
       errorMessage={errorMessage}
       isForbidden={errorStatus === 403}
+      onServiceDateChange={setSelectedDate}
       onRetry={() => void reload()}
-      onAssignmentSaved={() => void reload()}
+      onBoardChanged={() => void reload()}
       onSwitchToTrafficRole={() => setActiveRole("traffic_manager")}
     />
   );

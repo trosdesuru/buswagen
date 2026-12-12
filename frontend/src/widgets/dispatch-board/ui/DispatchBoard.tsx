@@ -11,6 +11,7 @@ import type {
   DispatchDriverDetails,
   DispatchDriverRow,
 } from "@features/dispatch/model/dispatchAdapter";
+import { DispatchScheduleBar } from "@features/dispatch/ui/DispatchScheduleBar";
 import { ExpeditionAssignForm } from "@features/dispatch/ui/ExpeditionAssignForm";
 import { cn } from "@shared/lib/cn";
 import { AppIcon, Avatar, Badge, Button, Card } from "@shared/ui/atoms";
@@ -323,6 +324,8 @@ function DispatchSidePanel({
 export interface DispatchBoardProps {
   readonly tenant: DispatchTenantContext;
   readonly canPlan: boolean;
+  readonly serviceDate: string;
+  readonly isCustomDate: boolean;
   readonly subtitle: string;
   readonly driversCount: number;
   readonly rows: readonly DispatchDriverRow[];
@@ -334,14 +337,17 @@ export interface DispatchBoardProps {
   readonly isLoading: boolean;
   readonly errorMessage: string | null;
   readonly isForbidden: boolean;
+  readonly onServiceDateChange: (nextDate: string | undefined) => void;
   readonly onRetry: () => void;
-  readonly onAssignmentSaved: () => void;
+  readonly onBoardChanged: () => void;
   readonly onSwitchToTrafficRole: () => void;
 }
 
 export function DispatchBoard({
   tenant,
   canPlan,
+  serviceDate,
+  isCustomDate,
   subtitle,
   driversCount,
   rows,
@@ -353,8 +359,9 @@ export function DispatchBoard({
   isLoading,
   errorMessage,
   isForbidden,
+  onServiceDateChange,
   onRetry,
-  onAssignmentSaved,
+  onBoardChanged,
   onSwitchToTrafficRole,
 }: Readonly<DispatchBoardProps>) {
   const [query, setQuery] = useState("");
@@ -461,6 +468,11 @@ export function DispatchBoard({
   const showSidePanel =
     isEditingOpen || (drawerOpen && Boolean(selectedDriver));
 
+  function handleDateChange(nextDate: string | undefined): void {
+    setEditingExpeditionId(null);
+    onServiceDateChange(nextDate);
+  }
+
   function handleSelectDriver(rowKey: string): void {
     setEditingExpeditionId(null);
     setSelectedDriverId(rowKey);
@@ -478,17 +490,22 @@ export function DispatchBoard({
       setSelectedDriverId(updated.driver_id);
     }
     setDrawerOpen(true);
-    onAssignmentSaved();
+    onBoardChanged();
   }
 
   return (
-    <div
-      className={cn(
-        "bw-dispatch-board",
-        showSidePanel && "bw-dispatch-board--with-drawer",
-      )}
-    >
+    <div className="bw-dispatch-board">
       <div className="bw-dispatch-board__primary">
+        <DispatchScheduleBar
+          tenant={tenant}
+          serviceDate={serviceDate}
+          isCustomDate={isCustomDate}
+          isLoading={isLoading}
+          canPlan={canPlan}
+          onServiceDateChange={handleDateChange}
+          onExpeditionsGenerated={onBoardChanged}
+        />
+
         {!isLoading && unassignedExpeditions.length > 0 ? (
           <UnassignedExpeditionsCard
             expeditions={unassignedExpeditions}
