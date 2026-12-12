@@ -114,7 +114,12 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
                   href="/fleet"
                   active={pathname === "/fleet"}
                 />
-                <NavigationItem label="Servicios" icon="services" hasChevron />
+                <NavigationItem
+                  label="Servicios"
+                  icon="services"
+                  href="/services"
+                  active={pathname === "/services"}
+                />
               </ul>
             </nav>
 
