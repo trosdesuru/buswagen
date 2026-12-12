@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.db.seed_demo import seed_demo_tenant
 from app.db.session import AsyncSessionLocal, init_db
+from app.routers.dispatch import router as dispatch_router
 from app.routers.fleet import router as fleet_router
 from app.routers.leads import router as leads_router
 
@@ -38,6 +39,7 @@ app.add_middleware(
 
 app.include_router(leads_router)
 app.include_router(fleet_router)
+app.include_router(dispatch_router)
 
 
 @app.get("/health", tags=["system"])
