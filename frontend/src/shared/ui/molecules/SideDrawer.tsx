@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
 import { cn } from "@shared/lib/cn";
 import { AppIcon } from "../atoms/AppIcon";
 import { Button } from "../atoms/Button";
@@ -28,6 +30,17 @@ export function SideDrawer({
   children,
   onClose,
 }: Readonly<SideDrawerProps>) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   return (
     <Card
       as="aside"

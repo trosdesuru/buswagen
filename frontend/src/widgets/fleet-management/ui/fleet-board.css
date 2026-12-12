@@ -141,16 +141,12 @@
   color: var(--text-secondary);
 }
 
-/* Workspace Stage (Tablas + SideDrawer de Figma) */
+/* Workspace Stage (Tablas a ancho completo; SideDrawer flota encima) */
 .bw-fleet-board__workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-stack-md);
   align-items: start;
-}
-
-.bw-fleet-board__workspace--with-drawer {
-  grid-template-columns: minmax(0, 1fr) 25rem;
 }
 
 .bw-fleet-board__tables {
@@ -159,10 +155,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap-stack-md);
   align-items: start;
-}
-
-.bw-fleet-board__workspace--with-drawer .bw-fleet-board__tables {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Celdas de tabla alineadas con DispatchBoard */
@@ -233,12 +225,6 @@
 
 @media (max-width: 82rem) {
   .bw-fleet-board__tables {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 72rem) {
-  .bw-fleet-board__workspace--with-drawer {
     grid-template-columns: minmax(0, 1fr);
   }
 }

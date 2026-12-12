@@ -9,10 +9,6 @@
   align-items: start;
 }
 
-.bw-dispatch-board--with-drawer {
-  grid-template-columns: minmax(0, 1fr) 24rem;
-}
-
 .bw-dispatch-board__primary {
   min-width: 0;
   display: flex;
@@ -377,10 +373,4 @@
   justify-content: flex-end;
   gap: var(--gap-inline-sm);
   padding-top: var(--gap-stack-xs);
-}
-
-@media (max-width: 72rem) {
-  .bw-dispatch-board--with-drawer {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
