@@ -1,0 +1,283 @@
+/* ==========================================================================
+   Moléculas UI — Patrones reutilizables estilo Figma (100% tokens semánticos)
+   ========================================================================== */
+
+.bw-app-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.bw-sr-only {
+  position: absolute;
+  width: var(--indicator-dot-size);
+  height: var(--indicator-dot-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+1. SEARCH FIELD
+   -------------------------------------------------------------------------- */
+.bw-search-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 12rem;
+}
+
+.bw-search-field .bw-field {
+  width: 100%;
+}
+
+.bw-search-field .bw-field__label {
+  position: absolute;
+  width: var(--indicator-dot-size);
+  height: var(--indicator-dot-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bw-search-field__icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: var(--offset-control-end);
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.bw-search-field__input {
+  padding-left: var(--inset-select-end);
+  background-color: var(--bg-placeholder);
+  border-color: transparent;
+}
+
+.bw-search-field__input:focus-visible {
+  background-color: var(--bg-canvas);
+}
+
+/* --------------------------------------------------------------------------
+2. DATA TABLE CARD
+   -------------------------------------------------------------------------- */
+.bw-data-table-card {
+  width: 100%;
+  min-width: 0;
+  gap: var(--gap-stack-md);
+  padding: var(--inset-card);
+  border-radius: var(--radius-card);
+}
+
+.bw-data-table-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-data-table-card__heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline-xs);
+}
+
+.bw-data-table-card__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-data-table-card__title {
+  font-family: var(--font-display);
+  font-size: var(--type-body-md-size);
+  line-height: var(--type-body-md-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-data-table-card__subtitle {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-data-table-card__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-data-table-card__scroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.bw-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+}
+
+.bw-data-table th {
+  padding: var(--inset-control-sm);
+  border-bottom: var(--border-width-default) solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.bw-data-table th.bw-data-table__cell--center,
+.bw-data-table td.bw-data-table__cell--center {
+  text-align: center;
+}
+
+.bw-data-table th.bw-data-table__cell--right,
+.bw-data-table td.bw-data-table__cell--right {
+  text-align: right;
+}
+
+.bw-data-table td {
+  padding: var(--inset-control);
+  border-bottom: var(--border-width-default) solid var(--border-subtle);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.bw-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bw-data-table tbody tr:hover td {
+  background-color: var(--bg-hover);
+}
+
+.bw-data-table tbody tr[aria-selected="true"] td {
+  background-color: var(--bg-accent-tint);
+}
+
+.bw-data-table__sort-btn {
+  padding-left: var(--inset-none);
+  padding-right: var(--inset-none);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.bw-data-table__sort-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.bw-data-table__sort-icons {
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: var(--gap-button-icon);
+  vertical-align: middle;
+}
+
+.bw-data-table__sort-icon--active {
+  color: var(--text-accent);
+}
+
+.bw-data-table-card__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+  padding: var(--inset-control-sm) var(--inset-none);
+}
+
+.bw-data-table-card__empty {
+  padding: var(--inset-panel) var(--inset-card);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+3. SIDE DRAWER (Panel lateral opaco reutilizable estilo Figma)
+   -------------------------------------------------------------------------- */
+.bw-side-drawer {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+  padding: var(--inset-card);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-canvas);
+  border: var(--border-width-default) solid var(--border-default);
+  box-shadow: var(--elevation-card);
+}
+
+.bw-side-drawer__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-inline-sm);
+  padding-bottom: var(--gap-stack-sm);
+  border-bottom: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-side-drawer__leading {
+  flex: 0 0 auto;
+}
+
+.bw-side-drawer__heading {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline-xs);
+}
+
+.bw-side-drawer__title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-sm-size);
+  line-height: var(--type-heading-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-side-drawer__subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-side-drawer__close {
+  flex: 0 0 auto;
+  padding: var(--inset-button-borderless);
+}
+
+.bw-side-drawer__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+  min-width: 0;
+}
+
+.bw-side-drawer__footer {
+  padding-top: var(--gap-stack-sm);
+  border-top: var(--border-width-default) solid var(--border-subtle);
+}
+
+@media (max-width: 40rem) {
+  .bw-search-field {
+    min-width: 100%;
+  }
+
+  .bw-data-table-card__toolbar {
+    width: 100%;
+  }
+}
