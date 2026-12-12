@@ -1,5 +1,5 @@
-import { FleetWorkspace } from "@features/fleet/ui/FleetWorkspace";
+import { FleetBoard } from "@widgets/fleet-management/ui/FleetBoard";
 
 export default function FleetPage() {
-  return <FleetWorkspace />;
+  return <FleetBoard />;
 }
