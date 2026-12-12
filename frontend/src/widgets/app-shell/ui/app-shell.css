@@ -125,7 +125,7 @@
 }
 
 /* Estilos compartidos de NavigationItem para todas las rutas */
-.bw-dispatch-nav-item {
+.bw-nav-item {
     min-width: 0;
     display: flex;
     align-items: center;
@@ -143,23 +143,34 @@
         color 140ms ease;
 }
 
-a.bw-dispatch-nav-item:hover {
+.bw-nav-item .bw-app-icon {
+    display: block;
+    flex: 0 0 auto;
+}
+
+a.bw-nav-item:hover {
     background-color: var(--bg-hover);
 }
 
-.bw-dispatch-nav-item--active {
+button.bw-nav-item--action {
+    justify-content: flex-start;
+    border-radius: var(--radius-xs);
+    font-weight: var(--weight-regular);
+}
+
+span.bw-nav-item[aria-disabled="true"] {
+    color: var(--text-secondary);
+    cursor: default;
+}
+
+.bw-nav-item--active {
     background-color: var(--bg-accent-tint);
     color: var(--text-accent);
     font-weight: var(--weight-medium);
 }
 
-.bw-dispatch-nav-item__chevron {
+.bw-nav-item__chevron {
     margin-left: auto;
-}
-
-.bw-dispatch-icon {
-    display: block;
-    flex: 0 0 auto;
 }
 
 /* Pie de sidebar: selector de rol demo + ficha de perfil */
@@ -204,45 +215,11 @@ a.bw-dispatch-nav-item:hover {
 }
 
 /* --------------------------------------------------------------------------
-3. MAIN WORKSPACE & DISPATCH STAGE (Sin porcentajes rígidos ni solapes)
+3. MAIN WORKSPACE
    -------------------------------------------------------------------------- */
 .bw-app-shell__main {
     min-width: 0;
     padding: var(--inset-panel);
-}
-
-.bw-app-shell__dispatch-stage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--gap-stack-md);
-    align-items: start;
-}
-
-.bw-app-shell__dispatch-stage--with-drawer {
-    grid-template-columns: minmax(0, 1fr) 23rem;
-}
-
-.bw-app-shell__dispatch-primary {
-    min-width: 0;
-}
-
-.bw-app-shell__dispatch-stage .bw-dispatch-table-card {
-    width: 100%;
-}
-
-.bw-app-shell__dispatch-stage .bw-dispatch-drawer {
-    position: static;
-    width: 100%;
-    border: var(--border-width-default) solid var(--border-default);
-    border-radius: var(--radius-card);
-    background-color: var(--bg-canvas);
-    box-shadow: var(--elevation-card);
-}
-
-@media (max-width: 72rem) {
-    .bw-app-shell__dispatch-stage--with-drawer {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 
 @media (max-width: 60rem) {
