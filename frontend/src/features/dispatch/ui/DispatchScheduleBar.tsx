@@ -95,7 +95,7 @@ export function DispatchScheduleBar({
   }
 
   function handleDateInputChange(nextValue: string): void {
-    onServiceDateChange(nextValue ? nextValue : undefined);
+    onServiceDateChange(nextValue || undefined);
   }
 
   async function handleGenerateExpeditions(): Promise<void> {
@@ -237,12 +237,12 @@ export function DispatchScheduleBar({
       </div>
 
       {activeFeedback ? (
-        <div
+        <output
           className={cn(
             "bw-dispatch-schedule-bar__feedback",
             `bw-dispatch-schedule-bar__feedback--${activeFeedback.tone}`,
           )}
-          role={activeFeedback.tone === "danger" ? "alert" : "status"}
+          role={activeFeedback.tone === "danger" ? "alert" : undefined}
         >
           <span>{activeFeedback.message}</span>
           <Button
@@ -253,7 +253,7 @@ export function DispatchScheduleBar({
           >
             <AppIcon name="close" size={14} />
           </Button>
-        </div>
+        </output>
       ) : null}
     </Card>
   );
