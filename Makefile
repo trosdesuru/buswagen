@@ -13,7 +13,7 @@ help:
 	@echo "  make migrate-new MSG=.. - Genera una nueva migracion autogenerada en Alembic"
 	@echo "  make lint               - Ejecuta linters en backend y frontend"
 	@echo "  make typecheck          - Verifica tipado estricto en frontend y backend"
-	@echo "  make test               - Ejecuta suites de tests"
+	@echo "  make test               - Ejecuta suites de tests (pytest + vitest)"
 
 verify-governance:
 	@git check-ignore -q ROADMAP.md && echo "OK: ROADMAP.md esta excluido de Git." || (echo "ERROR: ROADMAP.md NO esta en .gitignore" && exit 1)
@@ -55,3 +55,4 @@ typecheck:
 
 test:
 	docker compose exec backend pytest
+	docker compose exec frontend npm test
