@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  driverItemSchema,
+  fleetActorRoleSchema,
+  vehicleItemSchema,
+} from "@entities/fleet/model/fleetSchemas";
 import type {
   DailyExpeditionItem,
   DispatchBoardData,
@@ -8,30 +13,6 @@ import type {
   RegularLineItem,
 } from "./dispatchTypes";
 
-const fleetActorRoleSchema = z.enum([
-  "traffic_manager",
-  "inspector",
-  "sub_inspector",
-  "hr_finance",
-  "driver",
-  "admin",
-]);
-
-const vehicleStatusSchema = z.enum([
-  "active",
-  "maintenance",
-  "reserve",
-  "inactive",
-]);
-
-const driverStatusSchema = z.enum([
-  "available",
-  "on_duty",
-  "rest",
-  "on_leave",
-  "inactive",
-]);
-
 const expeditionStatusSchema = z.enum([
   "unassigned",
   "scheduled",
@@ -40,29 +21,6 @@ const expeditionStatusSchema = z.enum([
   "incident",
   "cancelled",
 ]);
-
-const vehicleItemSchema = z.object({
-  id: z.string(),
-  organization_id: z.string(),
-  fleet_code: z.string(),
-  plate_number: z.string(),
-  model_name: z.string(),
-  capacity: z.number(),
-  depot_name: z.string(),
-  status: vehicleStatusSchema,
-  created_at: z.string(),
-});
-
-const driverItemSchema = z.object({
-  id: z.string(),
-  organization_id: z.string(),
-  employee_code: z.string(),
-  full_name: z.string(),
-  license_number: z.string(),
-  phone: z.string().nullable(),
-  status: driverStatusSchema,
-  created_at: z.string(),
-});
 
 export const regularLineSchema: z.ZodType<RegularLineItem> = z.object({
   id: z.string(),

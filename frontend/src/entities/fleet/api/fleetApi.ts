@@ -1,4 +1,9 @@
 import { apiRequest } from "@shared/api/client";
+import {
+  driverItemSchema,
+  fleetOverviewSchema,
+  vehicleItemSchema,
+} from "../model/fleetSchemas";
 import type {
   DriverCreatePayload,
   DriverItem,
@@ -18,6 +23,7 @@ export function fetchFleetOverview(
     method: "GET",
     tenant,
     signal,
+    schema: fleetOverviewSchema,
     fallbackErrorMessage: "No se pudo cargar el maestro de flota.",
   });
 }
@@ -30,6 +36,7 @@ export function createVehicleRequest(
     method: "POST",
     tenant,
     body: payload,
+    schema: vehicleItemSchema,
     fallbackErrorMessage: "No se pudo registrar el vehículo.",
   });
 }
@@ -42,6 +49,7 @@ export function createDriverRequest(
     method: "POST",
     tenant,
     body: payload,
+    schema: driverItemSchema,
     fallbackErrorMessage: "No se pudo registrar el conductor.",
   });
 }
