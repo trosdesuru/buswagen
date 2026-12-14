@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useDemoSession } from "@features/demo-shell/model/DemoSessionContext";
 import { RoleDemoSwitcher } from "@features/demo-shell/ui/RoleDemoSwitcher";
+import { t } from "@shared/i18n";
 import { cn } from "@shared/lib/cn";
 import { Avatar, Badge, Button } from "@shared/ui/atoms";
 import { NavigationItem } from "@shared/ui/molecules/NavigationItem";
@@ -103,22 +104,28 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
               <h2>Menú</h2>
               <ul>
                 <NavigationItem
-                  label="Torre de Control"
+                  label={t("navigation.dispatch")}
                   icon="home"
                   href="/dispatch"
                   active={pathname === "/dispatch"}
                 />
                 <NavigationItem
-                  label="Flota y Conductores"
+                  label={t("navigation.fleet")}
                   icon="fleet"
                   href="/fleet"
                   active={pathname === "/fleet"}
                 />
                 <NavigationItem
-                  label="Servicios"
+                  label={t("navigation.services")}
                   icon="services"
                   href="/services"
                   active={pathname === "/services"}
+                />
+                <NavigationItem
+                  label={t("navigation.incidents")}
+                  icon="alert"
+                  href="/incidents"
+                  active={pathname === "/incidents"}
                 />
               </ul>
             </nav>
