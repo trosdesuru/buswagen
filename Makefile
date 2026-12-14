@@ -1,4 +1,4 @@
-.PHONY: help verify-governance db-up up down logs reset-cache lint typecheck test
+.PHONY: help verify-governance db-up up down logs reset-cache migrate migrate-status migrate-new lint typecheck test
 
 help:
 	@echo "Comandos disponibles en Buswagen:"
@@ -8,6 +8,9 @@ help:
 	@echo "  make down               - Detiene los contenedores"
 	@echo "  make logs               - Muestra logs en tiempo real"
 	@echo "  make reset-cache        - Limpia /app/.next y reinicia backend y frontend"
+	@echo "  make migrate            - Aplica migraciones pendientes de Alembic (upgrade head)"
+	@echo "  make migrate-status     - Muestra revision actual y verifica drift con modelos"
+	@echo "  make migrate-new MSG=.. - Genera una nueva migracion autogenerada en Alembic"
 	@echo "  make lint               - Ejecuta linters en backend y frontend"
 	@echo "  make typecheck          - Verifica tipado estricto en frontend y backend"
 	@echo "  make test               - Ejecuta suites de tests"
@@ -30,6 +33,17 @@ logs:
 reset-cache:
 	docker compose exec frontend sh -c "find /app/.next -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
 	docker compose restart backend frontend
+
+migrate:
+	docker compose exec backend alembic upgrade head
+
+migrate-status:
+	docker compose exec backend alembic current
+	docker compose exec backend alembic check
+
+migrate-new:
+	@test -n "$(MSG)" || (echo "ERROR: Indica el mensaje con MSG='descripcion'" && exit 1)
+	docker compose exec backend alembic revision --autogenerate -m "$(MSG)"
 
 lint:
 	docker compose exec backend ruff check .
