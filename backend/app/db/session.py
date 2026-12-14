@@ -36,6 +36,7 @@ async def init_db() -> None:
         "app.models.audit",
         "app.models.dispatch",
         "app.models.fleet",
+        "app.models.incident",
         "app.models.lead",
         "app.models.organization",
         "app.models.user",
