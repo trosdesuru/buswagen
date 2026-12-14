@@ -12,6 +12,12 @@ from app.models.dispatch import (
     RegularLine,
 )
 from app.models.fleet import Driver, DriverStatus, Vehicle, VehicleStatus
+from app.models.incident import (
+    IncidentSeverity,
+    IncidentStatus,
+    IncidentType,
+    OperationalIncident,
+)
 from app.models.organization import Organization
 from app.models.user import User, UserRole
 
@@ -331,18 +337,20 @@ async def _seed_daily_expeditions(
     templates_by_code: dict[str, LineScheduleTemplate],
     vehicles_by_code: dict[str, Vehicle],
     drivers_by_code: dict[str, Driver],
-) -> None:
+) -> dict[str, DailyExpedition]:
     today = datetime.now(UTC).date()
     expeditions_res = await session.execute(
-        select(DailyExpedition.service_code).where(
+        select(DailyExpedition).where(
             DailyExpedition.organization_id == org_id,
             DailyExpedition.service_date == today,
         )
     )
-    existing_expedition_codes = set(expeditions_res.scalars().all())
+    expeditions_by_code = {
+        item.service_code: item for item in expeditions_res.scalars().all()
+    }
 
     for service_code, assignment in DEMO_EXPEDITION_ASSIGNMENTS.items():
-        if service_code in existing_expedition_codes:
+        if service_code in expeditions_by_code:
             continue
         matched_template = templates_by_code.get(service_code)
         if matched_template is None:
@@ -357,21 +365,65 @@ async def _seed_daily_expeditions(
             matched_template.arrival_time,
         )
 
-        session.add(
-            DailyExpedition(
-                organization_id=org_id,
-                line_id=matched_template.line_id,
-                template_id=matched_template.id,
-                service_date=today,
-                service_code=service_code,
-                planned_start=planned_start,
-                planned_end=planned_end,
-                vehicle_id=vehicle.id if vehicle else None,
-                driver_id=driver.id if driver else None,
-                status=exp_status,
-                notes=notes,
-            )
+        expedition = DailyExpedition(
+            organization_id=org_id,
+            line_id=matched_template.line_id,
+            template_id=matched_template.id,
+            service_date=today,
+            service_code=service_code,
+            planned_start=planned_start,
+            planned_end=planned_end,
+            vehicle_id=vehicle.id if vehicle else None,
+            driver_id=driver.id if driver else None,
+            status=exp_status,
+            notes=notes,
         )
+        session.add(expedition)
+        expeditions_by_code[service_code] = expedition
+
+    await session.flush()
+    return expeditions_by_code
+
+
+async def _seed_demo_incidents(
+    session: AsyncSession,
+    org_id: uuid.UUID,
+    expeditions_by_code: dict[str, DailyExpedition],
+) -> None:
+    target_expedition = expeditions_by_code.get("L09-M1")
+    if target_expedition is None:
+        return
+
+    existing_res = await session.execute(
+        select(OperationalIncident.id).where(
+            OperationalIncident.organization_id == org_id,
+            OperationalIncident.expedition_id == target_expedition.id,
+        )
+    )
+    if existing_res.scalar_one_or_none() is not None:
+        return
+
+    if target_expedition.status == ExpeditionStatus.IN_PROGRESS:
+        target_expedition.status = ExpeditionStatus.INCIDENT
+
+    session.add(
+        OperationalIncident(
+            organization_id=org_id,
+            expedition_id=target_expedition.id,
+            incident_type=IncidentType.BREAKDOWN,
+            severity=IncidentSeverity.HIGH,
+            status=IncidentStatus.OPEN,
+            title="Fallo neumático en puerta central (BUS-104)",
+            description=(
+                "El autobús BUS-104 reporta pérdida de presión en puerta "
+                "central en Plaza Cataluña. Requiere relevo de unidad desde "
+                "Cocheras Sur."
+            ),
+            reported_by_role=UserRole.INSPECTOR.value,
+            original_vehicle_id=target_expedition.vehicle_id,
+            original_driver_id=target_expedition.driver_id,
+        )
+    )
 
 
 async def seed_demo_tenant(session: AsyncSession) -> None:
@@ -400,11 +452,12 @@ async def seed_demo_tenant(session: AsyncSession) -> None:
         organization.id,
         lines_by_code,
     )
-    await _seed_daily_expeditions(
+    expeditions_by_code = await _seed_daily_expeditions(
         session,
         organization.id,
         templates_by_code,
         vehicles_by_code,
         drivers_by_code,
     )
+    await _seed_demo_incidents(session, organization.id, expeditions_by_code)
     await session.commit()

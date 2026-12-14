@@ -125,3 +125,7 @@ DispatchPlanTenant = Annotated[
     TenantContext,
     Depends(require_permission(Permission.DISPATCH_PLAN)),
 ]
+IncidentsResolveTenant = Annotated[
+    TenantContext,
+    Depends(require_permission(Permission.INCIDENTS_RESOLVE)),
+]
