@@ -1,4 +1,13 @@
 import { apiRequest } from "@shared/api/client";
+import {
+  dailyExpeditionSchema,
+  dispatchBoardSchema,
+  generateExpeditionsResultSchema,
+  lineScheduleTemplateListSchema,
+  lineScheduleTemplateSchema,
+  regularLineListSchema,
+  regularLineSchema,
+} from "../model/dispatchSchemas";
 import type {
   DailyExpeditionItem,
   DispatchBoardData,
@@ -24,6 +33,7 @@ export function fetchRegularLines(
     method: "GET",
     tenant,
     signal,
+    schema: regularLineListSchema,
     fallbackErrorMessage: "No se pudieron cargar las líneas regulares.",
   });
 }
@@ -36,6 +46,7 @@ export function createRegularLineRequest(
     method: "POST",
     tenant,
     body: payload,
+    schema: regularLineSchema,
     fallbackErrorMessage: "No se pudo registrar la línea regular.",
   });
 }
@@ -54,6 +65,7 @@ export function fetchLineTemplates(
       method: "GET",
       tenant,
       signal,
+      schema: lineScheduleTemplateListSchema,
       fallbackErrorMessage:
         "No se pudieron cargar las plantillas horarias de la línea.",
     },
@@ -71,6 +83,7 @@ export function createLineTemplateRequest(
       method: "POST",
       tenant,
       body: payload,
+      schema: lineScheduleTemplateSchema,
       fallbackErrorMessage: "No se pudo registrar la plantilla horaria.",
     },
   );
@@ -89,6 +102,7 @@ export function fetchDispatchBoard(
     method: "GET",
     tenant,
     signal,
+    schema: dispatchBoardSchema,
     fallbackErrorMessage: "No se pudo cargar el tablero de Torre de Control.",
   });
 }
@@ -103,6 +117,7 @@ export function generateDailyExpeditionsRequest(
       method: "POST",
       tenant,
       body: { service_date: serviceDate },
+      schema: generateExpeditionsResultSchema,
       fallbackErrorMessage:
         "No se pudieron generar las expediciones de la jornada.",
     },
@@ -120,6 +135,7 @@ export function assignExpeditionRequest(
       method: "PATCH",
       tenant,
       body: payload,
+      schema: dailyExpeditionSchema,
       fallbackErrorMessage: "No se pudo actualizar la asignación del servicio.",
     },
   );
