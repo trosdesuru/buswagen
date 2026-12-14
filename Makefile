@@ -1,4 +1,4 @@
-.PHONY: help verify-governance db-up up down logs lint typecheck test
+.PHONY: help verify-governance db-up up down logs reset-cache lint typecheck test
 
 help:
 	@echo "Comandos disponibles en Buswagen:"
@@ -7,6 +7,7 @@ help:
 	@echo "  make up                 - Levanta todo el stack (db, backend, frontend)"
 	@echo "  make down               - Detiene los contenedores"
 	@echo "  make logs               - Muestra logs en tiempo real"
+	@echo "  make reset-cache        - Limpia /app/.next y reinicia backend y frontend"
 	@echo "  make lint               - Ejecuta linters en backend y frontend"
 	@echo "  make typecheck          - Verifica tipado estricto en frontend y backend"
 	@echo "  make test               - Ejecuta suites de tests"
@@ -25,6 +26,10 @@ down:
 
 logs:
 	docker compose logs -f
+
+reset-cache:
+	docker compose exec frontend sh -c "find /app/.next -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
+	docker compose restart backend frontend
 
 lint:
 	docker compose exec backend ruff check .
