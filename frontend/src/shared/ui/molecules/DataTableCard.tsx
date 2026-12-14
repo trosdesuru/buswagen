@@ -85,44 +85,49 @@ function DataTableHeaderCell<TSortKey extends string>({
   const isActive =
     columnSortKey !== undefined && columnSortKey === activeSortKey;
 
+  let headerContent: ReactNode;
+  if (column.visuallyHidden) {
+    headerContent = <span className="bw-sr-only">{column.label}</span>;
+  } else if (columnSortKey && onSort) {
+    headerContent = (
+      <Button
+        variant="borderless"
+        size="xs"
+        className="bw-data-table__sort-btn"
+        onClick={() => onSort(columnSortKey)}
+      >
+        <span>{column.label}</span>
+        <span className="bw-data-table__sort-icons" aria-hidden="true">
+          <AppIcon
+            name="sort-up"
+            className={cn(
+              isActive &&
+                sortDirection === "asc" &&
+                "bw-data-table__sort-icon--active",
+            )}
+          />
+          <AppIcon
+            name="sort-down"
+            className={cn(
+              isActive &&
+                sortDirection === "desc" &&
+                "bw-data-table__sort-icon--active",
+            )}
+          />
+        </span>
+      </Button>
+    );
+  } else {
+    headerContent = <span>{column.label}</span>;
+  }
+
   return (
     <th
       scope="col"
       className={getColumnAlignClass(column.align)}
       aria-sort={resolveAriaSort(columnSortKey, activeSortKey, sortDirection)}
     >
-      {column.visuallyHidden ? (
-        <span className="bw-sr-only">{column.label}</span>
-      ) : columnSortKey && onSort ? (
-        <Button
-          variant="borderless"
-          size="xs"
-          className="bw-data-table__sort-btn"
-          onClick={() => onSort(columnSortKey)}
-        >
-          <span>{column.label}</span>
-          <span className="bw-data-table__sort-icons" aria-hidden="true">
-            <AppIcon
-              name="sort-up"
-              className={cn(
-                isActive &&
-                  sortDirection === "asc" &&
-                  "bw-data-table__sort-icon--active",
-              )}
-            />
-            <AppIcon
-              name="sort-down"
-              className={cn(
-                isActive &&
-                  sortDirection === "desc" &&
-                  "bw-data-table__sort-icon--active",
-              )}
-            />
-          </span>
-        </Button>
-      ) : (
-        <span>{column.label}</span>
-      )}
+      {headerContent}
     </th>
   );
 }
