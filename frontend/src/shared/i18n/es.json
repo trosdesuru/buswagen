@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "Cargando datos operativos...",
+    "retry": "Reintentar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "close": "Cerrar",
+    "edit": "Editar",
+    "searchPlaceholder": "Buscar...",
+    "emptyDefault": "No hay registros disponibles.",
+    "readOnlyMode": "Modo solo lectura",
+    "all": "Todos",
+    "today": "Hoy"
+  },
+  "errors": {
+    "unexpectedTitle": "Se ha producido un error inesperado en esta vista",
+    "unexpectedDescription": "El módulo ha quedado aislado para proteger el resto de la sesión operativa.",
+    "forbiddenBadge": "Acceso restringido · RBAC 403",
+    "forbiddenDefault": "Tu perfil operativo actual no tiene permisos para consultar este módulo.",
+    "connectionFailed": "No se pudo conectar con el servidor. Verifica que el backend esté activo.",
+    "concurrencyConflict": "Conflicto de concurrencia en {{code}}. Recarga el tablero e inténtalo de nuevo.",
+    "contractInvalid": "Contrato de respuesta inválido desde el servidor ({{detail}})."
+  },
+  "navigation": {
+    "dispatch": "Torre de Control",
+    "fleet": "Flota y Conductores",
+    "services": "Servicios",
+    "incidents": "Incidencias",
+    "hrTimesheets": "Cuadre Horario RRHH",
+    "myShift": "Mi Hoja de Ruta",
+    "finance": "Cierre Económico"
+  },
+  "incidents": {
+    "title": "Consola de Incidencias en Pista",
+    "subtitle": "Monitorización en caliente, registro de averías y asignación inmediata de relevos sin solapes.",
+    "reportAction": "Reportar incidencia",
+    "resolveAction": "Resolver / Relevar",
+    "openCount": "{{count}} abiertas",
+    "emptyList": "No hay incidencias activas en la jornada operativa.",
+    "types": {
+      "breakdown": "Avería mecánica",
+      "delay": "Retraso significativo",
+      "driver_absence": "Ausencia de conductor",
+      "accident": "Accidente / Siniestro",
+      "route_cut": "Corte de vía / Desvío"
+    },
+    "severities": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta",
+      "critical": "Crítica"
+    },
+    "statuses": {
+      "open": "Abierta",
+      "in_progress": "En gestión",
+      "resolved": "Resuelta"
+    }
+  },
+  "timesheets": {
+    "title": "Cuadre Horario y Dietas (RRHH)",
+    "exportCsv": "Exportar CSV nóminas",
+    "validateAction": "Validar jornada"
+  }
+}
