@@ -6,5 +6,9 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
     "package.json": ""
+  },
+  "sonarlint.connectedMode.project": {
+    "connectionId": "trosdesuru",
+    "projectKey": "trosdesuru_buswagen"
   }
 }
