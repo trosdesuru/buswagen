@@ -33,6 +33,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def init_db() -> None:
     for model_module in (
+        "app.models.audit",
         "app.models.dispatch",
         "app.models.fleet",
         "app.models.lead",

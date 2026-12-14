@@ -117,6 +117,7 @@ class ExpeditionAssignPayload(BaseModel):
     driver_id: uuid.UUID | None = None
     status: ExpeditionStatus | None = None
     notes: str | None = Field(default=None, max_length=280)
+    expected_version: int | None = Field(default=None, ge=1)
 
     @field_validator("notes")
     @classmethod
@@ -143,6 +144,7 @@ class DailyExpeditionRead(BaseModel):
     driver_id: uuid.UUID | None
     status: ExpeditionStatus
     notes: str | None
+    version: int = 1
     created_at: datetime
     line: RegularLineRead
     vehicle: VehicleRead | None = None

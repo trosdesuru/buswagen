@@ -1,3 +1,4 @@
+import logging
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
@@ -8,6 +9,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import DbSession, DispatchPlanTenant, DispatchReadTenant
+from app.core.logging import get_current_request_id, log_structured_event
+from app.models.audit import AuditLog
 from app.models.dispatch import (
     DailyExpedition,
     ExpeditionStatus,
@@ -43,6 +46,7 @@ from app.services.dispatch_rules import (
 )
 
 router = APIRouter(prefix="/api/v1/dispatch", tags=["dispatch"])
+logger = logging.getLogger("buswagen.dispatch")
 
 LINE_NOT_FOUND_DETAIL = "Línea regular no encontrada en la organización activa."
 EXPEDITION_NOT_FOUND_DETAIL = "Expedición no encontrada en la organización activa."
@@ -101,11 +105,26 @@ def _build_expedition_read(
         driver_id=expedition.driver_id,
         status=expedition.status,
         notes=expedition.notes,
+        version=expedition.version,
         created_at=expedition.created_at,
         line=RegularLineRead.model_validate(line),
         vehicle=VehicleRead.model_validate(vehicle) if vehicle is not None else None,
         driver=DriverRead.model_validate(driver) if driver is not None else None,
     )
+
+
+def _snapshot_expedition_state(expedition: DailyExpedition) -> dict[str, object]:
+    return {
+        "vehicle_id": (
+            str(expedition.vehicle_id) if expedition.vehicle_id is not None else None
+        ),
+        "driver_id": (
+            str(expedition.driver_id) if expedition.driver_id is not None else None
+        ),
+        "status": expedition.status.value,
+        "notes": expedition.notes,
+        "version": expedition.version,
+    }
 
 
 async def _hydrate_expeditions(
@@ -465,6 +484,22 @@ async def assign_expedition(
             detail=EXPEDITION_NOT_FOUND_DETAIL,
         )
 
+    if (
+        payload.expected_version is not None
+        and expedition.version != payload.expected_version
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Conflicto de concurrencia en '{expedition.service_code}': "
+                f"la expedición fue modificada por otro usuario "
+                f"(versión esperada {payload.expected_version}, "
+                f"actual {expedition.version}). Recarga el tablero."
+            ),
+        )
+
+    previous_state = _snapshot_expedition_state(expedition)
+
     next_vehicle_id = (
         payload.vehicle_id
         if "vehicle_id" in payload.model_fields_set
@@ -514,9 +549,38 @@ async def assign_expedition(
     )
     if "notes" in payload.model_fields_set:
         expedition.notes = payload.notes
+    expedition.version += 1
+
+    db.add(
+        AuditLog(
+            organization_id=ctx.organization_id,
+            actor_role=ctx.role.value,
+            action="expedition.assigned",
+            entity_type="daily_expedition",
+            entity_id=str(expedition.id),
+            request_id=get_current_request_id(),
+            changes={
+                "service_code": expedition.service_code,
+                "service_date": expedition.service_date.isoformat(),
+                "before": previous_state,
+                "after": _snapshot_expedition_state(expedition),
+            },
+        )
+    )
 
     await db.commit()
     await db.refresh(expedition)
+
+    log_structured_event(
+        logger,
+        logging.INFO,
+        "expedition_assignment_updated",
+        organization_slug=ctx.organization_slug,
+        actor_role=ctx.role.value,
+        service_code=expedition.service_code,
+        expedition_version=expedition.version,
+        expedition_status=expedition.status.value,
+    )
 
     hydrated = await _hydrate_expeditions(db, ctx.organization_id, [expedition])
     return hydrated[0]
