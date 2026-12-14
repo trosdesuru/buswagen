@@ -636,12 +636,7 @@ export function FleetBoard() {
         availableDriversCount={availableDriversCount}
       />
 
-      <div
-        className={cn(
-          "bw-fleet-board__workspace",
-          activeDrawer !== null && "bw-fleet-board__workspace--with-drawer",
-        )}
-      >
+      <div className="bw-fleet-board__workspace">
         <section
           className="bw-fleet-board__tables"
           aria-label="Listados maestros de vehículos y conductores"

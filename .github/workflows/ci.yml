@@ -1,0 +1,111 @@
+name: Buswagen CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Ruff, Mypy, Alembic, Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: buswagen
+          POSTGRES_PASSWORD: buswagen_ci_pass
+          POSTGRES_DB: buswagen_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U buswagen -d buswagen_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      APP_ENV: test
+      DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://buswagen:buswagen_ci_pass@127.0.0.1:5432/buswagen_ci
+      SECRET_KEY: ci-test-secret-key-not-for-production-use
+      DEMO_MODE_ENABLED: "true"
+      DEMO_ORG_SLUG: autocares-demo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint with Ruff
+        run: ruff check .
+
+      - name: Typecheck with Mypy
+        run: mypy --namespace-packages --explicit-package-bases app
+
+      - name: Apply Alembic migrations and verify zero drift
+        run: |
+          alembic upgrade head
+          alembic check
+
+      - name: Run Pytest suite
+        run: pytest
+
+  frontend:
+    name: Frontend (ESLint FSD, TypeScript, Next Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_DEMO_ENABLED: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Lint with ESLint (Next + TypeScript + FSD)
+        run: npm run lint
+
+      - name: Typecheck with TypeScript
+        run: npm run typecheck
+
+      - name: Production build (Next.js)
+        run: npm run build
