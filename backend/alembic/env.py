@@ -11,6 +11,7 @@ from app.core.config import settings
 from app.db.session import Base
 
 MODEL_MODULES: tuple[str, ...] = (
+    "app.models.audit",
     "app.models.dispatch",
     "app.models.fleet",
     "app.models.lead",
