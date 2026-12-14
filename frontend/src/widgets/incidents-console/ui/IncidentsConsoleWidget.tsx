@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IconArrowRight, IconClock, IconShieldLock } from "@tabler/icons-react";
 import { z } from "zod";
 import { dailyExpeditionSchema } from "@entities/dispatch/model/dispatchSchemas";
@@ -33,6 +33,8 @@ import "./incidents-console.css";
 
 interface IncidentsConsoleWidgetProps {
   tenant: IncidentTenantContext;
+  initialExpeditionId?: string | null;
+  initialReportExpeditionId?: string | null;
 }
 
 interface KpiCardProps {
@@ -78,6 +80,19 @@ const SEVERITY_FILTER_OPTIONS: readonly SelectOption[] = [
   { value: "medium", label: t("incidents.severities.medium") },
   { value: "low", label: t("incidents.severities.low") },
 ];
+
+function findIncidentByExpeditionId(
+  items: readonly IncidentCardViewModel[],
+  expeditionId: string,
+): IncidentCardViewModel | undefined {
+  const activeMatch = items.find(
+    (item) => item.raw.expedition_id === expeditionId && !item.isResolved,
+  );
+  if (activeMatch) {
+    return activeMatch;
+  }
+  return items.find((item) => item.raw.expedition_id === expeditionId);
+}
 
 function KpiCard({ label, value, toneClass }: Readonly<KpiCardProps>) {
   return (
@@ -283,6 +298,8 @@ function IncidentsListSection({
 
 export function IncidentsConsoleWidget({
   tenant,
+  initialExpeditionId = null,
+  initialReportExpeditionId = null,
 }: Readonly<IncidentsConsoleWidgetProps>) {
   const {
     viewModel,
@@ -306,16 +323,54 @@ export function IncidentsConsoleWidget({
   } = useIncidentsWorkspace(tenant);
 
   const [isReportModalOpen, setIsReportModalOpen] = useState<boolean>(false);
+  const [reportDefaultExpeditionId, setReportDefaultExpeditionId] = useState<
+    string | null
+  >(null);
   const [todayExpeditions, setTodayExpeditions] = useState<
     DailyExpeditionItem[]
   >([]);
   const [isLoadingExpeditions, setIsLoadingExpeditions] =
     useState<boolean>(false);
 
+  const handledExpeditionRef = useRef<string | null>(null);
+  const handledReportExpeditionRef = useRef<string | null>(null);
+
   const stableTenant = useMemo<IncidentTenantContext>(
     () => ({ orgSlug: tenant.orgSlug, role: tenant.role }),
     [tenant.orgSlug, tenant.role],
   );
+
+  useEffect(() => {
+    if (!initialExpeditionId || !viewModel) {
+      return;
+    }
+    if (handledExpeditionRef.current === initialExpeditionId) {
+      return;
+    }
+
+    handledExpeditionRef.current = initialExpeditionId;
+    const matched = findIncidentByExpeditionId(
+      viewModel.items,
+      initialExpeditionId,
+    );
+    if (matched) {
+      selectIncident(matched.id);
+    }
+  }, [initialExpeditionId, viewModel, selectIncident]);
+
+  useEffect(() => {
+    if (!initialReportExpeditionId || !viewModel?.canReport) {
+      return;
+    }
+    if (handledReportExpeditionRef.current === initialReportExpeditionId) {
+      return;
+    }
+
+    handledReportExpeditionRef.current = initialReportExpeditionId;
+    setReportDefaultExpeditionId(initialReportExpeditionId);
+    clearMutationFeedback();
+    setIsReportModalOpen(true);
+  }, [initialReportExpeditionId, viewModel, clearMutationFeedback]);
 
   useEffect(() => {
     if (!isReportModalOpen) {
@@ -352,15 +407,22 @@ export function IncidentsConsoleWidget({
   }, [isReportModalOpen, stableTenant]);
 
   const handleOpenReportModal = useCallback(() => {
+    setReportDefaultExpeditionId(null);
     clearMutationFeedback();
     setIsReportModalOpen(true);
   }, [clearMutationFeedback]);
+
+  const handleCloseReportModal = useCallback(() => {
+    setIsReportModalOpen(false);
+    setReportDefaultExpeditionId(null);
+  }, []);
 
   const handleReportSubmit = useCallback(
     async (payload: IncidentCreatePayload) => {
       const created = await reportIncident(payload);
       if (created !== null) {
         setIsReportModalOpen(false);
+        setReportDefaultExpeditionId(null);
       }
     },
     [reportIncident],
@@ -490,11 +552,13 @@ export function IncidentsConsoleWidget({
 
       {isReportModalOpen ? (
         <ReportIncidentModal
+          key={reportDefaultExpeditionId ?? "default"}
           expeditions={todayExpeditions}
+          initialExpeditionId={reportDefaultExpeditionId}
           isLoadingExpeditions={isLoadingExpeditions}
           isSubmitting={isSubmitting}
           errorMessage={mutationError}
-          onClose={() => setIsReportModalOpen(false)}
+          onClose={handleCloseReportModal}
           onSubmit={handleReportSubmit}
         />
       ) : null}

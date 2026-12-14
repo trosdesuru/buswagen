@@ -17,6 +17,7 @@ import { formatUtcTime } from "../model/incidentAdapter";
 
 interface ReportIncidentModalProps {
   expeditions: readonly DailyExpeditionItem[];
+  initialExpeditionId?: string | null;
   isLoadingExpeditions: boolean;
   isSubmitting: boolean;
   errorMessage: string | null;
@@ -51,6 +52,20 @@ function formatExpeditionOption(exp: DailyExpeditionItem): string {
   const busLabel = exp.vehicle ? exp.vehicle.fleet_code : "Sin bus";
   const driverLabel = exp.driver ? exp.driver.full_name : "Sin conductor";
   return `${exp.service_code} (${exp.line.line_code} · ${windowLabel}) — ${busLabel} · ${driverLabel}`;
+}
+
+function resolveSelectedExpeditionId(
+  selectedId: string,
+  initialId: string | null | undefined,
+  expeditions: readonly DailyExpeditionItem[],
+): string {
+  if (selectedId) {
+    return selectedId;
+  }
+  if (initialId && expeditions.some((exp) => exp.id === initialId)) {
+    return initialId;
+  }
+  return expeditions[0]?.id ?? "";
 }
 
 function ExpeditionSelectField({
@@ -98,6 +113,7 @@ function ExpeditionSelectField({
 
 export function ReportIncidentModal({
   expeditions,
+  initialExpeditionId = null,
   isLoadingExpeditions,
   isSubmitting,
   errorMessage,
@@ -120,8 +136,11 @@ export function ReportIncidentModal({
   const [markExpeditionAsIncident, setMarkExpeditionAsIncident] =
     useState<boolean>(true);
 
-  const effectiveExpeditionId =
-    selectedExpeditionId || reportableExpeditions[0]?.id || "";
+  const effectiveExpeditionId = resolveSelectedExpeditionId(
+    selectedExpeditionId,
+    initialExpeditionId,
+    reportableExpeditions,
+  );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
