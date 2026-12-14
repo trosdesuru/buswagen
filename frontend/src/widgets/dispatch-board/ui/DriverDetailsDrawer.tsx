@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import type {
   DispatchDriverDetails,
   DispatchServiceItem,
 } from "@features/dispatch/model/dispatchAdapter";
 import { cn } from "@shared/lib/cn";
-import { AppIcon, Avatar, Badge, Button } from "@shared/ui/atoms";
+import { Avatar, Badge, Button } from "@shared/ui/atoms";
 import { SideDrawer } from "@shared/ui/molecules/SideDrawer";
 import "./dispatch-board.css";
 
@@ -37,47 +36,10 @@ function formatRegistrationDate(isoValue: string): string {
   }).format(parsed);
 }
 
-interface ServiceIncidentShortcutProps {
-  readonly service: DispatchServiceItem;
-  readonly canReportIncident: boolean;
-}
-
-function ServiceIncidentShortcut({
-  service,
-  canReportIncident,
-}: Readonly<ServiceIncidentShortcutProps>) {
-  if (service.isIncident) {
-    return (
-      <Link
-        href={`/incidents?expeditionId=${encodeURIComponent(service.id)}`}
-        className="bw-dispatch-board__incident-link"
-      >
-        <AppIcon name="alert" size={12} />
-        <span>Relevar</span>
-      </Link>
-    );
-  }
-
-  if (canReportIncident && service.isReportable) {
-    return (
-      <Link
-        href={`/incidents?reportExpeditionId=${encodeURIComponent(service.id)}`}
-        className="bw-dispatch-drawer__report-link"
-      >
-        <AppIcon name="alert" size={12} />
-        <span>Reportar</span>
-      </Link>
-    );
-  }
-
-  return null;
-}
-
 interface DrawerServiceListProps {
   readonly title: string;
   readonly services: readonly DispatchServiceItem[];
   readonly emptyMessage: string;
-  readonly canReportIncident: boolean;
   readonly onEditService?: (serviceId: string) => void;
 }
 
@@ -85,7 +47,6 @@ function DrawerServiceList({
   title,
   services,
   emptyMessage,
-  canReportIncident,
   onEditService,
 }: Readonly<DrawerServiceListProps>) {
   return (
@@ -132,22 +93,15 @@ function DrawerServiceList({
                 />
               ) : null}
 
-              <div className="bw-dispatch-drawer__service-links">
-                <ServiceIncidentShortcut
-                  service={service}
-                  canReportIncident={canReportIncident}
-                />
-
-                {onEditService ? (
-                  <Button
-                    variant="borderless"
-                    size="xs"
-                    onClick={() => onEditService(service.id)}
-                  >
-                    Editar
-                  </Button>
-                ) : null}
-              </div>
+              {onEditService ? (
+                <Button
+                  variant="borderless"
+                  size="xs"
+                  onClick={() => onEditService(service.id)}
+                >
+                  Editar
+                </Button>
+              ) : null}
             </div>
           </div>
         ))
@@ -159,14 +113,12 @@ function DrawerServiceList({
 interface DrawerTabPanelProps {
   readonly activeTab: DrawerTabId;
   readonly driver: DispatchDriverDetails;
-  readonly canReportIncident: boolean;
   readonly onEditService?: (serviceId: string) => void;
 }
 
 function DrawerTabPanel({
   activeTab,
   driver,
-  canReportIncident,
   onEditService,
 }: Readonly<DrawerTabPanelProps>) {
   if (activeTab === "inspeccion") {
@@ -246,14 +198,12 @@ function DrawerTabPanel({
         title="Servicios activos"
         services={driver.activeServices}
         emptyMessage="Sin servicios activos asignados en este turno."
-        canReportIncident={canReportIncident}
         onEditService={onEditService}
       />
       <DrawerServiceList
         title="Próximos servicios"
         services={driver.upcomingServices}
         emptyMessage="Sin próximos servicios programados."
-        canReportIncident={canReportIncident}
         onEditService={onEditService}
       />
     </>
@@ -262,14 +212,12 @@ function DrawerTabPanel({
 
 export interface DriverDetailsDrawerProps {
   readonly driver: DispatchDriverDetails;
-  readonly canReportIncident?: boolean;
   readonly onClose: () => void;
   readonly onEditService?: (serviceId: string) => void;
 }
 
 export function DriverDetailsDrawer({
   driver,
-  canReportIncident = false,
   onClose,
   onEditService,
 }: Readonly<DriverDetailsDrawerProps>) {
@@ -319,7 +267,6 @@ export function DriverDetailsDrawer({
       <DrawerTabPanel
         activeTab={activeTab}
         driver={driver}
-        canReportIncident={canReportIncident}
         onEditService={onEditService}
       />
     </SideDrawer>

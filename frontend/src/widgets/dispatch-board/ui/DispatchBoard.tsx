@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   EXPEDITION_STATUS_META,
@@ -14,7 +13,6 @@ import type {
 } from "@features/dispatch/model/dispatchAdapter";
 import { DispatchScheduleBar } from "@features/dispatch/ui/DispatchScheduleBar";
 import { ExpeditionAssignForm } from "@features/dispatch/ui/ExpeditionAssignForm";
-import { canReportIncident } from "@features/incidents/model/incidentAdapter";
 import { cn } from "@shared/lib/cn";
 import { AppIcon, Avatar, Badge, Button, Card } from "@shared/ui/atoms";
 import {
@@ -136,15 +134,6 @@ function UnassignedExpeditionsCard({
 
               <div className="bw-dispatch-unassigned__actions">
                 <Badge tone={statusMeta.tone} label={statusMeta.label} />
-                {expedition.status === "incident" ? (
-                  <Link
-                    href={`/incidents?expeditionId=${encodeURIComponent(expedition.id)}`}
-                    className="bw-dispatch-board__incident-link"
-                  >
-                    <AppIcon name="alert" size={12} />
-                    <span>Ver incidencia</span>
-                  </Link>
-                ) : null}
                 {canPlan ? (
                   <Button
                     variant={isEditing ? "secondary" : "primary"}
@@ -216,15 +205,6 @@ function DispatchDriverTableRow({
                 {row.serviceDuration}
               </span>
             ) : null}
-            {row.primaryIsIncident && row.primaryExpeditionId ? (
-              <Link
-                href={`/incidents?expeditionId=${encodeURIComponent(row.primaryExpeditionId)}`}
-                className="bw-dispatch-board__incident-link"
-              >
-                <AppIcon name="alert" size={12} />
-                <span>Incidencia · Relevar</span>
-              </Link>
-            ) : null}
           </span>
         )}
       </td>
@@ -282,7 +262,6 @@ function DispatchDriverTableRow({
 interface DispatchSidePanelProps {
   readonly tenant: DispatchTenantContext;
   readonly canPlan: boolean;
-  readonly canReport: boolean;
   readonly vehicles: readonly VehicleItem[];
   readonly drivers: readonly DriverItem[];
   readonly editingExpedition: DailyExpeditionItem | undefined;
@@ -297,7 +276,6 @@ interface DispatchSidePanelProps {
 function DispatchSidePanel({
   tenant,
   canPlan,
-  canReport,
   vehicles,
   drivers,
   editingExpedition,
@@ -334,7 +312,6 @@ function DispatchSidePanel({
     return (
       <DriverDetailsDrawer
         driver={selectedDriver}
-        canReportIncident={canReport}
         onClose={onCloseDriverDrawer}
         onEditService={canPlan ? onEditExpedition : undefined}
       />
@@ -490,7 +467,6 @@ export function DispatchBoard({
   const isEditingOpen = Boolean(editingExpedition && canPlan);
   const showSidePanel =
     isEditingOpen || (drawerOpen && Boolean(selectedDriver));
-  const canReport = canReportIncident(tenant.role);
 
   function handleDateChange(nextDate: string | undefined): void {
     setEditingExpeditionId(null);
@@ -585,7 +561,6 @@ export function DispatchBoard({
       <DispatchSidePanel
         tenant={tenant}
         canPlan={canPlan}
-        canReport={canReport}
         vehicles={vehicles}
         drivers={drivers}
         editingExpedition={editingExpedition}

@@ -1,57 +1,476 @@
-/* Accesos rápidos a Consola de Incidencias (/incidents) */
-.bw-dispatch-board__incident-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-button-icon);
-  align-self: flex-start;
-  margin-top: var(--space-05);
-  padding: var(--inset-badge);
-  border-radius: var(--radius-badge);
-  border: var(--border-width-default) solid var(--status-danger-border);
-  background-color: var(--status-danger-bg);
-  color: var(--status-danger-fg);
-  font-size: var(--type-label-xs-size);
-  line-height: var(--type-badge-leading);
+/* ==========================================================================
+   DispatchBoard Widget — Torre de Control FSD (100% tokens semánticos)
+   ========================================================================== */
+
+.bw-dispatch-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-stack-md);
+  align-items: start;
+}
+
+.bw-dispatch-board__primary {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+}
+
+.bw-dispatch-board__state-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+  max-width: 42rem;
+}
+
+.bw-dispatch-board__state-title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-sm-size);
+  line-height: var(--type-heading-sm-leading);
   font-weight: var(--weight-semibold);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease;
+  color: var(--text-primary);
 }
 
-.bw-dispatch-board__incident-link:hover {
-  border-color: var(--border-danger);
-  background-color: var(--bg-hover);
+.bw-dispatch-board__state-desc {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-secondary);
 }
 
-.bw-dispatch-drawer__service-links {
+/* Barra de fecha operativa y generación de expediciones */
+.bw-dispatch-schedule-bar {
+  gap: var(--gap-stack-sm);
+}
+
+.bw-dispatch-schedule-bar__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-dispatch-schedule-bar__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+}
+
+.bw-dispatch-schedule-bar__title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-schedule-bar__title {
+  font-family: var(--font-display);
+  font-size: var(--type-body-md-size);
+  line-height: var(--type-body-md-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-schedule-bar__date-label {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-dispatch-schedule-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-dispatch-schedule-bar__date-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--gap-inline-xs);
 }
 
-.bw-dispatch-drawer__report-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-button-icon);
-  padding: var(--inset-button-borderless);
-  border-radius: var(--radius-button);
-  border: var(--border-width-default) solid transparent;
-  color: var(--status-warning-fg);
-  font-size: var(--type-label-xs-size);
-  line-height: var(--type-badge-leading);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
+.bw-dispatch-schedule-bar__date-input .bw-field__label {
+  position: absolute;
+  width: var(--indicator-dot-size);
+  height: var(--indicator-dot-size);
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.bw-dispatch-schedule-bar__date-input .bw-input {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-dispatch-schedule-bar__feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+  padding: var(--inset-control-sm) var(--inset-control);
+  border-radius: var(--radius-control);
+  border: var(--border-width-default) solid transparent;
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-medium);
+}
+
+.bw-dispatch-schedule-bar__feedback--success {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-fg);
+  border-color: var(--status-success-border);
+}
+
+.bw-dispatch-schedule-bar__feedback--info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-fg);
+  border-color: var(--status-info-border);
+}
+
+.bw-dispatch-schedule-bar__feedback--danger {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border-color: var(--status-danger-border);
+}
+
+/* Bandeja de expediciones pendientes de asignar */
+.bw-dispatch-unassigned {
+  gap: var(--gap-stack-sm);
+}
+
+.bw-dispatch-unassigned__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-dispatch-unassigned__title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-dispatch-unassigned__title {
+  font-family: var(--font-display);
+  font-size: var(--type-body-md-size);
+  line-height: var(--type-body-md-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-unassigned__hint {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-dispatch-unassigned__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+}
+
+.bw-dispatch-unassigned__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-md);
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-dispatch-unassigned__row--active {
+  border-color: var(--border-accent);
+  background-color: var(--bg-accent-tint);
+}
+
+.bw-dispatch-unassigned__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+}
+
+.bw-dispatch-unassigned__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+/* Celdas de la tabla de conductores */
+.bw-dispatch-board__driver-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  min-width: 0;
+}
+
+.bw-dispatch-board__cell-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+}
+
+.bw-dispatch-board__driver-btn {
+  justify-content: flex-start;
+  padding: var(--inset-none);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-board__driver-btn:hover:not(:disabled) {
+  background-color: transparent;
+  color: var(--text-accent);
+}
+
+.bw-dispatch-board__cell-primary {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-board__cell-meta {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-dispatch-board__hours-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline-xs);
+  min-width: 6.5rem;
+}
+
+.bw-dispatch-board__hours-progress {
+  width: 100%;
+  height: var(--indicator-dot-size);
+  appearance: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--status-info-bg);
+}
+
+.bw-dispatch-board__hours-progress::-webkit-progress-bar {
+  border-radius: var(--radius-pill);
+  background-color: var(--status-info-bg);
+}
+
+.bw-dispatch-board__hours-progress::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-accent);
+}
+
+.bw-dispatch-board__hours-progress::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-accent);
+}
+
+/* Drawer de detalle de conductor */
+.bw-dispatch-drawer__tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  border-bottom: var(--border-width-default) solid var(--border-default);
+  overflow-x: auto;
+}
+
+.bw-dispatch-drawer__tab {
+  padding: var(--inset-control-sm);
+  border: none;
+  border-bottom: var(--border-width-focus) solid transparent;
+  background-color: transparent;
+  font-family: var(--font-body);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
   transition:
-    background-color 140ms ease,
+    color 140ms ease,
     border-color 140ms ease;
 }
 
-.bw-dispatch-drawer__report-link:hover {
-  background-color: var(--status-warning-bg);
-  border-color: var(--status-warning-border);
+.bw-dispatch-drawer__tab:hover {
+  color: var(--text-primary);
+}
+
+.bw-dispatch-drawer__tab--active {
+  border-bottom-color: var(--border-accent);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.bw-dispatch-drawer__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+}
+
+.bw-dispatch-drawer__section-title {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.bw-dispatch-drawer__empty {
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-dispatch-drawer__service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  padding: var(--inset-control);
+  border: var(--border-width-default) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.bw-dispatch-drawer__service-row--selected {
+  border-color: var(--border-accent);
+  background-color: var(--bg-accent-tint);
+}
+
+.bw-dispatch-drawer__service-vehicle {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  min-width: 0;
+}
+
+.bw-dispatch-drawer__service-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--gap-button-icon);
+}
+
+.bw-dispatch-drawer__meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+}
+
+.bw-dispatch-drawer__meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-inline-md);
+  padding: var(--inset-control-sm) var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+}
+
+.bw-dispatch-drawer__meta-row dt {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-dispatch-drawer__meta-row dd {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Formulario de asignación / edición de expedición en SideDrawer */
+.bw-dispatch-assign-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+}
+
+.bw-dispatch-assign-form__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-dispatch-assign-form__summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-dispatch-assign-form__summary-code {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-dispatch-assign-form__summary-route {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-dispatch-assign-form__summary-meta {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-dispatch-assign-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-dispatch-assign-form__alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+  padding: var(--inset-control);
+  border-radius: var(--radius-control);
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border: var(--border-width-default) solid var(--status-danger-border);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-medium);
+}
+
+.bw-dispatch-assign-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-inline-sm);
+  padding-top: var(--gap-stack-xs);
 }
