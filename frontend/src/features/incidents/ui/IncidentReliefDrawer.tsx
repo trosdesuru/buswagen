@@ -1,22 +1,23 @@
 "use client";
 
-import { useEffect, useState, type SyntheticEvent } from "react";
+import { useState, type ReactNode, type SyntheticEvent } from "react";
 import {
-  IconBus,
-  IconCheck,
   IconClock,
   IconShieldLock,
-  IconSparkles,
   IconTool,
-  IconUser,
   IconUserCheck,
-  IconX,
 } from "@tabler/icons-react";
 import type {
   IncidentResolutionStatus,
   IncidentResolvePayload,
 } from "@entities/incident/model/incidentTypes";
 import { t } from "@shared/i18n";
+import { cn } from "@shared/lib/cn";
+import { AppIcon } from "@shared/ui/atoms/AppIcon";
+import { Badge } from "@shared/ui/atoms/Badge";
+import { Button } from "@shared/ui/atoms/Button";
+import { Select, type SelectOption } from "@shared/ui/atoms/Select";
+import { SideDrawer } from "@shared/ui/molecules/SideDrawer";
 import type {
   DriverReliefOptionViewModel,
   IncidentCardViewModel,
@@ -76,6 +77,17 @@ interface HotSwapFormProps {
   onSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
 }
 
+const RESOLUTION_STATUS_OPTIONS: readonly SelectOption[] = [
+  {
+    value: "resolved",
+    label: "Resolver incidencia y restaurar expedición",
+  },
+  {
+    value: "in_progress",
+    label: "Dejar en gestión (aplicar cambios parciales)",
+  },
+];
+
 function getSubmitButtonLabel(
   isSubmitting: boolean,
   targetStatus: IncidentResolutionStatus,
@@ -97,63 +109,62 @@ function VehicleCandidatesSection({
   onSelect,
 }: Readonly<VehicleCandidatesSectionProps>) {
   if (isLoading) {
-    return <p className="text-xs text-slate-500">{t("common.loading")}</p>;
+    return (
+      <p className="bw-incident-drawer__empty-note">{t("common.loading")}</p>
+    );
   }
 
   if (errorMessage) {
     return (
-      <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+      <div className="bw-incidents__feedback bw-incidents__feedback--danger">
         {errorMessage}
-      </p>
+      </div>
     );
   }
 
   if (vehicles.length === 0) {
     return (
-      <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+      <p className="bw-incident-drawer__empty-note">
         No hay vehículos libres sin solapes en este tramo horario.
       </p>
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="bw-incident-drawer__candidates">
       {vehicles.map((option) => {
         const isSelected = selectedVehicleId === option.vehicleId;
-        const containerClasses = isSelected
-          ? "border-slate-900 bg-slate-900/5 ring-1 ring-slate-900"
-          : "border-slate-200 bg-white hover:border-slate-300";
-
         return (
           <button
             key={option.vehicleId}
             type="button"
+            aria-pressed={isSelected}
             onClick={() => onSelect(isSelected ? "" : option.vehicleId)}
-            className={`w-full rounded-xl border p-3 text-left transition-colors ${containerClasses}`}
+            className={cn(
+              "bw-incident-drawer__candidate",
+              isSelected && "bw-incident-drawer__candidate--selected",
+            )}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-900">
-                    {option.fleetCode}
-                  </span>
-                  <span className="text-xs text-slate-500">
-                    {option.plateNumber} · {option.modelName}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-slate-600">{option.reason}</p>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-1">
-                {option.recommended ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                    <IconSparkles size={12} />
-                    Recomendado
-                  </span>
-                ) : null}
-                <span className="text-[11px] font-medium text-slate-500">
-                  {option.depotName} · {option.capacityLabel}
+            <div className="bw-incident-drawer__candidate-main">
+              <div className="bw-incident-drawer__candidate-heading">
+                <span className="bw-incident-drawer__candidate-code">
+                  {option.fleetCode}
+                </span>
+                <span className="bw-incident-drawer__candidate-meta">
+                  {option.plateNumber} · {option.modelName}
                 </span>
               </div>
+              <p className="bw-incident-drawer__candidate-reason">
+                {option.reason}
+              </p>
+            </div>
+            <div className="bw-incident-drawer__candidate-aside">
+              {option.recommended ? (
+                <Badge tone="success" label="Recomendado" />
+              ) : null}
+              <span className="bw-incident-drawer__candidate-meta">
+                {option.depotName} · {option.capacityLabel}
+              </span>
             </div>
           </button>
         );
@@ -175,50 +186,47 @@ function DriverCandidatesSection({
 
   if (drivers.length === 0) {
     return (
-      <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+      <p className="bw-incident-drawer__empty-note">
         No hay conductores disponibles sin solapes en este tramo horario.
       </p>
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="bw-incident-drawer__candidates">
       {drivers.map((option) => {
         const isSelected = selectedDriverId === option.driverId;
-        const containerClasses = isSelected
-          ? "border-slate-900 bg-slate-900/5 ring-1 ring-slate-900"
-          : "border-slate-200 bg-white hover:border-slate-300";
-
         return (
           <button
             key={option.driverId}
             type="button"
+            aria-pressed={isSelected}
             onClick={() => onSelect(isSelected ? "" : option.driverId)}
-            className={`w-full rounded-xl border p-3 text-left transition-colors ${containerClasses}`}
+            className={cn(
+              "bw-incident-drawer__candidate",
+              isSelected && "bw-incident-drawer__candidate--selected",
+            )}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-900">
-                    {option.fullName}
-                  </span>
-                  <span className="text-xs text-slate-500">
-                    {option.employeeCode}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-slate-600">{option.reason}</p>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-1">
-                {option.recommended ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                    <IconSparkles size={12} />
-                    Recomendado
-                  </span>
-                ) : null}
-                <span className="text-[11px] font-medium text-slate-500">
-                  Carga mes: {option.monthlyHoursLabel}
+            <div className="bw-incident-drawer__candidate-main">
+              <div className="bw-incident-drawer__candidate-heading">
+                <span className="bw-incident-drawer__candidate-code">
+                  {option.fullName}
+                </span>
+                <span className="bw-incident-drawer__candidate-meta">
+                  {option.employeeCode}
                 </span>
               </div>
+              <p className="bw-incident-drawer__candidate-reason">
+                {option.reason}
+              </p>
+            </div>
+            <div className="bw-incident-drawer__candidate-aside">
+              {option.recommended ? (
+                <Badge tone="success" label="Recomendado" />
+              ) : null}
+              <span className="bw-incident-drawer__candidate-meta">
+                Carga mes: {option.monthlyHoursLabel}
+              </span>
             </div>
           </button>
         );
@@ -231,34 +239,36 @@ function ResolvedSummarySection({
   incident,
 }: Readonly<{ incident: IncidentCardViewModel }>) {
   return (
-    <section className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-      <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
-        <IconCheck size={16} />
-        <span>Incidencia resuelta</span>
+    <section className="bw-incident-drawer__resolved-box">
+      <div className="bw-incident-drawer__resolved-header">
+        <span className="bw-incidents__feedback-copy">
+          <AppIcon name="check" />
+          <span>Incidencia resuelta</span>
+        </span>
         {incident.resolvedAtLabel ? (
-          <span className="ml-auto text-xs font-normal text-emerald-700">
+          <span className="bw-incident-drawer__candidate-meta">
             Cierre {incident.resolvedAtLabel} UTC
           </span>
         ) : null}
       </div>
 
-      <dl className="mt-3 grid grid-cols-1 gap-2 text-xs text-emerald-950 sm:grid-cols-2">
+      <dl className="bw-incident-drawer__resolved-grid">
         <div>
-          <dt className="text-emerald-700">Vehículo de relevo</dt>
-          <dd className="font-medium">
+          <dt>Vehículo de relevo</dt>
+          <dd>
             {incident.replacementVehicleLabel ?? "Sin sustitución de unidad"}
           </dd>
         </div>
         <div>
-          <dt className="text-emerald-700">Conductor de relevo</dt>
-          <dd className="font-medium">
+          <dt>Conductor de relevo</dt>
+          <dd>
             {incident.replacementDriverLabel ?? "Sin sustitución de conductor"}
           </dd>
         </div>
       </dl>
 
       {incident.resolutionNotes ? (
-        <p className="mt-3 rounded-lg bg-white/80 px-3 py-2 text-xs text-slate-700">
+        <p className="bw-incident-drawer__resolved-notes">
           {incident.resolutionNotes}
         </p>
       ) : null}
@@ -268,11 +278,13 @@ function ResolvedSummarySection({
 
 function ReadOnlyNoticeSection() {
   return (
-    <section className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-      <IconShieldLock size={18} className="mt-0.5 shrink-0" />
+    <section className="bw-incident-drawer__readonly">
+      <IconShieldLock size={18} stroke={1.75} aria-hidden="true" />
       <div>
-        <p className="font-semibold">{t("common.readOnlyMode")}</p>
-        <p className="mt-0.5 text-amber-800">
+        <p className="bw-incident-drawer__readonly-title">
+          {t("common.readOnlyMode")}
+        </p>
+        <p>
           Solo Jefatura de Tráfico, Inspección o Dirección pueden ejecutar
           relevos en caliente y cerrar incidencias.
         </p>
@@ -305,15 +317,19 @@ function HotSwapReliefForm({
   const hasOriginalDriver = incident.raw.original_driver_id !== null;
 
   return (
-    <form id="hot-swap-relief-form" onSubmit={onSubmit} className="space-y-5">
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">
-            <IconBus size={15} />
+    <form
+      id="hot-swap-relief-form"
+      onSubmit={onSubmit}
+      className="bw-incident-drawer__form"
+    >
+      <div className="bw-incident-drawer__section">
+        <div className="bw-incident-drawer__section-header">
+          <h3 className="bw-incident-drawer__section-title">
+            <AppIcon name="fleet" size={14} />
             Vehículos de relevo sin solapes
           </h3>
           {candidates ? (
-            <span className="text-[11px] text-slate-500">
+            <span className="bw-incident-drawer__depot-tag">
               Base: {candidates.targetDepot}
             </span>
           ) : null}
@@ -328,14 +344,13 @@ function HotSwapReliefForm({
         />
 
         {hasOriginalVehicle ? (
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+          <label className="bw-incident-drawer__checkbox">
             <input
               type="checkbox"
               checked={markVehicleMaintenance}
               onChange={(event) => onToggleMaintenance(event.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-slate-900"
             />
-            <IconTool size={14} className="text-slate-500" />
+            <IconTool size={15} stroke={1.75} aria-hidden="true" />
             <span>
               Enviar unidad afectada ({incident.originalVehicleLabel}) a{" "}
               <strong>Taller</strong>
@@ -344,9 +359,9 @@ function HotSwapReliefForm({
         ) : null}
       </div>
 
-      <div className="space-y-2.5">
-        <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">
-          <IconUserCheck size={15} />
+      <div className="bw-incident-drawer__section">
+        <h3 className="bw-incident-drawer__section-title">
+          <IconUserCheck size={15} stroke={1.75} aria-hidden="true" />
           Conductores de relevo disponibles
         </h3>
 
@@ -359,12 +374,11 @@ function HotSwapReliefForm({
         />
 
         {hasOriginalDriver ? (
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+          <label className="bw-incident-drawer__checkbox">
             <input
               type="checkbox"
               checked={markDriverOnLeave}
               onChange={(event) => onToggleOnLeave(event.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-slate-900"
             />
             <span>
               Marcar conductor original ({incident.originalDriverLabel}) en{" "}
@@ -374,56 +388,35 @@ function HotSwapReliefForm({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-4">
-        <div>
-          <label
-            htmlFor="incident-resolution-status"
-            className="mb-1.5 block text-xs font-medium text-slate-700"
-          >
-            Acción sobre la incidencia
-          </label>
-          <select
-            id="incident-resolution-status"
-            value={targetStatus}
-            onChange={(event) =>
-              onTargetStatusChange(
-                event.target.value as IncidentResolutionStatus,
-              )
-            }
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-          >
-            <option value="resolved">
-              Resolver incidencia y restaurar expedición
-            </option>
-            <option value="in_progress">
-              Dejar en gestión (aplicar cambios parciales)
-            </option>
-          </select>
-        </div>
+      <Select
+        id="incident-resolution-status"
+        label="Acción sobre la incidencia"
+        options={RESOLUTION_STATUS_OPTIONS}
+        value={targetStatus}
+        onChange={(event) =>
+          onTargetStatusChange(event.target.value as IncidentResolutionStatus)
+        }
+      />
 
-        <div>
-          <label
-            htmlFor="incident-resolution-notes"
-            className="mb-1.5 block text-xs font-medium text-slate-700"
-          >
-            Notas de resolución / relevo
-          </label>
-          <textarea
-            id="incident-resolution-notes"
-            rows={3}
-            maxLength={500}
-            value={resolutionNotes}
-            onChange={(event) => onNotesChange(event.target.value)}
-            placeholder="Ej. Relevo realizado en Plaza Cataluña con unidad de reserva BUS-103."
-            className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
-          />
-        </div>
+      <div className="bw-field bw-field--full">
+        <label htmlFor="incident-resolution-notes" className="bw-field__label">
+          Notas de resolución / relevo
+        </label>
+        <textarea
+          id="incident-resolution-notes"
+          rows={3}
+          maxLength={500}
+          value={resolutionNotes}
+          onChange={(event) => onNotesChange(event.target.value)}
+          placeholder="Ej. Relevo realizado en Plaza Cataluña con unidad de reserva BUS-103."
+          className="bw-incident-textarea"
+        />
       </div>
 
       {mutationError ? (
         <div
           role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+          className="bw-incidents__feedback bw-incidents__feedback--danger"
         >
           {mutationError}
         </div>
@@ -456,20 +449,14 @@ export function IncidentReliefDrawer({
     incident.resolutionNotes ?? "",
   );
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !isSubmitting) {
-        onClose();
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isSubmitting, onClose]);
-
   const hasOriginalVehicle = incident.raw.original_vehicle_id !== null;
   const hasOriginalDriver = incident.raw.original_driver_id !== null;
+
+  function handleSafeClose(): void {
+    if (!isSubmitting) {
+      onClose();
+    }
+  }
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -490,7 +477,7 @@ export function IncidentReliefDrawer({
     });
   }
 
-  let bodySection: React.ReactNode;
+  let bodySection: ReactNode;
   if (incident.isResolved) {
     bodySection = <ResolvedSummarySection incident={incident} />;
   } else if (incident.canResolve) {
@@ -520,119 +507,89 @@ export function IncidentReliefDrawer({
     bodySection = <ReadOnlyNoticeSection />;
   }
 
-  return (
-    <dialog
-      open
-      aria-modal="true"
-      aria-labelledby="incident-drawer-title"
-      className="fixed inset-0 z-50 m-0 flex h-screen max-h-none w-screen max-w-none justify-end border-0 bg-transparent p-0"
-    >
-      <button
-        type="button"
-        aria-label={t("common.close")}
-        disabled={isSubmitting}
-        onClick={onClose}
-        className="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px]"
+  const drawerSubtitle = (
+    <>
+      <span className="bw-incidents__service-code">{incident.serviceCode}</span>
+      <IncidentToneBadge
+        label={incident.statusLabel}
+        tone={incident.statusTone}
       />
+      <IncidentToneBadge
+        label={incident.severityLabel}
+        tone={incident.severityTone}
+      />
+      <span>
+        {incident.lineLabel} · {incident.scheduleWindow} UTC
+      </span>
+    </>
+  );
 
-      <aside className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md">
-        <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white">
-                {incident.serviceCode}
-              </span>
-              <IncidentToneBadge
-                label={incident.statusLabel}
-                tone={incident.statusTone}
-                withDot
-              />
-              <IncidentToneBadge
-                label={incident.severityLabel}
-                tone={incident.severityTone}
-              />
-            </div>
-            <h2
-              id="incident-drawer-title"
-              className="mt-2 text-base font-semibold text-slate-900"
-            >
-              {incident.title}
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {incident.lineLabel} · {incident.scheduleWindow} UTC
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label={t("common.close")}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-          >
-            <IconX size={18} />
-          </button>
-        </header>
+  const drawerFooter = (
+    <div className="bw-incident-drawer__footer">
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={handleSafeClose}
+        disabled={isSubmitting}
+      >
+        {t("common.close")}
+      </Button>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-          <section className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span>
-                {incident.typeLabel} · Reportada por{" "}
-                <strong className="text-slate-700">
-                  {incident.reportedByRoleLabel}
-                </strong>
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <IconClock size={14} />
-                {incident.reportedAtLabel} UTC · v{incident.version}
-              </span>
-            </div>
+      {incident.canResolve ? (
+        <Button
+          type="submit"
+          form="hot-swap-relief-form"
+          variant="primary"
+          size="sm"
+          isLoading={isSubmitting}
+          disabled={isSubmitting}
+        >
+          {getSubmitButtonLabel(isSubmitting, targetStatus)}
+        </Button>
+      ) : null}
+    </div>
+  );
 
-            {incident.description ? (
-              <p className="mt-2.5 text-sm text-slate-700">
-                {incident.description}
-              </p>
-            ) : null}
-
-            <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-200 pt-3 text-xs sm:grid-cols-2">
-              <div className="flex items-center gap-2 text-slate-700">
-                <IconBus size={15} className="shrink-0 text-slate-400" />
-                <span className="truncate">
-                  {incident.originalVehicleLabel}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-slate-700">
-                <IconUser size={15} className="shrink-0 text-slate-400" />
-                <span className="truncate">{incident.originalDriverLabel}</span>
-              </div>
-            </div>
-          </section>
-
-          {bodySection}
+  return (
+    <SideDrawer
+      title={incident.title}
+      subtitle={drawerSubtitle}
+      closeLabel={t("common.close")}
+      className="bw-incident-drawer"
+      footer={drawerFooter}
+      onClose={handleSafeClose}
+    >
+      <section className="bw-incident-drawer__summary">
+        <div className="bw-incident-drawer__summary-meta">
+          <span>
+            {incident.typeLabel} · Reportada por{" "}
+            <strong>{incident.reportedByRoleLabel}</strong>
+          </span>
+          <span className="bw-incidents__meta-item tabular-nums">
+            <IconClock size={14} stroke={1.75} aria-hidden="true" />
+            {incident.reportedAtLabel} UTC · v{incident.version}
+          </span>
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white/90 px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
-          >
-            {t("common.close")}
-          </button>
+        {incident.description ? (
+          <p className="bw-incident-drawer__description">
+            {incident.description}
+          </p>
+        ) : null}
 
-          {incident.canResolve ? (
-            <button
-              type="submit"
-              form="hot-swap-relief-form"
-              disabled={isSubmitting}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {getSubmitButtonLabel(isSubmitting, targetStatus)}
-            </button>
-          ) : null}
-        </footer>
-      </aside>
-    </dialog>
+        <div className="bw-incident-drawer__resources">
+          <div className="bw-incident-drawer__resource-item">
+            <AppIcon name="fleet" size={15} />
+            <span>{incident.originalVehicleLabel}</span>
+          </div>
+          <div className="bw-incident-drawer__resource-item">
+            <AppIcon name="profile" size={15} />
+            <span>{incident.originalDriverLabel}</span>
+          </div>
+        </div>
+      </section>
+
+      {bodySection}
+    </SideDrawer>
   );
 }
