@@ -3,6 +3,7 @@ import {
   type DailyExpeditionItem,
   type DispatchBoardData,
   type DispatchDriverBoardItem,
+  type ExpeditionStatus,
 } from "@entities/dispatch/model/dispatchTypes";
 import {
   DRIVER_STATUS_META,
@@ -18,6 +19,8 @@ export interface DispatchServiceItem {
   readonly serviceSchedule: string;
   readonly statusLabel?: string;
   readonly statusTone?: BadgeTone;
+  readonly isIncident?: boolean;
+  readonly isReportable?: boolean;
   readonly selected?: boolean;
 }
 
@@ -29,6 +32,8 @@ export interface DispatchDriverRow {
   readonly statusTone: BadgeTone;
   readonly assignedService: string;
   readonly serviceDuration?: string;
+  readonly primaryExpeditionId?: string;
+  readonly primaryIsIncident?: boolean;
   readonly vehicleLabel: string;
   readonly vehicleMeta?: string;
   readonly nextService: string;
@@ -74,6 +79,11 @@ const UNAVAILABLE_STATUSES = new Set<DriverStatus>([
   "rest",
   "on_leave",
   "inactive",
+]);
+
+const NON_REPORTABLE_EXPEDITION_STATUSES = new Set<ExpeditionStatus>([
+  "completed",
+  "cancelled",
 ]);
 
 const UTC_TIME_FORMATTER = new Intl.DateTimeFormat("es-ES", {
@@ -149,6 +159,8 @@ function mapExpeditionToDrawerItem(
     serviceSchedule: formatScheduleSummary(expedition),
     statusLabel: statusMeta.label,
     statusTone: statusMeta.tone,
+    isIncident: expedition.status === "incident",
+    isReportable: !NON_REPORTABLE_EXPEDITION_STATUSES.has(expedition.status),
     selected,
   };
 }
@@ -200,6 +212,8 @@ function mapBoardItemToRow(item: DispatchDriverBoardItem): DispatchDriverRow {
     statusTone: statusMeta.tone,
     assignedService,
     serviceDuration,
+    primaryExpeditionId: primary?.id,
+    primaryIsIncident: primary?.status === "incident",
     vehicleLabel,
     vehicleMeta,
     nextService,
