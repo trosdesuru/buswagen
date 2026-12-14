@@ -3,6 +3,22 @@ export interface TenantContextHeaders {
   readonly role: string;
 }
 
+export interface ResponseSchemaIssue {
+  readonly path: readonly PropertyKey[];
+  readonly message: string;
+}
+
+export interface ResponseSchema<TOutput> {
+  safeParse(data: unknown):
+    | { readonly success: true; readonly data: TOutput }
+    | {
+        readonly success: false;
+        readonly error: {
+          readonly issues: readonly ResponseSchemaIssue[];
+        };
+      };
+}
+
 export class ApiClientError extends Error {
   readonly status: number;
   readonly payload: unknown;
@@ -15,16 +31,18 @@ export class ApiClientError extends Error {
   }
 }
 
-export interface ApiRequestOptions {
+export interface ApiRequestOptions<TResponse = unknown> {
   readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;
   readonly tenant?: TenantContextHeaders;
   readonly headers?: Readonly<Record<string, string>>;
   readonly signal?: AbortSignal;
   readonly fallbackErrorMessage?: string;
+  readonly schema?: ResponseSchema<TResponse>;
 }
 
 const DEFAULT_API_BASE_URL = "http://localhost:8000";
+const CONTRACT_ERROR_STATUS = 502;
 
 function stripTrailingSlashes(value: string): string {
   let end = value.length;
@@ -87,9 +105,18 @@ export function extractApiErrorMessage(
   return fallback;
 }
 
+function formatSchemaIssue(issue: ResponseSchemaIssue | undefined): string {
+  if (!issue) {
+    return "estructura inesperada";
+  }
+  const fieldPath =
+    issue.path.length > 0 ? issue.path.map(String).join(".") : "root";
+  return `${fieldPath}: ${issue.message}`;
+}
+
 export async function apiRequest<TResponse>(
   path: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions<TResponse> = {},
 ): Promise<TResponse> {
   const {
     method = "GET",
@@ -98,6 +125,7 @@ export async function apiRequest<TResponse>(
     headers,
     signal,
     fallbackErrorMessage,
+    schema,
   } = options;
 
   const requestHeaders: Record<string, string> = {
@@ -133,6 +161,19 @@ export async function apiRequest<TResponse>(
       response.status,
       payload,
     );
+  }
+
+  if (schema) {
+    const parsed = schema.safeParse(payload);
+    if (!parsed.success) {
+      const detail = formatSchemaIssue(parsed.error.issues[0]);
+      throw new ApiClientError(
+        `Contrato de respuesta inválido desde el servidor (${detail}).`,
+        CONTRACT_ERROR_STATUS,
+        payload,
+      );
+    }
+    return parsed.data;
   }
 
   return payload as TResponse;
