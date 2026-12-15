@@ -3,6 +3,7 @@ import {
   type DailyExpeditionItem,
   type DispatchBoardData,
   type DispatchDriverBoardItem,
+  type ExpeditionStatus,
 } from "@entities/dispatch/model/dispatchTypes";
 import {
   DRIVER_STATUS_META,
@@ -60,6 +61,48 @@ export interface DispatchViewModel {
   readonly unassignedCount: number;
   readonly rows: readonly DispatchDriverRow[];
   readonly detailsByDriverId: Readonly<Record<string, DispatchDriverDetails>>;
+}
+
+export interface DispatchExpeditionRow {
+  readonly id: string;
+  readonly serviceCode: string;
+  readonly lineCode: string;
+  readonly lineName: string;
+  readonly routeSummary: string;
+  readonly defaultDepot: string;
+  readonly plannedStartIso: string;
+  readonly scheduleWindow: string;
+  readonly durationLabel: string;
+  readonly status: ExpeditionStatus;
+  readonly statusLabel: string;
+  readonly statusTone: BadgeTone;
+  readonly isUnassigned: boolean;
+  readonly isIncident: boolean;
+  readonly hasVehicle: boolean;
+  readonly vehicleLabel: string;
+  readonly vehicleMeta?: string;
+  readonly hasDriver: boolean;
+  readonly driverLabel: string;
+  readonly driverMeta?: string;
+  readonly notes: string | null;
+}
+
+export interface DispatchExpeditionsViewModel {
+  readonly organizationName: string;
+  readonly serviceDate: string;
+  readonly subtitle: string;
+  readonly totalExpeditionsCount: number;
+  readonly inProgressCount: number;
+  readonly scheduledCount: number;
+  readonly unassignedCount: number;
+  readonly incidentCount: number;
+  readonly availableDriversCount: number;
+  readonly totalDriversCount: number;
+  readonly reserveVehiclesCount: number;
+  readonly activeVehiclesCount: number;
+  readonly totalVehiclesCount: number;
+  readonly expeditions: readonly DispatchExpeditionRow[];
+  readonly expeditionsById: Readonly<Record<string, DailyExpeditionItem>>;
 }
 
 const SERVICE_LABEL_BY_STATUS: Record<DriverStatus, string> = {
@@ -267,5 +310,132 @@ export function mapDispatchBoardToViewModel(
     unassignedCount,
     rows,
     detailsByDriverId,
+  };
+}
+
+function mapDailyExpeditionToRow(
+  expedition: DailyExpeditionItem,
+): DispatchExpeditionRow {
+  const statusMeta = EXPEDITION_STATUS_META[expedition.status];
+  const startClock = formatUtcClock(expedition.planned_start);
+  const endClock = formatUtcClock(expedition.planned_end);
+
+  const hasVehicle = expedition.vehicle !== null;
+  const vehicleLabel = expedition.vehicle
+    ? `${expedition.vehicle.fleet_code} · ${expedition.vehicle.plate_number}`
+    : "Sin vehículo asignado";
+  const vehicleMeta = expedition.vehicle
+    ? `${expedition.vehicle.model_name} · ${expedition.vehicle.depot_name}`
+    : undefined;
+
+  const hasDriver = expedition.driver !== null;
+  const driverLabel = expedition.driver
+    ? expedition.driver.full_name
+    : "Sin conductor asignado";
+  const driverMeta = expedition.driver
+    ? `${expedition.driver.employee_code} · ${expedition.driver.license_number}`
+    : undefined;
+
+  return {
+    id: expedition.id,
+    serviceCode: expedition.service_code,
+    lineCode: expedition.line.line_code,
+    lineName: expedition.line.name,
+    routeSummary: `${expedition.line.origin} → ${expedition.line.destination}`,
+    defaultDepot: expedition.line.default_depot,
+    plannedStartIso: expedition.planned_start,
+    scheduleWindow: `${startClock} – ${endClock}`,
+    durationLabel: formatDurationMinutes(expedition.duration_minutes),
+    status: expedition.status,
+    statusLabel: statusMeta.label,
+    statusTone: statusMeta.tone,
+    isUnassigned:
+      expedition.status === "unassigned" || (!hasVehicle && !hasDriver),
+    isIncident: expedition.status === "incident",
+    hasVehicle,
+    vehicleLabel,
+    vehicleMeta,
+    hasDriver,
+    driverLabel,
+    driverMeta,
+    notes: expedition.notes,
+  };
+}
+
+function collectUniqueDayExpeditions(
+  board: DispatchBoardData,
+): DailyExpeditionItem[] {
+  const byId = new Map<string, DailyExpeditionItem>();
+
+  for (const exp of board.unassigned_expeditions) {
+    byId.set(exp.id, exp);
+  }
+  for (const row of board.drivers) {
+    for (const exp of row.active_expeditions) {
+      byId.set(exp.id, exp);
+    }
+    for (const exp of row.upcoming_expeditions) {
+      byId.set(exp.id, exp);
+    }
+  }
+
+  return [...byId.values()].sort((a, b) => {
+    const timeDiff = a.planned_start.localeCompare(b.planned_start);
+    return timeDiff !== 0
+      ? timeDiff
+      : a.service_code.localeCompare(b.service_code, "es");
+  });
+}
+
+export function mapDispatchBoardToExpeditionsViewModel(
+  board: DispatchBoardData,
+): DispatchExpeditionsViewModel {
+  const orderedExpeditions = collectUniqueDayExpeditions(board);
+  const expeditionsById: Record<string, DailyExpeditionItem> = {};
+  for (const exp of orderedExpeditions) {
+    expeditionsById[exp.id] = exp;
+  }
+
+  const expeditions = orderedExpeditions.map(mapDailyExpeditionToRow);
+
+  const inProgressCount = expeditions.filter(
+    (item) => item.status === "in_progress",
+  ).length;
+  const scheduledCount = expeditions.filter(
+    (item) => item.status === "scheduled",
+  ).length;
+  const unassignedCount = expeditions.filter(
+    (item) => item.isUnassigned,
+  ).length;
+  const incidentCount = expeditions.filter((item) => item.isIncident).length;
+  const reserveVehiclesCount = board.vehicles.filter(
+    (vehicle) => vehicle.status === "reserve",
+  ).length;
+
+  const unassignedSummary =
+    unassignedCount === 1 ? "1 sin asignar" : `${unassignedCount} sin asignar`;
+  const incidentSummary =
+    incidentCount === 1
+      ? "1 incidencia activa"
+      : `${incidentCount} incidencias activas`;
+
+  const subtitle = `${expeditions.length} expediciones en jornada · ${inProgressCount} en ruta · ${unassignedSummary} · ${incidentSummary}`;
+
+  return {
+    organizationName: board.organization_name,
+    serviceDate: board.service_date,
+    subtitle,
+    totalExpeditionsCount: expeditions.length,
+    inProgressCount,
+    scheduledCount,
+    unassignedCount,
+    incidentCount,
+    availableDriversCount: board.available_drivers_count,
+    totalDriversCount: board.drivers_count,
+    reserveVehiclesCount,
+    activeVehiclesCount: board.active_vehicles_count,
+    totalVehiclesCount: board.total_vehicles_count,
+    expeditions,
+    expeditionsById,
   };
 }
