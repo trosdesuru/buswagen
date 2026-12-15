@@ -23,13 +23,30 @@
     "contractInvalid": "Contrato de respuesta inválido desde el servidor ({{detail}})."
   },
   "navigation": {
+    "sectionOperations": "Operativa",
+    "sectionResources": "Recursos",
     "dispatch": "Torre de Control",
-    "fleet": "Flota y Conductores",
-    "services": "Servicios",
     "incidents": "Incidencias",
+    "drivers": "Conductores",
+    "fleet": "Flota",
+    "services": "Servicios",
     "hrTimesheets": "Cuadre Horario RRHH",
     "myShift": "Mi Hoja de Ruta",
     "finance": "Cierre Económico"
+  },
+  "profileMenu": {
+    "openMenuLabel": "Abrir menú de perfil y preferencias",
+    "editProfile": "Editar perfil",
+    "editProfileTitle": "Editar perfil operativo",
+    "editProfileSubtitle": "Personaliza cómo se muestra tu nombre en la sesión activa.",
+    "displayNameLabel": "Nombre visible",
+    "displayNamePlaceholder": "Ej. Marc Serra",
+    "organizationLabel": "Organización",
+    "roleLabel": "Rol asignado",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema oscuro",
+    "demoRoleSection": "Cambiar rol (Sandbox Demo)",
+    "exitToHome": "Salir a inicio"
   },
   "incidents": {
     "title": "Consola de Incidencias en Pista",
