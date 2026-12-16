@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import TenantContext
+from app.core.events import TenantEvent, tenant_event_broker
 from app.core.logging import get_current_request_id, log_structured_event
 from app.models.audit import AuditLog
 from app.models.dispatch import DailyExpedition, ExpeditionStatus, RegularLine
@@ -593,6 +594,15 @@ async def create_incident(
     await db.commit()
     await db.refresh(incident)
 
+    tenant_event_broker.publish(
+        TenantEvent(
+            event_type="incident.updated",
+            organization_id=ctx.organization_id,
+            entity_id=str(incident.id),
+            service_code=expedition.service_code,
+        )
+    )
+
     log_structured_event(
         logger,
         logging.INFO,
@@ -883,6 +893,15 @@ async def resolve_incident(
 
     await db.commit()
     await db.refresh(incident)
+
+    tenant_event_broker.publish(
+        TenantEvent(
+            event_type="incident.updated",
+            organization_id=ctx.organization_id,
+            entity_id=str(incident.id),
+            service_code=expedition.service_code,
+        )
+    )
 
     log_structured_event(
         logger,
