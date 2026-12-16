@@ -29,6 +29,12 @@ import {
   type DataTableColumn,
   type SortDirection,
 } from "@shared/ui/molecules/DataTableCard";
+import {
+  DispatchApiError,
+  downloadExpeditionPdfDocument,
+  triggerBrowserPdfDownload,
+  type ExpeditionPdfDocumentKind,
+} from "@entities/dispatch/api/dispatchApi";
 import { SideDrawer } from "@shared/ui/molecules/SideDrawer";
 import "./dispatch-board.css";
 
@@ -370,6 +376,33 @@ function ExpeditionSideDrawer({
   onSaved,
 }: Readonly<ExpeditionSideDrawerProps>) {
   const statusMeta = EXPEDITION_STATUS_META[expedition.status];
+  const [downloadingKind, setDownloadingKind] =
+    useState<ExpeditionPdfDocumentKind | null>(null);
+  const [pdfErrorMessage, setPdfErrorMessage] = useState<string | null>(null);
+
+  async function handleDownloadPdf(
+    kind: ExpeditionPdfDocumentKind,
+  ): Promise<void> {
+    setDownloadingKind(kind);
+    setPdfErrorMessage(null);
+    try {
+      const doc = await downloadExpeditionPdfDocument(
+        tenant,
+        expedition.id,
+        kind,
+        expedition.service_code,
+      );
+      triggerBrowserPdfDownload(doc.blob, doc.filename);
+    } catch (error: unknown) {
+      setPdfErrorMessage(
+        error instanceof DispatchApiError
+          ? error.message
+          : "No se pudo descargar el documento PDF.",
+      );
+    } finally {
+      setDownloadingKind(null);
+    }
+  }
 
   return (
     <SideDrawer
@@ -380,7 +413,7 @@ function ExpeditionSideDrawer({
       onClose={onClose}
     >
       {expedition.status === "incident" ? (
-        <div className="bw-dispatch-drawer__incident-box" role="status">
+        <output className="bw-dispatch-drawer__incident-box">
           <span className="bw-dispatch-drawer__incident-box-title">
             <AppIcon name="alert" size={15} />
             <span>Expedición con incidencia activa en pista</span>
@@ -398,7 +431,7 @@ function ExpeditionSideDrawer({
               Abrir consola de relevo
             </Link>
           </div>
-        </div>
+        </output>
       ) : null}
 
       <dl className="bw-dispatch-drawer__meta-list">
@@ -423,6 +456,47 @@ function ExpeditionSideDrawer({
           </dd>
         </div>
       </dl>
+
+      <div className="bw-dispatch-assign-form__summary">
+        <div className="bw-dispatch-assign-form__summary-head">
+          <span className="bw-dispatch-assign-form__summary-route">
+            Puente PDF Dual (Cabina y Pasaje)
+          </span>
+          <Badge tone="neutral" label="RGPD efímero" />
+        </div>
+        <p className="bw-dispatch-assign-form__summary-meta">
+          Descarga directa en memoria para cabina (con QR de picaje RRHH) o
+          control de pasaje autorizado.
+        </p>
+        <div className="bw-dispatch-board__row-actions">
+          <Button
+            variant="secondary"
+            size="xs"
+            isLoading={downloadingKind === "service-sheet"}
+            disabled={downloadingKind !== null}
+            onClick={() => void handleDownloadPdf("service-sheet")}
+          >
+            <AppIcon name="download" size={13} />
+            <span>Hoja Servicio (QR)</span>
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="xs"
+            isLoading={downloadingKind === "passenger-manifest"}
+            disabled={downloadingKind !== null}
+            onClick={() => void handleDownloadPdf("passenger-manifest")}
+          >
+            <AppIcon name="download" size={13} />
+            <span>Hoja de Pasaje</span>
+          </Button>
+        </div>
+        {pdfErrorMessage ? (
+          <p className="bw-dispatch-assign-form__alert" role="alert">
+            {pdfErrorMessage}
+          </p>
+        ) : null}
+      </div>
 
       {canPlan ? (
         <ExpeditionAssignForm
@@ -461,7 +535,6 @@ function ExpeditionSideDrawer({
     </SideDrawer>
   );
 }
-
 export interface DispatchBoardProps {
   readonly tenant: DispatchTenantContext;
   readonly organizationName: string;
