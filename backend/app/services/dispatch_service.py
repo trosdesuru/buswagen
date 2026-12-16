@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import TenantContext
+from app.core.events import TenantEvent, tenant_event_broker
 from app.core.logging import get_current_request_id, log_structured_event
 from app.models.audit import AuditLog
 from app.models.dispatch import (
@@ -428,6 +429,14 @@ async def generate_daily_expeditions(
 
     if created_count > 0:
         await db.commit()
+        tenant_event_broker.publish(
+            TenantEvent(
+                event_type="dispatch.updated",
+                organization_id=organization_id,
+                entity_id=service_date.isoformat(),
+            )
+        )
+        
 
     expeditions = await _list_date_expeditions(db, organization_id, service_date)
     hydrated = await _hydrate_expeditions(db, organization_id, expeditions)
@@ -549,6 +558,15 @@ async def assign_expedition(
 
     await db.commit()
     await db.refresh(expedition)
+
+    tenant_event_broker.publish(
+        TenantEvent(
+            event_type="dispatch.updated",
+            organization_id=ctx.organization_id,
+            entity_id=str(expedition.id),
+            service_code=expedition.service_code,
+        )
+    )
 
     log_structured_event(
         logger,
