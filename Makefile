@@ -39,8 +39,11 @@ logs:
 	docker compose logs -f
 
 reset-cache:
-	docker compose exec frontend sh -c "find /app/.next -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
-	docker compose restart backend frontend
+	docker compose stop frontend
+	docker compose exec backend sh -c "true" >/dev/null 2>&1 || true
+	docker compose run --rm --no-deps --entrypoint sh frontend -c "find /app/.next -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
+	docker compose up -d frontend
+	docker compose restart backend
 
 migrate:
 	docker compose exec backend alembic upgrade head
