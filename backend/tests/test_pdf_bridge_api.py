@@ -108,7 +108,7 @@ def test_dual_pdf_bridge_generates_service_sheet_and_manifest_with_audit(
     client: TestClient,
     foreign_org_slug: str,
 ) -> None:
-    trace_id = "pdf-bridge-trace-49a"
+    trace_id = f"pdf-bridge-trace-{uuid.uuid4().hex[:8]}"
     headers = {
         HEADER_ORG: DEMO_ORG_SLUG,
         HEADER_ROLE: "traffic_manager",
