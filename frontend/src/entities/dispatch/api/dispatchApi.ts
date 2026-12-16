@@ -1,4 +1,10 @@
-import { apiRequest } from "@shared/api/client";
+import {
+  ApiClientError,
+  apiRequest,
+  extractApiErrorMessage,
+  getApiBaseUrl,
+} from "@shared/api/client";
+
 import {
   dailyExpeditionSchema,
   dispatchBoardSchema,
@@ -8,6 +14,7 @@ import {
   regularLineListSchema,
   regularLineSchema,
 } from "../model/dispatchSchemas";
+
 import type {
   DailyExpeditionItem,
   DispatchBoardData,
@@ -139,4 +146,89 @@ export function assignExpeditionRequest(
       fallbackErrorMessage: "No se pudo actualizar la asignación del servicio.",
     },
   );
+}
+
+export type ExpeditionPdfDocumentKind = "service-sheet" | "passenger-manifest";
+
+export interface DownloadedExpeditionPdf {
+  readonly blob: Blob;
+  readonly filename: string;
+}
+
+function extractPdfFilename(
+  contentDisposition: string | null,
+  kind: ExpeditionPdfDocumentKind,
+  serviceCode?: string,
+): string {
+  if (contentDisposition) {
+    const marker = 'filename="';
+    const startIndex = contentDisposition.indexOf(marker);
+    if (startIndex >= 0) {
+      const valueStart = startIndex + marker.length;
+      const endIndex = contentDisposition.indexOf('"', valueStart);
+      if (endIndex > valueStart) {
+        return contentDisposition.slice(valueStart, endIndex);
+      }
+    }
+  }
+  const basePrefix =
+    kind === "service-sheet"
+      ? "buswagen-hoja-servicio"
+      : "buswagen-hoja-pasaje";
+  const suffix = serviceCode ? `-${serviceCode}` : "";
+  return `${basePrefix}${suffix}.pdf`;
+}
+
+export async function downloadExpeditionPdfDocument(
+  tenant: DispatchTenantContext,
+  expeditionId: string,
+  kind: ExpeditionPdfDocumentKind,
+  serviceCode?: string,
+): Promise<DownloadedExpeditionPdf> {
+  const endpointSuffix =
+    kind === "service-sheet" ? "service-sheet.pdf" : "passenger-manifest.pdf";
+  const url = `${getApiBaseUrl()}/api/v1/dispatch/expeditions/${encodeURIComponent(
+    expeditionId,
+  )}/${endpointSuffix}`;
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      Accept: "application/pdf",
+      "X-Org-Slug": tenant.orgSlug,
+      "X-User-Role": tenant.role,
+    },
+  });
+
+  if (!response.ok) {
+    const errorPayload: unknown = await response.json().catch(() => null);
+    throw new ApiClientError(
+      extractApiErrorMessage(
+        errorPayload,
+        "No se pudo generar el documento PDF operativo.",
+      ),
+      response.status,
+      errorPayload,
+    );
+  }
+
+  const blob = await response.blob();
+  const filename = extractPdfFilename(
+    response.headers.get("Content-Disposition"),
+    kind,
+    serviceCode,
+  );
+
+  return { blob, filename };
+}
+
+export function triggerBrowserPdfDownload(blob: Blob, filename: string): void {
+  const objectUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(objectUrl);
 }

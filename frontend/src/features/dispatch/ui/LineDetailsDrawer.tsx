@@ -11,6 +11,12 @@ import {
   type LineScheduleTemplateItem,
   type RegularLineItem,
 } from "@entities/dispatch/model/dispatchTypes";
+import {
+  DispatchApiError,
+  downloadExpeditionPdfDocument,
+  triggerBrowserPdfDownload,
+  type ExpeditionPdfDocumentKind,
+} from "@entities/dispatch/api/dispatchApi";
 import { apiRequest, ApiClientError } from "@shared/api/client";
 import { cn } from "@shared/lib/cn";
 import { AppIcon, Badge, Button } from "@shared/ui/atoms";
@@ -234,16 +240,47 @@ function LineTemplatesSection({
 }
 
 interface LineExpeditionsSectionProps {
+  readonly tenant: DispatchTenantContext;
   readonly expeditions: readonly DailyExpeditionItem[];
   readonly isLoading: boolean;
   readonly errorMessage: string | null;
 }
 
 function LineExpeditionsSection({
+  tenant,
   expeditions,
   isLoading,
   errorMessage,
 }: Readonly<LineExpeditionsSectionProps>) {
+  const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  async function handleDownload(
+    expedition: DailyExpeditionItem,
+    kind: ExpeditionPdfDocumentKind,
+  ): Promise<void> {
+    const key = `${expedition.id}:${kind}`;
+    setDownloadingKey(key);
+    setDownloadError(null);
+    try {
+      const doc = await downloadExpeditionPdfDocument(
+        tenant,
+        expedition.id,
+        kind,
+        expedition.service_code,
+      );
+      triggerBrowserPdfDownload(doc.blob, doc.filename);
+    } catch (error: unknown) {
+      setDownloadError(
+        error instanceof DispatchApiError
+          ? error.message
+          : "No se pudo descargar el PDF de la expedición.",
+      );
+    } finally {
+      setDownloadingKey(null);
+    }
+  }
+
   if (isLoading) {
     return (
       <p className="bw-services-drawer__empty">
@@ -277,6 +314,12 @@ function LineExpeditionsSection({
         Servicios en jornada ({expeditions.length})
       </h3>
 
+      {downloadError ? (
+        <p className="bw-services-drawer__empty" role="alert">
+          {downloadError}
+        </p>
+      ) : null}
+
       <div className="bw-services-drawer__list">
         {expeditions.map((exp) => {
           const statusMeta = EXPEDITION_STATUS_META[exp.status];
@@ -286,6 +329,8 @@ function LineExpeditionsSection({
           const driverLabel = exp.driver
             ? exp.driver.full_name
             : "Sin conductor";
+          const sheetKey = `${exp.id}:service-sheet`;
+          const manifestKey = `${exp.id}:passenger-manifest`;
 
           return (
             <div key={exp.id} className="bw-services-drawer__item-card">
@@ -308,8 +353,30 @@ function LineExpeditionsSection({
                 <span>{driverLabel}</span>
               </div>
 
-              {exp.status === "incident" ? (
-                <div className="bw-services-drawer__item-actions">
+              <div className="bw-services-drawer__item-actions">
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  isLoading={downloadingKey === sheetKey}
+                  disabled={downloadingKey !== null}
+                  onClick={() => void handleDownload(exp, "service-sheet")}
+                >
+                  <AppIcon name="download" size={12} />
+                  <span>Parte QR</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  isLoading={downloadingKey === manifestKey}
+                  disabled={downloadingKey !== null}
+                  onClick={() => void handleDownload(exp, "passenger-manifest")}
+                >
+                  <AppIcon name="download" size={12} />
+                  <span>Hoja Pasaje</span>
+                </Button>
+
+                {exp.status === "incident" ? (
                   <Link
                     href={`/incidents?expeditionId=${encodeURIComponent(exp.id)}`}
                     className="bw-button bw-button--danger bw-button--xs"
@@ -317,8 +384,8 @@ function LineExpeditionsSection({
                     <AppIcon name="alert" size={12} />
                     <span>Gestionar incidencia</span>
                   </Link>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
           );
         })}
@@ -412,6 +479,7 @@ export function LineDetailsDrawer({
   } else if (activeTab === "expediciones") {
     tabContent = (
       <LineExpeditionsSection
+        tenant={stableTenant}
         expeditions={todayExpeditions}
         isLoading={isLoadingExpeditions}
         errorMessage={expeditionsError}
