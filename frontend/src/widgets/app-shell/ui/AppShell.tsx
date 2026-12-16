@@ -292,6 +292,12 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
                   href="/incidents"
                   active={pathname === "/incidents"}
                 />
+                <NavigationItem
+                  label={t("navigation.hrTimesheets")}
+                  icon="clock"
+                  href="/hr-timesheets"
+                  active={pathname === "/hr-timesheets"}
+                />
               </ul>
             </nav>
 
