@@ -128,7 +128,6 @@ function DriversForbiddenView({
 
 interface DriversHeaderBarProps {
   readonly session: StoredDemoSession;
-  readonly roleDefinition: RoleDefinition;
   readonly hasWriteAccess: boolean;
   readonly isCreateOpen: boolean;
   readonly onToggleCreate: () => void;
@@ -136,7 +135,6 @@ interface DriversHeaderBarProps {
 
 function DriversHeaderBar({
   session,
-  roleDefinition,
   hasWriteAccess,
   isCreateOpen,
   onToggleCreate,
@@ -144,27 +142,13 @@ function DriversHeaderBar({
   return (
     <header className="bw-drivers-board__header">
       <div className="bw-drivers-board__header-copy">
-        <div className="bw-drivers-board__badges">
-          <Badge
-            tone={roleDefinition.badgeTone}
-            label={`Rol: ${roleDefinition.label}`}
-          />
-          <Badge tone="neutral" label={session.demoOrgName} />
-          <Badge
-            tone={hasWriteAccess ? "success" : "info"}
-            label={
-              hasWriteAccess
-                ? "Permiso: Lectura y Edición"
-                : "Permiso: Solo Lectura"
-            }
-          />
-        </div>
-
-        <h1 className="bw-drivers-board__title">Plantilla de Conductores</h1>
+        <h1 className="bw-drivers-board__title">
+          Plantilla de Conductores · {session.demoOrgName}
+        </h1>
 
         <p className="bw-drivers-board__subtitle">
           Control operativo de personal, permisos D / CAP, horas mensuales y
-          servicios asignados en {session.demoOrgSlug}.
+          servicios asignados.
         </p>
       </div>
 
@@ -287,18 +271,18 @@ function DriverTableRow({
   return (
     <tr aria-selected={isSelected || undefined}>
       <td>
-        <div className="bw-dispatch-board__driver-cell">
+        <div className="bw-drivers-board__driver-cell">
           <Avatar kind="employee" />
-          <span className="bw-dispatch-board__cell-copy">
+          <span className="bw-drivers-board__cell-copy">
             <Button
               variant="ghost"
               size="xs"
-              className="bw-dispatch-board__driver-btn"
+              className="bw-drivers-board__driver-btn"
               onClick={handleSelect}
             >
               {row.fullName}
             </Button>
-            <span className="bw-dispatch-board__cell-meta">
+            <span className="bw-drivers-board__cell-meta">
               {row.employeeCode}
             </span>
           </span>
@@ -309,16 +293,16 @@ function DriverTableRow({
       </td>
       <td>
         {row.assignDisabled ? (
-          <Button variant="primary" size="xs" disabled>
-            Asignar
-          </Button>
+          <span className="bw-drivers-board__cell-primary bw-drivers-board__cell-primary--muted">
+            {row.assignedService}
+          </span>
         ) : (
-          <span className="bw-dispatch-board__cell-copy">
-            <span className="bw-dispatch-board__cell-primary">
+          <span className="bw-drivers-board__cell-copy">
+            <span className="bw-drivers-board__cell-primary">
               {row.assignedService}
             </span>
             {row.serviceDuration ? (
-              <span className="bw-dispatch-board__cell-meta">
+              <span className="bw-drivers-board__cell-meta">
                 {row.serviceDuration}
               </span>
             ) : null}
@@ -326,40 +310,40 @@ function DriverTableRow({
         )}
       </td>
       <td>
-        <span className="bw-dispatch-board__cell-copy">
-          <span className="bw-dispatch-board__cell-primary">
+        <span className="bw-drivers-board__cell-copy">
+          <span className="bw-drivers-board__cell-primary">
             {row.vehicleLabel}
           </span>
           {row.vehicleMeta ? (
-            <span className="bw-dispatch-board__cell-meta">
+            <span className="bw-drivers-board__cell-meta">
               {row.vehicleMeta}
             </span>
           ) : null}
         </span>
       </td>
       <td>
-        <span className="bw-dispatch-board__cell-copy">
-          <span className="bw-dispatch-board__cell-primary">
+        <span className="bw-drivers-board__cell-copy">
+          <span className="bw-drivers-board__cell-primary">
             {row.nextService}
           </span>
           {row.nextServiceDuration ? (
-            <span className="bw-dispatch-board__cell-meta">
+            <span className="bw-drivers-board__cell-meta">
               {row.nextServiceDuration}
             </span>
           ) : null}
         </span>
       </td>
       <td>
-        <span className="bw-dispatch-board__hours-cell">
+        <span className="bw-drivers-board__hours-cell">
           <progress
-            className="bw-dispatch-board__hours-progress"
+            className="bw-drivers-board__hours-progress"
             value={row.monthlyHoursPercent}
             max={100}
             aria-label={`Horas mensuales: ${row.monthlyHoursPercent}%`}
           >
             {row.monthlyHoursPercent}%
           </progress>
-          <span className="bw-dispatch-board__cell-meta">
+          <span className="bw-drivers-board__cell-meta">
             {row.monthlyHoursLabel}
           </span>
         </span>
@@ -632,7 +616,6 @@ export function DriversBoard() {
     <div className="bw-drivers-board">
       <DriversHeaderBar
         session={session}
-        roleDefinition={roleDefinition}
         hasWriteAccess={hasWriteAccess}
         isCreateOpen={isCreateOpen}
         onToggleCreate={handleToggleCreate}

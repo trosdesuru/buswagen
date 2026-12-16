@@ -612,24 +612,8 @@ export function DispatchBoard({
     <div className="bw-dispatch-board">
       <header className="bw-dispatch-board__header">
         <div className="bw-dispatch-board__header-copy">
-          <div className="bw-dispatch-board__badges">
-            <Badge
-              tone={roleDefinition.badgeTone}
-              label={`Rol: ${roleDefinition.label}`}
-            />
-            <Badge tone="neutral" label={organizationName} />
-            <Badge
-              tone={canPlan ? "success" : "info"}
-              label={
-                canPlan
-                  ? "Planificación: Lectura y Edición"
-                  : "Planificación: Solo Lectura"
-              }
-            />
-          </div>
-
           <h1 className="bw-dispatch-board__title">
-            Torre de Control · Operativa Diaria
+            Torre de Control · {organizationName}
           </h1>
 
           <p className="bw-dispatch-board__subtitle">

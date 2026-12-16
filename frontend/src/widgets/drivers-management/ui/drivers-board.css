@@ -1,25 +1,26 @@
 /* ==========================================================================
    DriversBoard Widget — Plantilla Operativa de Conductores (100% tokens)
+   Namespace aislado (.bw-drivers-board__*) sin colisiones con DispatchBoard
    ========================================================================== */
 
 .bw-drivers-board {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-section);
+  gap: var(--gap-stack-md);
 }
 
 .bw-drivers-board__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--gap-stack-md);
+  gap: var(--gap-stack-sm);
 }
 
 .bw-drivers-board__header-copy {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-stack-xs);
+  gap: var(--gap-button-icon);
   max-width: 46rem;
 }
 
@@ -138,21 +139,21 @@
 }
 
 /* Celdas de la tabla de conductores */
-.bw-dispatch-board__driver-cell {
+.bw-drivers-board__driver-cell {
   display: flex;
   align-items: center;
   gap: var(--gap-inline-sm);
   min-width: 0;
 }
 
-.bw-dispatch-board__cell-copy {
+.bw-drivers-board__cell-copy {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--gap-button-icon);
 }
 
-.bw-dispatch-board__driver-btn {
+.bw-drivers-board__driver-btn {
   justify-content: flex-start;
   padding: var(--inset-none);
   font-size: var(--type-body-sm-size);
@@ -161,18 +162,24 @@
   color: var(--text-primary);
 }
 
-.bw-dispatch-board__driver-btn:hover:not(:disabled) {
+.bw-drivers-board__driver-btn:hover:not(:disabled) {
   background-color: transparent;
   color: var(--text-accent);
 }
 
-.bw-dispatch-board__cell-primary {
+.bw-drivers-board__cell-primary {
   font-size: var(--type-body-sm-size);
   line-height: var(--type-body-sm-leading);
+  font-weight: var(--weight-medium);
   color: var(--text-primary);
 }
 
-.bw-dispatch-board__cell-meta {
+.bw-drivers-board__cell-primary--muted {
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.bw-drivers-board__cell-meta {
   font-family: var(--font-numeric);
   font-size: var(--type-label-xs-size);
   line-height: var(--type-label-xs-leading);
@@ -180,14 +187,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bw-dispatch-board__hours-cell {
+.bw-drivers-board__hours-cell {
   display: flex;
   flex-direction: column;
   gap: var(--gap-inline-xs);
   min-width: 6.5rem;
 }
 
-.bw-dispatch-board__hours-progress {
+.bw-drivers-board__hours-progress {
   width: 100%;
   height: var(--indicator-dot-size);
   appearance: none;
@@ -196,17 +203,17 @@
   background-color: var(--status-info-bg);
 }
 
-.bw-dispatch-board__hours-progress::-webkit-progress-bar {
+.bw-drivers-board__hours-progress::-webkit-progress-bar {
   border-radius: var(--radius-pill);
   background-color: var(--status-info-bg);
 }
 
-.bw-dispatch-board__hours-progress::-webkit-progress-value {
+.bw-drivers-board__hours-progress::-webkit-progress-value {
   border-radius: var(--radius-pill);
   background-color: var(--bg-accent);
 }
 
-.bw-dispatch-board__hours-progress::-moz-progress-bar {
+.bw-drivers-board__hours-progress::-moz-progress-bar {
   border-radius: var(--radius-pill);
   background-color: var(--bg-accent);
 }
@@ -330,23 +337,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Formularios embebidos en SideDrawer (DriverCreateForm y ExpeditionAssignForm) */
-.bw-fleet-form,
-.bw-dispatch-assign-form {
+/* Formulario de alta de conductor embebido en SideDrawer */
+.bw-fleet-form {
   display: flex;
   flex-direction: column;
   gap: var(--gap-stack-md);
 }
 
-.bw-fleet-form__fields,
-.bw-dispatch-assign-form__fields {
+.bw-fleet-form__fields {
   display: flex;
   flex-direction: column;
   gap: var(--gap-stack-sm);
 }
 
-.bw-fleet-form__error,
-.bw-dispatch-assign-form__alert {
+.bw-fleet-form__error {
   display: flex;
   flex-direction: column;
   gap: var(--gap-stack-xs);
@@ -360,53 +364,11 @@
   font-weight: var(--weight-medium);
 }
 
-.bw-fleet-form__actions,
-.bw-dispatch-assign-form__actions {
+.bw-fleet-form__actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--gap-inline-sm);
   padding-top: var(--gap-stack-xs);
-}
-
-.bw-dispatch-assign-form__summary {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-button-icon);
-  padding: var(--inset-control);
-  border-radius: var(--radius-control);
-  background-color: var(--bg-surface);
-  border: var(--border-width-default) solid var(--border-subtle);
-}
-
-.bw-dispatch-assign-form__summary-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-inline-sm);
-}
-
-.bw-dispatch-assign-form__summary-code {
-  font-family: var(--font-numeric);
-  font-size: var(--type-label-xs-size);
-  line-height: var(--type-label-xs-leading);
-  font-weight: var(--weight-semibold);
-  color: var(--text-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.bw-dispatch-assign-form__summary-route {
-  font-size: var(--type-body-sm-size);
-  line-height: var(--type-body-sm-leading);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-}
-
-.bw-dispatch-assign-form__summary-meta {
-  font-family: var(--font-numeric);
-  font-size: var(--type-label-xs-size);
-  line-height: var(--type-label-xs-leading);
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 52rem) {
