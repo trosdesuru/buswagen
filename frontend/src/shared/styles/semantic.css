@@ -11,8 +11,8 @@
   --bg-surface: var(--color-gray-50);
   --bg-surface-subtle: var(--color-gray-100);
   --bg-surface-muted: var(--color-gray-500);
-  --bg-elevated: var(--color-overlay-white-40);
-  --bg-drawer-glass: var(--color-overlay-white-10);
+  --bg-elevated: var(--color-overlay-white-60);
+  --bg-drawer-glass: var(--color-overlay-white-80);
   --bg-backdrop: var(--color-core-white);
   --bg-accent: var(--color-blue-500);
   --bg-accent-hover: var(--color-blue-600);
@@ -39,10 +39,10 @@
   --text-inverse-muted: var(--color-blue-100);
   --text-on-banner: var(--color-core-white);
   --text-on-banner-muted: var(--color-blue-100);
-  --text-disabled: var(--color-gray-400);
+  --text-disabled: var(--color-gray-300);
   --text-placeholder: var(--color-gray-400);
-  --text-accent: var(--color-blue-600);
-  --text-brand-highlight: var(--color-orange-600);
+  --text-accent: var(--color-blue-200);
+  --text-brand-highlight: var(--color-orange-200);
   --text-danger: var(--color-red-200);
   --text-danger-strong: var(--color-red-300);
   --text-warning: var(--color-amber-400);
