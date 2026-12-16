@@ -16,6 +16,7 @@ from app.routers.events import router as events_router
 from app.routers.fleet import router as fleet_router
 from app.routers.incident import router as incident_router
 from app.routers.leads import router as leads_router
+from app.routers.timesheet import router as timesheet_router
 
 configure_structured_logging(debug=settings.DEBUG)
 
@@ -55,6 +56,7 @@ app.include_router(fleet_router)
 app.include_router(dispatch_router)
 app.include_router(incident_router)
 app.include_router(events_router)
+app.include_router(timesheet_router)
 
 
 @app.get("/health", tags=["system"])

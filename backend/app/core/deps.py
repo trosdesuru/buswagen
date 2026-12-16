@@ -129,3 +129,8 @@ IncidentsResolveTenant = Annotated[
     TenantContext,
     Depends(require_permission(Permission.INCIDENTS_RESOLVE)),
 ]
+
+TimesheetsValidateTenant = Annotated[
+    TenantContext,
+    Depends(require_permission(Permission.TIMESHEETS_VALIDATE)),
+]
