@@ -152,7 +152,7 @@ def test_dual_pdf_bridge_generates_service_sheet_and_manifest_with_audit(
     assert manifest_res.headers["cache-control"].startswith("no-store")
     assert manifest_res.content.startswith(b"%PDF-1.4")
     assert b"HOJA 2: HOJA DE PASAJE" in manifest_res.content
-    assert b"PROTECCION DE DATOS (RGPD)" in manifest_res.content
+    assert rb"PROTECCION DE DATOS \(RGPD\)" in manifest_res.content
 
     logs = asyncio.run(_fetch_document_audit_logs(exp_id))
     actions = [entry.action for entry in logs if entry.request_id == trace_id]
