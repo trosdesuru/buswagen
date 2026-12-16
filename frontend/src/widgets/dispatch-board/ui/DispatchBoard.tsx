@@ -381,7 +381,7 @@ function ExpeditionSideDrawer({
       onClose={onClose}
     >
       {expedition.status === "incident" ? (
-        <output className="bw-dispatch-drawer__incident-box">
+        <div className="bw-dispatch-drawer__incident-box" role="status">
           <span className="bw-dispatch-drawer__incident-box-title">
             <AppIcon name="alert" size={15} />
             <span>Expedición con incidencia activa en pista</span>
@@ -399,7 +399,7 @@ function ExpeditionSideDrawer({
               Abrir consola de relevo
             </Link>
           </div>
-        </output>
+        </div>
       ) : null}
 
       <dl className="bw-dispatch-drawer__meta-list">
@@ -677,7 +677,7 @@ export function DispatchBoard({
       <DispatchKpiStrip isLoading={isLoading} viewModel={viewModel} />
 
       {!isLoading && incidentCount > 0 ? (
-        <output className="bw-dispatch-board__incident-banner">
+        <div className="bw-dispatch-board__incident-banner" role="status">
           <div className="bw-dispatch-board__incident-banner-copy">
             <AppIcon name="alert" size={18} />
             <span>
@@ -697,11 +697,12 @@ export function DispatchBoard({
           >
             Gestionar relevos en /incidents
           </Link>
-        </output>
+        </div>
       ) : null}
 
-      <fieldset
+      <div
         className="bw-dispatch-board__filters"
+        role="group"
         aria-label="Filtrar expediciones por estado"
       >
         <AppIcon
@@ -724,7 +725,7 @@ export function DispatchBoard({
             </Button>
           );
         })}
-      </fieldset>
+      </div>
 
       <DataTableCard<ExpeditionSortKey>
         title="Expediciones de la jornada"
