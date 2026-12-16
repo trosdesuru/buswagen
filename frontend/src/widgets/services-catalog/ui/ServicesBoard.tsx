@@ -15,6 +15,7 @@ import type {
   RoleDefinition,
   StoredDemoSession,
 } from "@features/demo-shell/model/roleConfig";
+import { LineDetailsDrawer } from "@features/dispatch/ui/LineDetailsDrawer";
 import { RegularLineCreateForm } from "@features/dispatch/ui/RegularLineCreateForm";
 import { ScheduleTemplateCreateForm } from "@features/dispatch/ui/ScheduleTemplateCreateForm";
 import { AppIcon, Badge, Button, Card, Skeleton } from "@shared/ui/atoms";
@@ -26,7 +27,7 @@ import {
 import { SideDrawer } from "@shared/ui/molecules/SideDrawer";
 import "./services-board.css";
 
-type ActiveServicesDrawer = "line" | "template" | null;
+type ActiveServicesDrawer = "details" | "line" | "template" | null;
 type LineSortKey = "line_code" | "default_depot" | "estimated_km";
 type TemplateSortKey = "service_code" | "departure_time";
 
@@ -36,6 +37,12 @@ const LINE_COLUMNS: readonly DataTableColumn<LineSortKey>[] = [
   { id: "depot", label: "Cochera base", sortKey: "default_depot" },
   { id: "km", label: "Distancia", sortKey: "estimated_km", align: "right" },
   { id: "duration", label: "Duración", align: "right" },
+  {
+    id: "actions",
+    label: "Detalles",
+    align: "center",
+    visuallyHidden: true,
+  },
 ];
 
 const TEMPLATE_COLUMNS: readonly DataTableColumn<TemplateSortKey>[] = [
@@ -218,9 +225,7 @@ interface ServicesHeaderBarProps {
   readonly canPlan: boolean;
   readonly hasSelectedLine: boolean;
   readonly activeDrawer: ActiveServicesDrawer;
-  readonly onToggleDrawer: (
-    target: Exclude<ActiveServicesDrawer, null>,
-  ) => void;
+  readonly onToggleDrawer: (target: "line" | "template") => void;
 }
 
 function ServicesHeaderBar({
@@ -401,14 +406,14 @@ interface RegularLinesDataTableProps {
   readonly lines: readonly RegularLineItem[];
   readonly selectedLineId: string | null;
   readonly isLoading: boolean;
-  readonly onSelectLine: (lineId: string) => void;
+  readonly onInspectLine: (lineId: string) => void;
 }
 
 function RegularLinesDataTable({
   lines,
   selectedLineId,
   isLoading,
-  onSelectLine,
+  onInspectLine,
 }: Readonly<RegularLinesDataTableProps>) {
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<LineSortKey>("line_code");
@@ -436,7 +441,7 @@ function RegularLinesDataTable({
   return (
     <DataTableCard<LineSortKey>
       title="Catálogo de Líneas Regulares"
-      subtitle="Selecciona una línea para consultar o ampliar sus plantillas horarias"
+      subtitle="Selecciona una línea para consultar sus horarios, turnos y expediciones del día"
       titleBadge={<Badge tone="neutral" label={`${lines.length} activas`} />}
       columns={LINE_COLUMNS}
       sortKey={sortKey}
@@ -469,7 +474,7 @@ function RegularLinesDataTable({
                     variant="ghost"
                     size="xs"
                     className="bw-services-board__line-btn"
-                    onClick={() => onSelectLine(line.id)}
+                    onClick={() => onInspectLine(line.id)}
                   >
                     {line.line_code}
                   </Button>
@@ -495,6 +500,14 @@ function RegularLinesDataTable({
             </td>
             <td className="bw-data-table__cell--right bw-services-board__num">
               {formatDurationMinutes(line.estimated_minutes)}
+            </td>
+            <td className="bw-data-table__cell--center">
+              <Button
+                variant="dots-vertical"
+                size="sm"
+                onClick={() => onInspectLine(line.id)}
+                aria-label={`Ver detalles de ${line.line_code}`}
+              />
             </td>
           </tr>
         );
@@ -637,24 +650,32 @@ function ScheduleTemplatesDataTable({
   );
 }
 
-interface ServicesCreateDrawerProps {
+interface ServicesSidePanelProps {
   readonly activeDrawer: Exclude<ActiveServicesDrawer, null>;
   readonly tenant: DispatchTenantContext;
   readonly selectedLine: RegularLineItem | null;
+  readonly templates: readonly LineScheduleTemplateItem[];
+  readonly isLoadingTemplates: boolean;
+  readonly canPlan: boolean;
+  readonly onSwitchToCreateTemplate: () => void;
   readonly onLineCreated: (created: RegularLineItem) => void;
   readonly onTemplateCreated: (created: LineScheduleTemplateItem) => void;
   readonly onClose: () => void;
 }
 
-function ServicesCreateDrawer({
+function ServicesSidePanel({
   activeDrawer,
   tenant,
   selectedLine,
+  templates,
+  isLoadingTemplates,
+  canPlan,
+  onSwitchToCreateTemplate,
   onLineCreated,
   onTemplateCreated,
   onClose,
-}: Readonly<ServicesCreateDrawerProps>) {
-  if (activeDrawer === "line") {
+}: Readonly<ServicesSidePanelProps>) {
+  if (activeDrawer === "line" && canPlan) {
     return (
       <SideDrawer
         title="Nueva Línea Regular"
@@ -672,27 +693,42 @@ function ServicesCreateDrawer({
     );
   }
 
-  if (!selectedLine) {
-    return null;
+  if (activeDrawer === "template" && canPlan && selectedLine) {
+    return (
+      <SideDrawer
+        title={`Nueva Plantilla · ${selectedLine.line_code}`}
+        subtitle={selectedLine.name}
+        leading={<AppIcon name="calendar" size={20} />}
+        closeLabel="Cerrar alta de plantilla horaria"
+        onClose={onClose}
+      >
+        <ScheduleTemplateCreateForm
+          key={selectedLine.id}
+          tenant={tenant}
+          line={selectedLine}
+          onCreated={onTemplateCreated}
+          onCancel={onClose}
+        />
+      </SideDrawer>
+    );
   }
 
-  return (
-    <SideDrawer
-      title={`Nueva Plantilla · ${selectedLine.line_code}`}
-      subtitle={selectedLine.name}
-      leading={<AppIcon name="calendar" size={20} />}
-      closeLabel="Cerrar alta de plantilla horaria"
-      onClose={onClose}
-    >
-      <ScheduleTemplateCreateForm
+  if (activeDrawer === "details" && selectedLine) {
+    return (
+      <LineDetailsDrawer
         key={selectedLine.id}
         tenant={tenant}
         line={selectedLine}
-        onCreated={onTemplateCreated}
-        onCancel={onClose}
+        templates={templates}
+        isLoadingTemplates={isLoadingTemplates}
+        canPlan={canPlan}
+        onAddTemplate={onSwitchToCreateTemplate}
+        onClose={onClose}
       />
-    </SideDrawer>
-  );
+    );
+  }
+
+  return null;
 }
 
 export function ServicesBoard() {
@@ -728,10 +764,10 @@ export function ServicesBoard() {
   const canPlan = canPlanDispatch(activeRole);
 
   useEffect(() => {
-    if (!canPlan) {
+    if (!canPlan && (activeDrawer === "line" || activeDrawer === "template")) {
       setActiveDrawer(null);
     }
-  }, [canPlan]);
+  }, [canPlan, activeDrawer]);
 
   if (errorStatus === 403) {
     return (
@@ -747,10 +783,13 @@ export function ServicesBoard() {
   const totalKm = lines.reduce((sum, line) => sum + line.estimated_km, 0);
   const showReadOnlyNotice = !canPlan && !isLoadingLines && !errorMessage;
 
-  function handleToggleDrawer(
-    target: Exclude<ActiveServicesDrawer, null>,
-  ): void {
+  function handleToggleCreateDrawer(target: "line" | "template"): void {
     setActiveDrawer((prev) => (prev === target ? null : target));
+  }
+
+  function handleInspectLine(lineId: string): void {
+    selectLine(lineId);
+    setActiveDrawer("details");
   }
 
   return (
@@ -761,7 +800,7 @@ export function ServicesBoard() {
         canPlan={canPlan}
         hasSelectedLine={selectedLine !== null}
         activeDrawer={activeDrawer}
-        onToggleDrawer={handleToggleDrawer}
+        onToggleDrawer={handleToggleCreateDrawer}
       />
 
       {showReadOnlyNotice ? (
@@ -810,7 +849,7 @@ export function ServicesBoard() {
           lines={lines}
           selectedLineId={selectedLineId}
           isLoading={isLoadingLines}
-          onSelectLine={selectLine}
+          onInspectLine={handleInspectLine}
         />
 
         <ScheduleTemplatesDataTable
@@ -824,18 +863,22 @@ export function ServicesBoard() {
         />
       </section>
 
-      {activeDrawer !== null && canPlan ? (
-        <ServicesCreateDrawer
+      {activeDrawer !== null ? (
+        <ServicesSidePanel
           activeDrawer={activeDrawer}
           tenant={tenant}
           selectedLine={selectedLine}
+          templates={templates}
+          isLoadingTemplates={isLoadingTemplates}
+          canPlan={canPlan}
+          onSwitchToCreateTemplate={() => setActiveDrawer("template")}
           onLineCreated={(created) => {
             appendLine(created);
-            setActiveDrawer(null);
+            setActiveDrawer("details");
           }}
           onTemplateCreated={(created) => {
             appendTemplate(created);
-            setActiveDrawer(null);
+            setActiveDrawer("details");
           }}
           onClose={() => setActiveDrawer(null)}
         />
