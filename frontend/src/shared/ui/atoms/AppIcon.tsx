@@ -7,7 +7,9 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconChevronUp,
+  IconClock,
   IconDots,
+  IconDownload,
   IconEdit,
   IconFilter,
   IconHome,
@@ -31,7 +33,9 @@ export type AppIconName =
   | "check"
   | "chevron"
   | "chevron-left"
+  | "clock"
   | "close"
+  | "download"
   | "drivers"
   | "edit"
   | "filter"
@@ -57,7 +61,9 @@ const ICON_COMPONENTS: Record<AppIconName, TablerIconComponent> = {
   check: IconCheck,
   chevron: IconChevronRight,
   "chevron-left": IconChevronLeft,
+  clock: IconClock,
   close: IconX,
+  download: IconDownload,
   drivers: IconUsers,
   edit: IconEdit,
   filter: IconFilter,
