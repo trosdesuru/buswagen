@@ -9,7 +9,6 @@ import {
   type ExpeditionStatus,
 } from "@entities/dispatch/model/dispatchTypes";
 import type { DriverItem, VehicleItem } from "@entities/fleet/model/fleetTypes";
-import type { RoleDefinition } from "@features/demo-shell/model/roleConfig";
 import type {
   DispatchExpeditionRow,
   DispatchExpeditionsViewModel,

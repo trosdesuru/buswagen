@@ -514,7 +514,6 @@ export function DriversBoard() {
     return index;
   }, [board]);
 
-  const rows = viewModel?.rows ?? [];
   const detailsByDriverId = viewModel?.detailsByDriverId ?? {};
 
   const visibleRows = useMemo(() => {
