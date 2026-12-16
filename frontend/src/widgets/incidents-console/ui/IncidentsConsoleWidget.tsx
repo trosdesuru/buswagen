@@ -17,6 +17,7 @@ import type {
   IncidentCardViewModel,
   IncidentsOverviewViewModel,
 } from "@features/incidents/model/incidentAdapter";
+import { useTenantEventStream } from "@shared/api/useTenantEventStream";
 import { useIncidentsWorkspace } from "@features/incidents/model/useIncidentsWorkspace";
 import { IncidentToneBadge } from "@features/incidents/ui/IncidentBadges";
 import { IncidentReliefDrawer } from "@features/incidents/ui/IncidentReliefDrawer";
@@ -339,6 +340,14 @@ export function IncidentsConsoleWidget({
     () => ({ orgSlug: tenant.orgSlug, role: tenant.role }),
     [tenant.orgSlug, tenant.role],
   );
+
+  useTenantEventStream({
+    tenant: stableTenant,
+    enabled: !isForbidden,
+    onEvent: () => {
+      void refresh();
+    },
+  });
 
   useEffect(() => {
     if (!initialExpeditionId || !viewModel) {
