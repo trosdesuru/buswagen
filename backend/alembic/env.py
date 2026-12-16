@@ -17,6 +17,7 @@ MODEL_MODULES: tuple[str, ...] = (
     "app.models.incident",
     "app.models.lead",
     "app.models.organization",
+    "app.models.timesheet",
     "app.models.user",
 )
 

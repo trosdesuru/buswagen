@@ -39,6 +39,7 @@ async def init_db() -> None:
         "app.models.incident",
         "app.models.lead",
         "app.models.organization",
+        "app.models.timesheet",
         "app.models.user",
     ):
         import_module(model_module)
