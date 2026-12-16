@@ -11,8 +11,7 @@ import { mapDispatchBoardToExpeditionsViewModel } from "@features/dispatch/model
 import { DispatchBoard } from "@widgets/dispatch-board/ui/DispatchBoard";
 
 export default function DispatchPage() {
-  const { session, activeRole, roleDefinition, setActiveRole } =
-    useDemoSession();
+  const { session, activeRole, setActiveRole } = useDemoSession();
   const [selectedDate, setSelectedDate] = useState<string | undefined>(
     undefined,
   );
@@ -44,7 +43,6 @@ export default function DispatchPage() {
     <DispatchBoard
       tenant={tenant}
       organizationName={session.demoOrgName}
-      roleDefinition={roleDefinition}
       canPlan={canPlanDispatch(activeRole)}
       serviceDate={activeServiceDate}
       isCustomDate={selectedDate !== undefined}

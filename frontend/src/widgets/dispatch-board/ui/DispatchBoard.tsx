@@ -466,7 +466,6 @@ function ExpeditionSideDrawer({
 export interface DispatchBoardProps {
   readonly tenant: DispatchTenantContext;
   readonly organizationName: string;
-  readonly roleDefinition: RoleDefinition;
   readonly canPlan: boolean;
   readonly serviceDate: string;
   readonly isCustomDate: boolean;
@@ -485,7 +484,6 @@ export interface DispatchBoardProps {
 export function DispatchBoard({
   tenant,
   organizationName,
-  roleDefinition,
   canPlan,
   serviceDate,
   isCustomDate,
@@ -518,9 +516,8 @@ export function DispatchBoard({
     setSortDirection("asc");
   }
 
-  const rows = viewModel?.expeditions ?? [];
-
   const visibleRows = useMemo(() => {
+    const rows = viewModel?.expeditions ?? [];
     const normalizedQuery = query.trim().toLocaleLowerCase();
     const byStatus = rows.filter((row) => {
       if (statusFilter === "all") {
@@ -543,7 +540,7 @@ export function DispatchBoard({
     return [...filtered].sort((a, b) =>
       compareExpeditionRows(a, b, sortKey, sortDirection),
     );
-  }, [rows, query, statusFilter, sortKey, sortDirection]);
+  }, [viewModel, query, statusFilter, sortKey, sortDirection]);
 
   if (isForbidden) {
     return (

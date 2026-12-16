@@ -518,6 +518,7 @@ export function DriversBoard() {
   const detailsByDriverId = viewModel?.detailsByDriverId ?? {};
 
   const visibleRows = useMemo(() => {
+    const rows = viewModel?.rows ?? [];
     const normalizedQuery = query.trim().toLocaleLowerCase();
     const filtered = normalizedQuery
       ? rows.filter((row) =>
@@ -530,7 +531,7 @@ export function DriversBoard() {
     return [...filtered].sort((a, b) =>
       compareDriverRows(a, b, sortKey, sortDirection),
     );
-  }, [rows, query, sortKey, sortDirection]);
+  }, [viewModel, query, sortKey, sortDirection]);
 
   if (errorStatus === 403) {
     return (
@@ -561,7 +562,7 @@ export function DriversBoard() {
     selectedDriverId !== null && Boolean(detailsByDriverId[selectedDriverId]);
   const resolvedSelectedId = hasValidSelection
     ? selectedDriverId
-    : (rows[0]?.rowKey ?? null);
+    : (viewModel?.rows[0]?.rowKey ?? null);
 
   const selectedDriver = resolvedSelectedId
     ? detailsByDriverId[resolvedSelectedId]
