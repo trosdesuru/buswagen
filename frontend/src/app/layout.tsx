@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { fontVariablesClassName } from "@shared/styles/fonts";
+import "@shared/styles/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,9 +13,9 @@ interface RootLayoutProps {
   readonly children: ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
-    <html lang="es" className={fontVariablesClassName} suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
