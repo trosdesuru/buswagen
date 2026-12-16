@@ -18,7 +18,7 @@ import {
   type TimesheetTenantContext,
   type TimesheetsOverviewData,
   type UnrecordedExpeditionItem,
-} from "@entities/timesheet/api/index";
+} from "@entities/timesheet";
 import { useDemoSession } from "@features/demo-shell/model/DemoSessionContext";
 import type {
   OperationalRole,
