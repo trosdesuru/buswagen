@@ -8,6 +8,7 @@ import {
 import { useDispatchBoard } from "@entities/dispatch/model/useDispatchBoard";
 import { useDemoSession } from "@features/demo-shell/model/DemoSessionContext";
 import { mapDispatchBoardToExpeditionsViewModel } from "@features/dispatch/model/dispatchAdapter";
+import { useTenantEventStream } from "@shared/api/useTenantEventStream";
 import { DispatchBoard } from "@widgets/dispatch-board/ui/DispatchBoard";
 
 export default function DispatchPage() {
@@ -24,8 +25,16 @@ export default function DispatchPage() {
     [session.demoOrgSlug, activeRole],
   );
 
-  const { board, isLoading, errorStatus, errorMessage, reload } =
+  const { board, isLoading, errorStatus, errorMessage, reload, silentReload } =
     useDispatchBoard(tenant, { serviceDate: selectedDate });
+
+  useTenantEventStream({
+    tenant,
+    enabled: errorStatus !== 403,
+    onEvent: () => {
+      void silentReload();
+    },
+  });
 
   const viewModel = useMemo(
     () => (board ? mapDispatchBoardToExpeditionsViewModel(board) : null),

@@ -19,6 +19,7 @@ export interface UseDispatchBoardOptions {
 
 export interface UseDispatchBoardResult extends DispatchBoardState {
   readonly reload: (signal?: AbortSignal) => Promise<void>;
+  readonly silentReload: (signal?: AbortSignal) => Promise<void>;
 }
 
 const DEFAULT_CONNECTION_ERROR =
@@ -39,14 +40,16 @@ export function useDispatchBoard(
     errorMessage: null,
   });
 
-  const loadBoard = useCallback(
-    async (signal?: AbortSignal) => {
-      setState((prev) => ({
-        ...prev,
-        isLoading: true,
-        errorStatus: null,
-        errorMessage: null,
-      }));
+  const executeLoad = useCallback(
+    async (silent: boolean, signal?: AbortSignal) => {
+      if (!silent) {
+        setState((prev) => ({
+          ...prev,
+          isLoading: true,
+          errorStatus: null,
+          errorMessage: null,
+        }));
+      }
 
       try {
         const data = await fetchDispatchBoard(tenant, serviceDate, signal);
@@ -58,6 +61,9 @@ export function useDispatchBoard(
         });
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        if (silent) {
           return;
         }
         const isApiError = error instanceof ApiClientError;
@@ -72,6 +78,16 @@ export function useDispatchBoard(
     [tenant, serviceDate, connectionErrorMessage],
   );
 
+  const loadBoard = useCallback(
+    (signal?: AbortSignal) => executeLoad(false, signal),
+    [executeLoad],
+  );
+
+  const silentReload = useCallback(
+    (signal?: AbortSignal) => executeLoad(true, signal),
+    [executeLoad],
+  );
+
   useEffect(() => {
     const controller = new AbortController();
     void loadBoard(controller.signal);
@@ -81,5 +97,6 @@ export function useDispatchBoard(
   return {
     ...state,
     reload: loadBoard,
+    silentReload,
   };
 }
