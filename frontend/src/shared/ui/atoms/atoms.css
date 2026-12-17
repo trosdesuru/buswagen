@@ -244,7 +244,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   4. INPUT & SELECT (Controles de Formulario)
+   4. INPUT, SELECT, TEXTAREA & CHECKBOX (Controles de Formulario)
    -------------------------------------------------------------------------- */
 .bw-field {
   display: flex;
@@ -270,7 +270,8 @@
 }
 
 .bw-input,
-.bw-select {
+.bw-select,
+.bw-textarea {
   width: 100%;
   font-family: var(--font-body);
   color: var(--text-primary);
@@ -279,46 +280,75 @@
   border-radius: var(--radius-control);
   transition:
     border-color 140ms ease,
-    background-color 140ms ease;
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.bw-input--auto,
+.bw-textarea--auto {
+  width: auto;
 }
 
 .bw-input--sm,
-.bw-select--sm {
+.bw-select--sm,
+.bw-textarea--sm {
   padding: var(--inset-control-sm);
   font-size: var(--type-label-xs-size);
   line-height: var(--type-label-xs-leading);
 }
 
 .bw-input--md,
-.bw-select--md {
+.bw-select--md,
+.bw-textarea--md {
   padding: var(--inset-control);
   font-size: var(--type-body-sm-size);
   line-height: var(--type-body-sm-leading);
 }
 
-.bw-input::placeholder {
+.bw-textarea {
+  min-height: 4.5rem;
+}
+
+.bw-textarea--resize-vertical {
+  resize: vertical;
+}
+
+.bw-textarea--resize-none {
+  resize: none;
+}
+
+.bw-textarea--resize-both {
+  resize: both;
+}
+
+.bw-input::placeholder,
+.bw-textarea::placeholder {
   color: var(--text-placeholder);
 }
 
 .bw-input:hover:not(:disabled):not([aria-invalid="true"]),
-.bw-select:hover:not(:disabled):not([aria-invalid="true"]) {
+.bw-select:hover:not(:disabled):not([aria-invalid="true"]),
+.bw-textarea:hover:not(:disabled):not([aria-invalid="true"]) {
   border-color: var(--border-strong);
 }
 
 .bw-input:focus-visible,
-.bw-select:focus-visible {
+.bw-select:focus-visible,
+.bw-textarea:focus-visible {
   outline: none;
   border-color: var(--border-accent);
   box-shadow: 0 0 0 var(--border-width-default) var(--border-accent);
 }
 
 .bw-input[aria-invalid="true"],
-.bw-select[aria-invalid="true"] {
+.bw-select[aria-invalid="true"],
+.bw-textarea[aria-invalid="true"] {
   border-color: var(--border-danger);
 }
 
 .bw-input:disabled,
-.bw-select:disabled {
+.bw-select:disabled,
+.bw-textarea:disabled {
   background-color: var(--bg-disabled);
   color: var(--text-disabled);
   border-color: var(--border-disabled);
@@ -330,6 +360,10 @@
   display: flex;
   align-items: center;
   width: 100%;
+}
+
+.bw-select-wrapper--auto {
+  width: auto;
 }
 
 .bw-select {
@@ -353,6 +387,39 @@
 
 .bw-select:disabled + .bw-select__chevron {
   color: var(--text-disabled);
+}
+
+.bw-checkbox {
+  flex: 0 0 auto;
+  margin: var(--inset-none);
+  accent-color: var(--bg-accent);
+  border-radius: var(--radius-badge);
+  cursor: pointer;
+}
+
+.bw-checkbox--sm {
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+}
+
+.bw-checkbox--md {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.bw-checkbox:focus-visible {
+  outline: var(--border-width-focus) solid var(--border-accent);
+  outline-offset: var(--border-width-focus);
+}
+
+.bw-checkbox[aria-invalid="true"] {
+  outline: var(--border-width-default) solid var(--border-danger);
+  outline-offset: var(--border-width-thin);
+}
+
+.bw-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .bw-field__feedback {

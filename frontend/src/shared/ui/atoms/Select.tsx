@@ -1,25 +1,25 @@
-import { IconChevronDown } from "@tabler/icons-react";
 import { useId, type ComponentPropsWithRef } from "react";
 import { cn } from "@shared/lib/cn";
+import type { DomainOption } from "@shared/model/session";
+import { AppIcon } from "./AppIcon";
 import "./atoms.css";
 
 export type SelectSize = "sm" | "md";
 
-export interface SelectOption {
-  readonly value: string;
-  readonly label: string;
-  readonly disabled?: boolean;
-}
+export type SelectOption = DomainOption;
 
-export interface SelectProps
-  extends Omit<ComponentPropsWithRef<"select">, "size"> {
-  readonly label: string;
+export interface SelectProps extends Omit<
+  ComponentPropsWithRef<"select">,
+  "size"
+> {
   readonly options: readonly SelectOption[];
   readonly placeholder?: string;
-  readonly helperText?: string;
-  readonly errorMessage?: string;
   readonly controlSize?: SelectSize;
   readonly fullWidth?: boolean;
+  // Puente transitorio para consumidores legacy; retirar tras migrar a FormField en Fase A5
+  readonly label?: string;
+  readonly helperText?: string;
+  readonly errorMessage?: string;
 }
 
 export function Select({
@@ -35,29 +35,65 @@ export function Select({
   className,
   value,
   defaultValue,
+  "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   ...rest
 }: Readonly<SelectProps>) {
   const generatedId = useId();
-  const selectId = id ?? generatedId;
-  const feedbackId = `${selectId}-feedback`;
-
-  const hasError = Boolean(errorMessage);
-  const feedbackText = errorMessage ?? helperText;
-
-  const describedBy =
-    cn(ariaDescribedBy, feedbackText ? feedbackId : undefined) || undefined;
-
   const resolvedDefaultValue =
     value === undefined && defaultValue === undefined && placeholder
       ? ""
       : defaultValue;
 
-  const wrapperClasses = cn("bw-field", fullWidth && "bw-field--full");
   const selectClasses = cn("bw-select", `bw-select--${controlSize}`, className);
+  const selectWrapperClasses = cn(
+    "bw-select-wrapper",
+    !fullWidth && "bw-select-wrapper--auto",
+  );
+
+  if (label === undefined) {
+    return (
+      <div className={selectWrapperClasses}>
+        <select
+          id={id}
+          className={selectClasses}
+          required={required}
+          value={value}
+          defaultValue={resolvedDefaultValue}
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
+          {...rest}
+        >
+          {placeholder ? (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          ) : null}
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        <AppIcon name="sort-down" size={16} className="bw-select__chevron" />
+      </div>
+    );
+  }
+
+  const selectId = id ?? generatedId;
+  const feedbackId = `${selectId}-feedback`;
+  const hasError = Boolean(errorMessage);
+  const feedbackText = errorMessage ?? helperText;
+  const describedBy =
+    cn(ariaDescribedBy, feedbackText ? feedbackId : undefined) || undefined;
 
   return (
-    <div className={wrapperClasses}>
+    <div className={cn("bw-field", fullWidth && "bw-field--full")}>
       <label htmlFor={selectId} className="bw-field__label">
         <span>{label}</span>
         {required ? (
@@ -67,14 +103,14 @@ export function Select({
         ) : null}
       </label>
 
-      <div className="bw-select-wrapper">
+      <div className={selectWrapperClasses}>
         <select
           id={selectId}
           className={selectClasses}
           required={required}
           value={value}
           defaultValue={resolvedDefaultValue}
-          aria-invalid={hasError || undefined}
+          aria-invalid={ariaInvalid ?? (hasError || undefined)}
           aria-describedby={describedBy}
           {...rest}
         >
@@ -94,11 +130,7 @@ export function Select({
           ))}
         </select>
 
-        <IconChevronDown
-          className="bw-select__chevron"
-          stroke={1.75}
-          aria-hidden="true"
-        />
+        <AppIcon name="sort-down" size={16} className="bw-select__chevron" />
       </div>
 
       {feedbackText ? (
