@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { THEME_INIT_SCRIPT } from "@shared/lib/theme-script";
 import "@shared/styles/fonts";
 import "./globals.css";
 
@@ -16,6 +17,12 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
     <html lang="es" suppressHydrationWarning>
+      <head>
+        <script
+          id="bw-theme-init"
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

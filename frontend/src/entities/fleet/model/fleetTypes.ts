@@ -1,27 +1,20 @@
-import type { TenantContextHeaders } from "@shared/api/client";
-import type { BadgeTone, SelectOption } from "@shared/ui/atoms";
+import type {
+  ActorRole,
+  DomainOption,
+  SemanticTone,
+  TenantContext,
+} from "@shared/model/session";
 
-export type FleetActorRole =
-  | "traffic_manager"
-  | "inspector"
-  | "sub_inspector"
-  | "hr_finance"
-  | "driver"
-  | "admin";
+/** @deprecated Usar ActorRole desde @shared/model/session */
+export type FleetActorRole = ActorRole;
 
-export interface FleetTenantContext extends TenantContextHeaders {
-  readonly orgSlug: string;
-  readonly role: FleetActorRole;
-}
+/** @deprecated Usar TenantContext desde @shared/model/session */
+export type FleetTenantContext = TenantContext;
 
 export type VehicleStatus = "active" | "maintenance" | "reserve" | "inactive";
 
 export type DriverStatus =
-  | "available"
-  | "on_duty"
-  | "rest"
-  | "on_leave"
-  | "inactive";
+  "available" | "on_duty" | "rest" | "on_leave" | "inactive";
 
 export interface VehicleItem {
   readonly id: string;
@@ -49,7 +42,7 @@ export interface DriverItem {
 export interface FleetOverviewData {
   readonly organization_slug: string;
   readonly organization_name: string;
-  readonly active_role: FleetActorRole;
+  readonly active_role: ActorRole;
   readonly vehicles: readonly VehicleItem[];
   readonly drivers: readonly DriverItem[];
 }
@@ -73,7 +66,7 @@ export interface DriverCreatePayload {
 
 export interface StatusVisualMeta {
   readonly label: string;
-  readonly tone: BadgeTone;
+  readonly tone: SemanticTone;
 }
 
 export const VEHICLE_STATUS_META: Record<VehicleStatus, StatusVisualMeta> = {
@@ -91,14 +84,14 @@ export const DRIVER_STATUS_META: Record<DriverStatus, StatusVisualMeta> = {
   inactive: { label: "Inactivo", tone: "neutral" },
 };
 
-export const VEHICLE_STATUS_OPTIONS: readonly SelectOption[] = [
+export const VEHICLE_STATUS_OPTIONS: readonly DomainOption<VehicleStatus>[] = [
   { value: "active", label: "Operativo (en línea)" },
   { value: "reserve", label: "Reserva en cochera" },
   { value: "maintenance", label: "Inmovilizado en taller" },
   { value: "inactive", label: "Baja / Fuera de flota" },
 ];
 
-export const DRIVER_STATUS_OPTIONS: readonly SelectOption[] = [
+export const DRIVER_STATUS_OPTIONS: readonly DomainOption<DriverStatus>[] = [
   { value: "available", label: "Disponible para turno" },
   { value: "on_duty", label: "En servicio activo" },
   { value: "rest", label: "Descanso reglamentario" },
@@ -106,9 +99,9 @@ export const DRIVER_STATUS_OPTIONS: readonly SelectOption[] = [
   { value: "inactive", label: "Inactivo" },
 ];
 
-const FLEET_WRITE_ROLES = new Set<FleetActorRole>(["admin", "traffic_manager"]);
+const FLEET_WRITE_ROLES = new Set<ActorRole>(["admin", "traffic_manager"]);
 
-export function canWriteFleet(role: FleetActorRole): boolean {
+export function canWriteFleet(role: ActorRole): boolean {
   return FLEET_WRITE_ROLES.has(role);
 }
 
