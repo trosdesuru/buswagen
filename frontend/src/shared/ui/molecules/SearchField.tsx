@@ -1,6 +1,7 @@
+import { useId } from "react";
+import { t } from "@shared/i18n";
 import { cn } from "@shared/lib/cn";
-import { AppIcon } from "../atoms/AppIcon";
-import { Input } from "../atoms/Input";
+import { AppIcon, Input } from "../atoms";
 import "./molecules.css";
 
 export interface SearchFieldProps {
@@ -17,22 +18,27 @@ export function SearchField({
   id,
   label,
   value,
-  placeholder = "Buscar...",
+  placeholder,
   disabled = false,
   className,
   onChange,
 }: Readonly<SearchFieldProps>) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const resolvedPlaceholder = placeholder ?? t("common.searchPlaceholder");
+
   return (
     <div className={cn("bw-search-field", className)}>
+      <label htmlFor={inputId} className="bw-sr-only">
+        {label}
+      </label>
       <AppIcon name="search" className="bw-search-field__icon" />
       <Input
-        id={id}
+        id={inputId}
         className="bw-search-field__input"
         controlSize="sm"
         type="search"
-        label={label}
-        aria-label={label}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         disabled={disabled}
         value={value}
         onChange={(event) => onChange(event.target.value)}

@@ -2,13 +2,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { t } from "@shared/i18n";
 import { Badge, Button, Checkbox, Input } from "../atoms";
-import { AlertBanner } from "./AlertBanner";
-import { EmptyState } from "./EmptyState";
-import { EntityCell } from "./EntityCell";
-import { FilterPillGroup } from "./FilterPillGroup";
-import { FormField } from "./FormField";
-import { KpiCard } from "./KpiCard";
-import { NavigationItem } from "./NavigationItem";
+import {
+  AlertBanner,
+  EmptyState,
+  EntityCell,
+  FilterPillGroup,
+  FormField,
+  KpiCard,
+  NavigationItem,
+  SearchField,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from "./index";
 
 describe("shared/ui/molecules (A2.1: FormField, AlertBanner y EmptyState)", () => {
   it("FormField vincula label, input, errorMessage y helperText mediante aria-describedby y aria-invalid", () => {
@@ -268,5 +275,70 @@ describe("shared/ui/molecules (A2.2b: NavigationItem)", () => {
     expect(disabledLinkHtml).toMatch(/^<span\b/);
     expect(disabledLinkHtml).not.toContain("<a");
     expect(disabledLinkHtml).toContain('aria-disabled="true"');
+  });
+});
+
+describe("shared/ui/molecules (A2.3: Tabs WAI-ARIA APG y SearchField puro)", () => {
+  it("Tabs vincula role='tablist', role='tab', aria-selected, aria-controls, role='tabpanel' y aria-labelledby", () => {
+    const html = renderToStaticMarkup(
+      <Tabs defaultValue="operativa" variant="pill">
+        <TabList ariaLabel="Secciones del conductor">
+          <Tab value="operativa">Operativa</Tab>
+          <Tab value="rrhh">RRHH</Tab>
+          <Tab value="calendario" disabled>
+            Calendario
+          </Tab>
+        </TabList>
+        <TabPanel value="operativa">Servicios activos</TabPanel>
+        <TabPanel value="rrhh">Ficha laboral</TabPanel>
+        <TabPanel value="calendario" keepMounted>
+          Planificación semanal
+        </TabPanel>
+      </Tabs>,
+    );
+
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('aria-label="Secciones del conductor"');
+    expect(html).toContain('aria-orientation="horizontal"');
+    expect(html).toContain("bw-tabs__list--pill");
+    expect(html).toContain("bw-tabs__tab--pill bw-tabs__tab--active");
+    expect(html).toContain('role="tab"');
+    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain('aria-selected="false"');
+    expect(html).toContain('tabindex="0"');
+    expect(html).toContain('tabindex="-1"');
+    expect(html).toContain('role="tabpanel"');
+    expect(html).toContain("Servicios activos");
+    expect(html).not.toContain("Ficha laboral");
+    expect(html).toContain("Planificación semanal");
+
+    const tabIdMatch = html.match(/id="([^"]+-tab-operativa)"/);
+    const panelIdMatch = html.match(/id="([^"]+-panel-operativa)"/);
+    expect(tabIdMatch).not.toBeNull();
+    expect(panelIdMatch).not.toBeNull();
+    if (tabIdMatch?.[1] && panelIdMatch?.[1]) {
+      expect(html).toContain(`aria-controls="${panelIdMatch[1]}"`);
+      expect(html).toContain(`aria-labelledby="${tabIdMatch[1]}"`);
+    }
+  });
+
+  it("SearchField usa Input puro sin wrapper .bw-field, label sr-only y placeholder desde i18n", () => {
+    const html = renderToStaticMarkup(
+      <SearchField
+        id="expeditions-search"
+        label="Buscar expediciones"
+        value=""
+        onChange={() => undefined}
+      />,
+    );
+
+    expect(html).not.toContain("bw-field");
+    expect(html).toContain(
+      '<label for="expeditions-search" class="bw-sr-only">Buscar expediciones</label>',
+    );
+    expect(html).toContain('id="expeditions-search"');
+    expect(html).toContain('type="search"');
+    expect(html).toContain(`placeholder="${t("common.searchPlaceholder")}"`);
+    expect(html).toContain("bw-search-field__icon");
   });
 });
