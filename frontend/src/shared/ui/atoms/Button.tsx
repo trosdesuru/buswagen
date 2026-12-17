@@ -1,15 +1,11 @@
-import { IconDotsVertical, IconSelector } from "@tabler/icons-react";
 import type { ComponentPropsWithRef } from "react";
+import { t } from "@shared/i18n";
 import { cn } from "@shared/lib/cn";
+import { AppIcon } from "./AppIcon";
 import "./atoms.css";
 
 export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "ghost"
-  | "danger"
-  | "borderless"
-  | "dots-vertical";
+  "primary" | "secondary" | "ghost" | "danger" | "borderless" | "dots-vertical";
 export type ButtonSize = "xs" | "sm" | "md";
 
 export interface ButtonProps extends ComponentPropsWithRef<"button"> {
@@ -38,7 +34,7 @@ export function Button({
   const showDotsIcon = isIconOnly && !isLoading;
   const showDropdownIcon = variant === "borderless" && icon;
   const resolvedAriaLabel =
-    ariaLabel ?? (isIconOnly ? "Más opciones" : undefined);
+    ariaLabel ?? (isIconOnly ? t("common.moreOptions") : undefined);
 
   const classes = cn(
     "bw-button",
@@ -63,22 +59,14 @@ export function Button({
       ) : null}
 
       {showDotsIcon ? (
-        <IconDotsVertical
-          className="bw-button__icon"
-          stroke={1.75}
-          aria-hidden="true"
-        />
+        <AppIcon name="dots-vertical" className="bw-button__icon" />
       ) : null}
 
       {isIconOnly ? null : (
         <>
           {children}
           {showDropdownIcon ? (
-            <IconSelector
-              className="bw-button__icon"
-              stroke={1.75}
-              aria-hidden="true"
-            />
+            <AppIcon name="selector" className="bw-button__icon" />
           ) : null}
         </>
       )}
