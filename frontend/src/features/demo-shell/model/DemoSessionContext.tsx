@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -9,66 +10,124 @@ import {
   type ReactNode,
 } from "react";
 import {
-  DEFAULT_DEMO_SESSION,
   DEMO_SESSION_STORAGE_KEY,
+  resolveIsDemoMode,
+  type ActorRole,
+  type TenantContext,
+} from "@shared/model/session";
+import {
+  DEFAULT_DEMO_SESSION,
   ROLE_DEFINITIONS,
   parseStoredDemoSession,
-  type OperationalRole,
   type RoleDefinition,
   type StoredDemoSession,
 } from "./roleConfig";
 
-export type DensityMode = "default" | "compact";
-
 interface DemoSessionContextValue {
   readonly session: StoredDemoSession;
-  readonly activeRole: OperationalRole;
+  readonly activeRole: ActorRole;
   readonly roleDefinition: RoleDefinition;
-  readonly density: DensityMode;
-  readonly setActiveRole: (role: OperationalRole) => void;
-  readonly toggleDensity: () => void;
+  readonly tenant: TenantContext;
+  readonly isHydrated: boolean;
+  readonly isDemoMode: boolean;
+  readonly setActiveRole: (role: ActorRole) => void;
+  readonly updateVisitorName: (nextName: string) => void;
 }
 
 const DemoSessionContext = createContext<DemoSessionContextValue | null>(null);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function persistVisitorNameInStorage(normalizedName: string | null): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    const raw = window.sessionStorage.getItem(DEMO_SESSION_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    const record: Record<string, unknown> = isRecord(parsed)
+      ? { ...parsed }
+      : {};
+    record.visitor_name = normalizedName;
+    window.sessionStorage.setItem(
+      DEMO_SESSION_STORAGE_KEY,
+      JSON.stringify(record),
+    );
+  } catch {
+    // Ignorar errores de cuota o almacenamiento restringido
+  }
+}
 
 interface DemoSessionProviderProps {
   readonly children: ReactNode;
 }
 
-export function DemoSessionProvider({ children }: DemoSessionProviderProps) {
+export function DemoSessionProvider({
+  children,
+}: Readonly<DemoSessionProviderProps>) {
   const [session, setSession] =
     useState<StoredDemoSession>(DEFAULT_DEMO_SESSION);
-  const [activeRole, setActiveRole] = useState<OperationalRole>(
+  const [activeRole, setActiveRole] = useState<ActorRole>(
     DEFAULT_DEMO_SESSION.defaultRole,
   );
-  const [density, setDensity] = useState<DensityMode>("default");
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
 
   useEffect(() => {
-    const raw = window.sessionStorage.getItem(DEMO_SESSION_STORAGE_KEY);
-    const hydrated = parseStoredDemoSession(raw);
-    setSession(hydrated);
-    setActiveRole(hydrated.defaultRole);
+    try {
+      const raw = window.sessionStorage.getItem(DEMO_SESSION_STORAGE_KEY);
+      const hydrated = parseStoredDemoSession(raw);
+      setSession(hydrated);
+      setActiveRole(hydrated.defaultRole);
+    } catch {
+      // Mantener DEFAULT_DEMO_SESSION si sessionStorage está bloqueado
+    } finally {
+      setIsHydrated(true);
+    }
   }, []);
 
-  function toggleDensity() {
-    setDensity((prev) => (prev === "default" ? "compact" : "default"));
-  }
+  const updateVisitorName = useCallback((nextName: string) => {
+    const trimmed = nextName.trim();
+    const normalized = trimmed.length > 0 ? trimmed : null;
+    setSession((prev) => ({
+      ...prev,
+      visitorName: normalized,
+    }));
+    persistVisitorNameInStorage(normalized);
+  }, []);
+
+  const tenant = useMemo<TenantContext>(
+    () => ({
+      orgSlug: session.demoOrgSlug,
+      role: activeRole,
+    }),
+    [session.demoOrgSlug, activeRole],
+  );
+
+  const isDemoMode = useMemo<boolean>(
+    () => resolveIsDemoMode(session.demoOrgSlug),
+    [session.demoOrgSlug],
+  );
 
   const value = useMemo<DemoSessionContextValue>(
     () => ({
       session,
       activeRole,
       roleDefinition: ROLE_DEFINITIONS[activeRole],
-      density,
+      tenant,
+      isHydrated,
+      isDemoMode,
       setActiveRole,
-      toggleDensity,
+      updateVisitorName,
     }),
-    [session, activeRole, density],
+    [session, activeRole, tenant, isHydrated, isDemoMode, updateVisitorName],
   );
 
   return (
     <DemoSessionContext.Provider value={value}>
-      {children}
+      {isHydrated ? children : null}
     </DemoSessionContext.Provider>
   );
 }

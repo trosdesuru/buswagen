@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
+import { DEMO_SESSION_STORAGE_KEY } from "@shared/model/session";
 import { Button, Card, Input, Select } from "@shared/ui/atoms";
 import { requestDemoAccess } from "../api/requestDemoAccess";
 import {
@@ -15,8 +16,6 @@ import {
   type DemoLeadFormValues,
   type DemoLeadValidationErrors,
 } from "../model/demoLeads";
-
-const DEMO_SESSION_STORAGE_KEY = "buswagen_demo_session";
 
 export function DemoAccessForm() {
   const router = useRouter();
@@ -67,14 +66,18 @@ export function DemoAccessForm() {
       );
 
       if (typeof window !== "undefined") {
-        window.sessionStorage.setItem(
-          DEMO_SESSION_STORAGE_KEY,
-          JSON.stringify({
-            ...session,
-            visitor_name: values.fullName.trim(),
-            visitor_company: values.companyName.trim(),
-          }),
-        );
+        try {
+          window.sessionStorage.setItem(
+            DEMO_SESSION_STORAGE_KEY,
+            JSON.stringify({
+              ...session,
+              visitor_name: values.fullName.trim(),
+              visitor_company: values.companyName.trim(),
+            }),
+          );
+        } catch {
+          // Continuar al sandbox si sessionStorage está restringido
+        }
       }
 
       router.push(session.redirect_path);

@@ -1,12 +1,19 @@
-import type { BadgeTone, SelectOption } from "@shared/ui/atoms";
+import {
+  DEMO_ORG_SLUG,
+  isActorRole,
+  type ActorRole,
+  type DomainOption,
+  type SemanticTone,
+} from "@shared/model/session";
 
-export type OperationalRole =
-  | "traffic_manager"
-  | "inspector"
-  | "sub_inspector"
-  | "hr_finance"
-  | "driver"
-  | "admin";
+export {
+  DEMO_SESSION_STORAGE_KEY,
+  /** @deprecated Usar isActorRole desde @shared/model/session */
+  isActorRole as isOperationalRole,
+} from "@shared/model/session";
+
+/** @deprecated Usar ActorRole desde @shared/model/session */
+export type OperationalRole = ActorRole;
 
 export interface ShellNavItem {
   readonly id: string;
@@ -16,11 +23,11 @@ export interface ShellNavItem {
 }
 
 export interface RoleDefinition {
-  readonly id: OperationalRole;
+  readonly id: ActorRole;
   readonly label: string;
   readonly areaTag: string;
   readonly summary: string;
-  readonly badgeTone: BadgeTone;
+  readonly badgeTone: SemanticTone;
   readonly defaultRoute: string;
   readonly navItems: readonly ShellNavItem[];
 }
@@ -29,53 +36,47 @@ export interface StoredDemoSession {
   readonly leadId: string | null;
   readonly demoOrgSlug: string;
   readonly demoOrgName: string;
-  readonly defaultRole: OperationalRole;
+  readonly defaultRole: ActorRole;
   readonly visitorName: string | null;
   readonly visitorCompany: string | null;
 }
 
-export const DEMO_SESSION_STORAGE_KEY = "buswagen_demo_session";
-
-const ALL_NAV_ITEMS: Record<string, ShellNavItem> = {
-  dispatch: {
-    id: "dispatch",
-    label: "Torre de Control",
-    href: "/dispatch",
-    phaseTag: "Líneas Regulares",
-  },
-  fleet: {
-    id: "fleet",
-    label: "Flota y Conductores",
-    href: "/fleet",
-    phaseTag: "Maestros",
-  },
-  hrTimesheets: {
-    id: "hrTimesheets",
-    label: "Cuadre Horario RRHH",
-    href: "/hr-timesheets",
-    phaseTag: "Nóminas",
-  },
-  myShift: {
-    id: "myShift",
-    label: "Mi Hoja de Ruta",
-    href: "/my-shift",
-    phaseTag: "Móvil",
-  },
-  finance: {
-    id: "finance",
-    label: "Cierre Económico",
-    href: "/finance",
-    phaseTag: "Facturación",
-  },
+const NAV_DISPATCH: ShellNavItem = {
+  id: "dispatch",
+  label: "Torre de Control",
+  href: "/dispatch",
+  phaseTag: "Líneas Regulares",
 };
 
-const NAV_DISPATCH = ALL_NAV_ITEMS.dispatch as ShellNavItem;
-const NAV_FLEET = ALL_NAV_ITEMS.fleet as ShellNavItem;
-const NAV_HR = ALL_NAV_ITEMS.hrTimesheets as ShellNavItem;
-const NAV_DRIVER = ALL_NAV_ITEMS.myShift as ShellNavItem;
-const NAV_FINANCE = ALL_NAV_ITEMS.finance as ShellNavItem;
+const NAV_FLEET: ShellNavItem = {
+  id: "fleet",
+  label: "Flota y Conductores",
+  href: "/fleet",
+  phaseTag: "Maestros",
+};
 
-export const ROLE_DEFINITIONS: Record<OperationalRole, RoleDefinition> = {
+const NAV_HR: ShellNavItem = {
+  id: "hrTimesheets",
+  label: "Cuadre Horario RRHH",
+  href: "/hr-timesheets",
+  phaseTag: "Nóminas",
+};
+
+const NAV_DRIVER: ShellNavItem = {
+  id: "myShift",
+  label: "Mi Hoja de Ruta",
+  href: "/my-shift",
+  phaseTag: "Móvil",
+};
+
+const NAV_FINANCE: ShellNavItem = {
+  id: "finance",
+  label: "Cierre Económico",
+  href: "/finance",
+  phaseTag: "Facturación",
+};
+
+export const ROLE_DEFINITIONS: Record<ActorRole, RoleDefinition> = {
   traffic_manager: {
     id: "traffic_manager",
     label: "Jefatura de Tráfico",
@@ -138,7 +139,7 @@ export const ROLE_DEFINITIONS: Record<OperationalRole, RoleDefinition> = {
   },
 };
 
-export const ROLE_SELECT_OPTIONS: readonly SelectOption[] = [
+export const ROLE_SELECT_OPTIONS: readonly DomainOption<ActorRole>[] = [
   { value: "traffic_manager", label: "Jefatura de Tráfico" },
   { value: "inspector", label: "Inspección en Pista" },
   { value: "sub_inspector", label: "Sub-inspección (Partes)" },
@@ -149,22 +150,23 @@ export const ROLE_SELECT_OPTIONS: readonly SelectOption[] = [
 
 export const DEFAULT_DEMO_SESSION: StoredDemoSession = {
   leadId: null,
-  demoOrgSlug: "autocares-demo",
+  demoOrgSlug: DEMO_ORG_SLUG,
   demoOrgName: "Autocares Demo S.L.",
   defaultRole: "traffic_manager",
   visitorName: null,
   visitorCompany: null,
 };
 
-export function isOperationalRole(value: unknown): value is OperationalRole {
-  return (
-    value === "traffic_manager" ||
-    value === "inspector" ||
-    value === "sub_inspector" ||
-    value === "hr_finance" ||
-    value === "driver" ||
-    value === "admin"
-  );
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readNonEmptyString(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 export function parseStoredDemoSession(raw: string | null): StoredDemoSession {
@@ -174,35 +176,25 @@ export function parseStoredDemoSession(raw: string | null): StoredDemoSession {
 
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) {
+    if (!isRecord(parsed)) {
       return DEFAULT_DEMO_SESSION;
     }
 
-    const record = parsed as Record<string, unknown>;
-    const role = isOperationalRole(record.default_role)
-      ? record.default_role
+    const role: ActorRole = isActorRole(parsed.default_role)
+      ? parsed.default_role
       : DEFAULT_DEMO_SESSION.defaultRole;
 
     return {
-      leadId: typeof record.lead_id === "string" ? record.lead_id : null,
+      leadId: readNonEmptyString(parsed.lead_id),
       demoOrgSlug:
-        typeof record.demo_org_slug === "string" && record.demo_org_slug
-          ? record.demo_org_slug
-          : DEFAULT_DEMO_SESSION.demoOrgSlug,
+        readNonEmptyString(parsed.demo_org_slug) ??
+        DEFAULT_DEMO_SESSION.demoOrgSlug,
       demoOrgName:
-        typeof record.demo_org_name === "string" && record.demo_org_name
-          ? record.demo_org_name
-          : DEFAULT_DEMO_SESSION.demoOrgName,
+        readNonEmptyString(parsed.demo_org_name) ??
+        DEFAULT_DEMO_SESSION.demoOrgName,
       defaultRole: role,
-      visitorName:
-        typeof record.visitor_name === "string" && record.visitor_name.trim()
-          ? record.visitor_name.trim()
-          : null,
-      visitorCompany:
-        typeof record.visitor_company === "string" &&
-        record.visitor_company.trim()
-          ? record.visitor_company.trim()
-          : null,
+      visitorName: readNonEmptyString(parsed.visitor_name),
+      visitorCompany: readNonEmptyString(parsed.visitor_company),
     };
   } catch {
     return DEFAULT_DEMO_SESSION;

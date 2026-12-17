@@ -1,17 +1,10 @@
-import type { TenantContextHeaders } from "@shared/api/client";
+import type { ActorRole, TenantContext } from "@shared/model/session";
 
-export type TimesheetActorRole =
-  | "traffic_manager"
-  | "inspector"
-  | "sub_inspector"
-  | "hr_finance"
-  | "driver"
-  | "admin";
+/** @deprecated Usar ActorRole desde @shared/model/session */
+export type TimesheetActorRole = ActorRole;
 
-export interface TimesheetTenantContext extends TenantContextHeaders {
-  readonly orgSlug: string;
-  readonly role: TimesheetActorRole;
-}
+/** @deprecated Usar TenantContext desde @shared/model/session */
+export type TimesheetTenantContext = TenantContext;
 
 export type TimesheetStatus = "draft" | "validated";
 
@@ -91,7 +84,7 @@ export interface UnrecordedExpeditionItem {
 export interface TimesheetsOverviewData {
   readonly organization_slug: string;
   readonly organization_name: string;
-  readonly active_role: TimesheetActorRole;
+  readonly active_role: ActorRole;
   readonly service_date: string;
   readonly entries_count: number;
   readonly validated_count: number;
@@ -127,12 +120,12 @@ export const TIMESHEET_STATUS_META: Record<
   validated: { label: "Validado RRHH", tone: "success" },
 };
 
-const TIMESHEET_VALIDATE_ROLES = new Set<TimesheetActorRole>([
+const TIMESHEET_VALIDATE_ROLES = new Set<ActorRole>([
   "admin",
   "sub_inspector",
   "hr_finance",
 ]);
 
-export function canValidateTimesheets(role: TimesheetActorRole): boolean {
+export function canValidateTimesheets(role: ActorRole): boolean {
   return TIMESHEET_VALIDATE_ROLES.has(role);
 }
