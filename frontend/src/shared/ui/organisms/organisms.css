@@ -671,3 +671,119 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* --------------------------------------------------------------------------
+   6. BOARD HEADER BAR (Cabecera canónica de tableros operativos)
+   -------------------------------------------------------------------------- */
+.bw-board-header-wrap {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-board-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-stack-sm) var(--gap-inline-md);
+}
+
+.bw-board-header__copy {
+  min-width: 0;
+  flex: 1 1 24rem;
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+}
+
+.bw-board-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-board-header__title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-lg-size);
+  line-height: var(--type-heading-lg-leading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.bw-board-header__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-xs);
+}
+
+.bw-board-header__subtitle {
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-secondary);
+}
+
+.bw-board-header__actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-board-header__toolbar {
+  width: 100%;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   7. FORBIDDEN STATE VIEW (Bloqueo RBAC 403 sin escalado de rol embebido)
+   -------------------------------------------------------------------------- */
+.bw-forbidden-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+  max-width: 44rem;
+}
+
+.bw-forbidden-state__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-forbidden-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-danger-strong);
+}
+
+.bw-forbidden-state__title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-md-size);
+  line-height: var(--type-heading-md-leading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.bw-forbidden-state__description {
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-secondary);
+}
+
+.bw-forbidden-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}

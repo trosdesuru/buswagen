@@ -1,18 +1,21 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { t } from "@shared/i18n";
-import { AppIcon, Avatar, Button } from "../atoms";
-import { DataTableCard, type DataTableColumn } from "./DataTableCard";
-import { KpiStrip } from "./KpiStrip";
+import { AppIcon, Avatar, Badge, Button } from "../atoms";
 import {
+  BoardHeaderBar,
+  DataTableCard,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  ForbiddenStateView,
+  KpiStrip,
   Modal,
   SideDrawer,
+  type DataTableColumn,
 } from "./index";
 import { isTopOverlay, pushOverlay } from "./overlay";
 
@@ -381,5 +384,58 @@ describe("shared/ui/organisms (A3.2a: DataTableCard paginada y KpiStrip)", () =>
     expect(loadingHtml).toContain("bw-kpi-strip--cols-4");
     expect(loadingHtml).toContain('aria-busy="true"');
     expect(loadingHtml).toContain("bw-skeleton");
+  });
+});
+
+describe("shared/ui/organisms (A3.2b: BoardHeaderBar y ForbiddenStateView)", () => {
+  it("BoardHeaderBar renderiza <header> con <h1>, subtítulo, badges, acciones y toolbar opcional", () => {
+    const html = renderToStaticMarkup(
+      <BoardHeaderBar
+        title="Torre de Control · Autocares Demo S.L."
+        subtitle="Supervisión de expediciones en tiempo real."
+        badges={<Badge tone="danger" label="2 abiertas" />}
+        actions={
+          <Button variant="primary" size="sm">
+            Nueva expedición
+          </Button>
+        }
+        toolbar={<div>Barra de jornada</div>}
+      />,
+    );
+
+    expect(html).toContain("bw-board-header-wrap");
+    expect(html).toContain("<header");
+    expect(html).toContain('<h1 class="bw-board-header__title">');
+    expect(html).toContain("Torre de Control · Autocares Demo S.L.");
+    expect(html).toContain("Supervisión de expediciones en tiempo real.");
+    expect(html).toContain("2 abiertas");
+    expect(html).toContain("Nueva expedición");
+    expect(html).toContain("Barra de jornada");
+  });
+
+  it("ForbiddenStateView usa defaults i18n, soporta headingLevel y slots sin escalado de rol embebido", () => {
+    const defaultHtml = renderToStaticMarkup(
+      <ForbiddenStateView title="Acceso denegado a Flota" />,
+    );
+    expect(defaultHtml).toContain('<h1 class="bw-forbidden-state__title">');
+    expect(defaultHtml).toContain("Acceso denegado a Flota");
+    expect(defaultHtml).toContain(t("errors.forbiddenBadge"));
+    expect(defaultHtml).toContain(t("errors.forbiddenDefault"));
+
+    const customHtml = renderToStaticMarkup(
+      <ForbiddenStateView
+        headingLevel="h2"
+        title="Sin permisos de validación"
+        description="Contacta con administración."
+        badgeLabel="RBAC 403"
+        roleBadge={<Badge tone="info" label="Inspección" />}
+        action={<Button size="xs">Volver</Button>}
+      />,
+    );
+    expect(customHtml).toContain('<h2 class="bw-forbidden-state__title">');
+    expect(customHtml).toContain("RBAC 403");
+    expect(customHtml).toContain("Inspección");
+    expect(customHtml).toContain("Contacta con administración.");
+    expect(customHtml).toContain("Volver");
   });
 });
