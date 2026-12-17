@@ -21,7 +21,7 @@ export const INITIAL_VEHICLE_FORM: VehicleFormValues = {
   plateNumber: "",
   modelName: "",
   capacity: "55",
-  depotName: "Cochera Zona Franca",
+  depotName: "",
   status: "active",
 };
 
