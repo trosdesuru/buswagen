@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Templates UI — Plantillas de tablero y contención aislada (100% tokens)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. OPERATIONAL BOARD TEMPLATE
+   -------------------------------------------------------------------------- */
+.bw-board-template {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+}
+
+.bw-board-template__banners {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+}
+
+.bw-board-template__toolbar {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-board-template__body {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+}
+
+/* --------------------------------------------------------------------------
+   2. ERROR FALLBACK TEMPLATE (Autónomo sin dependencia de widgets/features)
+   -------------------------------------------------------------------------- */
+.bw-error-fallback-wrap {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.bw-error-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+  max-width: 44rem;
+}
+
+.bw-error-fallback__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-error-fallback__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-danger-strong);
+}
+
+.bw-error-fallback__title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-md-size);
+  line-height: var(--type-heading-md-leading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.bw-error-fallback__description {
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  color: var(--text-secondary);
+}
+
+.bw-error-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
