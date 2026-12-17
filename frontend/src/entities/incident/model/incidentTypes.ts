@@ -33,14 +33,14 @@ export interface IncidentCreatePayload {
 }
 
 export interface IncidentResolvePayload {
-  status: IncidentResolutionStatus;
-  replacement_vehicle_id?: string | null;
-  replacement_driver_id?: string | null;
-  mark_original_vehicle_maintenance?: boolean;
-  mark_original_driver_on_leave?: boolean;
-  restore_expedition_status?: DailyExpeditionItem["status"] | null;
-  resolution_notes?: string | null;
-  expected_version?: number | null;
+  readonly status: IncidentResolutionStatus;
+  readonly replacement_vehicle_id?: string | null;
+  readonly replacement_driver_id?: string | null;
+  readonly mark_original_vehicle_maintenance?: boolean;
+  readonly mark_original_driver_on_leave?: boolean;
+  readonly restore_expedition_status?: DailyExpeditionItem["status"] | null;
+  readonly resolution_notes?: string | null;
+  readonly expected_version: number;
 }
 
 export interface VehicleReliefCandidateItem {

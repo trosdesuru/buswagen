@@ -116,7 +116,7 @@ export interface TimesheetUpsertPayload {
 
 export interface TimesheetValidatePayload {
   readonly notes?: string | null;
-  readonly expected_version?: number | null;
+  readonly expected_version: number;
 }
 
 export const TIMESHEET_STATUS_META: Record<
