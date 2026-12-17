@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Organismos UI — Overlays y contenedores operativos (100% tokens semánticos)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. MODAL (Dialog nativo en top-layer con ::backdrop semántico)
+   -------------------------------------------------------------------------- */
+@keyframes bw-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2)) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bw-modal {
+  margin: auto;
+  padding: var(--inset-none);
+  border: none;
+  background-color: transparent;
+  color: var(--text-primary);
+  max-width: calc(100vw - var(--space-8));
+  max-height: calc(100dvh - var(--space-8));
+  overflow: visible;
+}
+
+.bw-modal::backdrop {
+  background-color: var(--bg-backdrop);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.bw-modal--sm {
+  width: min(28rem, calc(100vw - var(--space-8)));
+}
+
+.bw-modal--md {
+  width: min(34rem, calc(100vw - var(--space-8)));
+}
+
+.bw-modal--lg {
+  width: min(44rem, calc(100vw - var(--space-8)));
+}
+
+.bw-modal__focus-shell {
+  width: 100%;
+  outline: none;
+}
+
+.bw-modal__panel {
+  width: 100%;
+  max-height: calc(100dvh - var(--space-8));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  border: var(--border-width-default) solid var(--border-default);
+  box-shadow: var(--elevation-card);
+  animation: bw-modal-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bw-modal__header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-inline-md);
+  padding: var(--inset-card) var(--inset-panel);
+  border-bottom: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-modal__heading {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-modal__leading {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bw-modal__titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline-xs);
+}
+
+.bw-modal__title {
+  font-family: var(--font-display);
+  font-size: var(--type-heading-sm-size);
+  line-height: var(--type-heading-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-modal__subtitle {
+  font-family: var(--font-body);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-modal__close {
+  flex: 0 0 auto;
+  padding: var(--inset-button-borderless);
+}
+
+.bw-modal__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-md);
+  padding: var(--inset-panel);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bw-modal__footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-inline-sm);
+  padding: var(--inset-card) var(--inset-panel);
+  border-top: var(--border-width-default) solid var(--border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-modal__panel {
+    animation: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .bw-modal {
+    max-width: calc(100vw - var(--space-4));
+    max-height: calc(100dvh - var(--space-4));
+  }
+
+  .bw-modal--sm,
+  .bw-modal--md,
+  .bw-modal--lg {
+    width: calc(100vw - var(--space-4));
+  }
+
+  .bw-modal__header,
+  .bw-modal__body,
+  .bw-modal__footer {
+    padding: var(--inset-card);
+  }
+}
