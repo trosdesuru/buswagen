@@ -5,17 +5,17 @@
 
 :root {
   /* ------------------------------------------------------------------------
-1. SUPERFICIES (--bg-*)
+     1. SUPERFICIES (--bg-*)
      ------------------------------------------------------------------------ */
   --bg-canvas: var(--color-core-white);
   --bg-surface: var(--color-gray-50);
   --bg-surface-subtle: var(--color-gray-100);
-  --bg-surface-muted: var(--color-gray-500);
+  --bg-surface-muted: var(--color-gray-200);
   --bg-elevated: var(--color-overlay-white-60);
   --bg-drawer-glass: var(--color-overlay-white-80);
   --bg-backdrop: var(--color-core-white);
-  --bg-accent: var(--color-blue-500);
-  --bg-accent-hover: var(--color-blue-600);
+  --bg-accent: var(--color-blue-600);
+  --bg-accent-hover: var(--color-blue-700);
   --bg-accent-subtle: var(--color-blue-100);
   --bg-accent-tint: var(--color-overlay-blue-10);
   --bg-contrast: var(--color-blue-950);
@@ -30,44 +30,44 @@
   --bg-button-primary-hover-overlay: var(--color-overlay-black-5);
 
   /* ------------------------------------------------------------------------
-2. TEXTO (--text-*)
+     2. TEXTO (--text-*)
      ------------------------------------------------------------------------ */
   --text-primary: var(--color-gray-900);
-  --text-secondary: var(--color-gray-500);
-  --text-muted: var(--color-gray-300);
+  --text-secondary: var(--color-gray-700);
+  --text-muted: var(--color-gray-600);
   --text-inverse: var(--color-core-white);
   --text-inverse-muted: var(--color-blue-100);
   --text-on-banner: var(--color-core-white);
   --text-on-banner-muted: var(--color-blue-100);
-  --text-disabled: var(--color-gray-300);
-  --text-placeholder: var(--color-gray-400);
-  --text-accent: var(--color-blue-200);
+  --text-disabled: var(--color-gray-500);
+  --text-placeholder: var(--color-gray-600);
+  --text-accent: var(--color-blue-700);
   --text-brand-highlight: var(--color-orange-200);
-  --text-danger: var(--color-red-200);
-  --text-danger-strong: var(--color-red-300);
-  --text-warning: var(--color-amber-400);
+  --text-danger: var(--color-red-400);
+  --text-danger-strong: var(--color-red-500);
+  --text-warning: var(--color-orange-900);
   --text-badge-info: var(--color-blue-950);
 
   /* ------------------------------------------------------------------------
-3. BORDES (--border-*)
+     3. BORDES (--border-*)
      ------------------------------------------------------------------------ */
   --border-default: var(--color-gray-200);
   --border-subtle: var(--color-gray-100);
   --border-strong: var(--color-gray-900);
   --border-disabled: var(--color-gray-400);
-  --border-accent: var(--color-blue-500);
-  --border-badge-info: var(--color-blue-100);
-  --border-danger: var(--color-red-300);
+  --border-accent: var(--color-blue-600);
+  --border-badge-info: var(--color-blue-200);
+  --border-danger: var(--color-red-400);
   --border-drawer-glass: var(--color-overlay-black-10);
 
   --border-width-default: var(--border-width-thin);
   --border-width-focus: var(--border-width-medium);
 
   /* ------------------------------------------------------------------------
-4. ESTADOS OPERATIVOS UNIFICADOS (--status-<tono>-<propiedad>)
+     4. ESTADOS OPERATIVOS UNIFICADOS (--status-<tono>-<propiedad>)
      ------------------------------------------------------------------------ */
   --status-success-bg: var(--color-overlay-green-20);
-  --status-success-fg: var(--color-green-800);
+  --status-success-fg: var(--color-green-900);
   --status-success-border: var(--color-green-600);
 
   --status-info-bg: var(--color-overlay-blue-20);
@@ -79,7 +79,7 @@
   --status-warning-border: var(--color-orange-400);
 
   --status-danger-bg: var(--color-overlay-red-20);
-  --status-danger-fg: var(--color-red-300);
+  --status-danger-fg: var(--color-red-400);
   --status-danger-border: var(--color-red-400);
 
   --status-neutral-bg: var(--color-gray-100);
@@ -93,12 +93,12 @@
   --badge-warning-bg: var(--status-warning-bg);
   --badge-warning-fg: var(--status-warning-fg);
   --badge-danger-bg: var(--status-danger-bg);
-  --badge-danger-fg: var(--color-red-400);
+  --badge-danger-fg: var(--status-danger-fg);
   --badge-neutral-bg: var(--status-neutral-bg);
   --badge-neutral-fg: var(--status-neutral-fg);
 
   /* ------------------------------------------------------------------------
-5. ESPACIADO, INSETS Y DIMENSIONES DE LAYOUT (--gap-* / --inset-* / --layout-*)
+     5. ESPACIADO, INSETS Y DIMENSIONES DE LAYOUT (--gap-* / --inset-* / --layout-*)
      ------------------------------------------------------------------------ */
   --gap-inline-xs: var(--space-15);
   --gap-inline-sm: var(--space-2);
@@ -132,7 +132,7 @@
   --layout-topbar-height: var(--size-topbar);
 
   /* ------------------------------------------------------------------------
-6. FORMA Y TAMAÑOS DE INDICADORES (--radius-* / --indicator-* / --icon-*)
+     6. FORMA Y TAMAÑOS DE INDICADORES (--radius-* / --indicator-* / --icon-*)
      ------------------------------------------------------------------------ */
   --radius-control: var(--radius-md);
   --radius-card: var(--radius-lg);
@@ -149,7 +149,7 @@
   --skeleton-default-height: var(--size-md);
 
   /* ------------------------------------------------------------------------
-7. ROLES TIPOGRÁFICOS (--font-* / --weight-* / --type-*)
+     7. ROLES TIPOGRÁFICOS (--font-* / --weight-* / --type-*)
      ------------------------------------------------------------------------ */
   --font-body: var(--font-sans);
   --font-display: var(--font-sans);
@@ -193,7 +193,7 @@
   --type-display-lg-leading: var(--leading-4xl);
 
   /* ------------------------------------------------------------------------
-8. ELEVACIÓN (--elevation-*)
+     8. ELEVACIÓN (--elevation-*)
      ------------------------------------------------------------------------ */
   --elevation-sidebar: var(--shadow-right-sm);
   --elevation-drawer: var(--shadow-right-md);
@@ -202,65 +202,87 @@
 }
 
 /* ==========================================================================
-   MODO OSCURO — Reasignación exclusiva de alias semánticos
+   MODO OSCURO — Paridad 1:1 de todos los alias cromáticos (WCAG 2.2 AA)
    ========================================================================== */
 [data-theme="dark"] {
+  /* 1. SUPERFICIES (--bg-*) */
   --bg-canvas: var(--color-gray-950);
   --bg-surface: var(--color-gray-900);
   --bg-surface-subtle: var(--color-gray-800);
-  --bg-elevated: var(--color-overlay-gray-950-40);
-  --bg-drawer-glass: var(--color-overlay-black-10);
-  --bg-accent-hover: var(--color-blue-400);
-  --bg-accent-subtle: var(--color-blue-50);
+  --bg-surface-muted: var(--color-gray-800);
+  --bg-elevated: var(--color-overlay-gray-950-80);
+  --bg-drawer-glass: var(--color-overlay-gray-950-88);
+  --bg-backdrop: var(--color-gray-950);
+  --bg-accent: var(--color-blue-600);
+  --bg-accent-hover: var(--color-blue-700);
+  --bg-accent-subtle: var(--color-blue-900);
   --bg-accent-tint: var(--color-overlay-blue-20);
   --bg-contrast: var(--color-gray-900);
   --bg-banner: var(--color-blue-900);
   --bg-danger: var(--color-red-300);
   --bg-danger-hover: var(--color-red-200);
-  --bg-tooltip: var(--color-gray-200);
+  --bg-tooltip: var(--color-gray-800);
   --bg-disabled: var(--color-gray-800);
   --bg-hover: var(--color-overlay-white-10);
   --bg-placeholder: var(--color-overlay-white-10);
+  --bg-danger-overlay: var(--color-overlay-red-95);
+  --bg-button-primary-hover-overlay: var(--color-overlay-white-10);
 
+  /* 2. TEXTO (--text-*) */
   --text-primary: var(--color-gray-100);
   --text-secondary: var(--color-gray-200);
-  --text-muted: var(--color-gray-400);
-  --text-inverse: var(--color-gray-900);
+  --text-muted: var(--color-gray-300);
+  --text-inverse: var(--color-core-white);
   --text-inverse-muted: var(--color-gray-200);
   --text-on-banner: var(--color-gray-100);
-  --text-on-banner-muted: var(--color-blue-100);
+  --text-on-banner-muted: var(--color-blue-50);
   --text-disabled: var(--color-gray-300);
+  --text-placeholder: var(--color-gray-300);
+  --text-accent: var(--color-blue-50);
   --text-brand-highlight: var(--color-orange-200);
-  --text-danger: var(--color-red-50);
-  --text-danger-strong: var(--color-red-100);
+  --text-danger: var(--color-red-25);
+  --text-danger-strong: var(--color-red-25);
+  --text-warning: var(--color-orange-200);
   --text-badge-info: var(--color-blue-50);
 
-  --border-default: var(--color-gray-800);
-  --border-subtle: var(--color-gray-900);
+  /* 3. BORDES (--border-*) */
+  --border-default: var(--color-gray-500);
+  --border-subtle: var(--color-gray-800);
   --border-strong: var(--color-gray-100);
-  --border-badge-info: var(--color-blue-400);
-  --border-danger: var(--color-red-100);
-  --border-drawer-glass: var(--color-overlay-white-10);
+  --border-disabled: var(--color-gray-700);
+  --border-accent: var(--color-blue-200);
+  --border-badge-info: var(--color-blue-300);
+  --border-danger: var(--color-red-50);
+  --border-drawer-glass: var(--color-overlay-white-20);
 
-  --status-success-fg: var(--color-green-400);
-  --status-success-border: var(--color-green-500);
+  /* 4. ESTADOS OPERATIVOS UNIFICADOS */
+  --status-success-bg: var(--color-overlay-green-20);
+  --status-success-fg: var(--color-green-100);
+  --status-success-border: var(--color-green-400);
 
-  --status-info-fg: var(--color-blue-100);
+  --status-info-bg: var(--color-overlay-blue-20);
+  --status-info-fg: var(--color-blue-50);
   --status-info-border: var(--color-blue-300);
 
-  --status-warning-fg: var(--color-orange-200);
+  --status-warning-bg: var(--color-overlay-orange-20);
+  --status-warning-fg: var(--color-orange-100);
   --status-warning-border: var(--color-orange-300);
 
-  --status-danger-fg: var(--color-red-50);
-  --status-danger-border: var(--color-red-200);
+  --status-danger-bg: var(--color-overlay-red-20);
+  --status-danger-fg: var(--color-red-25);
+  --status-danger-border: var(--color-red-50);
 
   --status-neutral-bg: var(--color-gray-800);
-  --status-neutral-fg: var(--color-gray-200);
+  --status-neutral-fg: var(--color-gray-100);
   --status-neutral-border: var(--color-brown-200);
 
+  --badge-success-bg: var(--status-success-bg);
   --badge-success-fg: var(--status-success-fg);
+  --badge-info-bg: var(--status-info-bg);
   --badge-info-fg: var(--status-info-fg);
+  --badge-warning-bg: var(--status-warning-bg);
   --badge-warning-fg: var(--status-warning-fg);
+  --badge-danger-bg: var(--status-danger-bg);
   --badge-danger-fg: var(--status-danger-fg);
   --badge-neutral-bg: var(--status-neutral-bg);
   --badge-neutral-fg: var(--status-neutral-fg);
