@@ -532,3 +532,60 @@
   width: calc(var(--icon-button-target-size) + var(--gap-inline-xs));
   height: calc(var(--icon-button-target-size) + var(--gap-inline-xs));
 }
+
+/* --------------------------------------------------------------------------
+   7. PROGRESS BAR
+   -------------------------------------------------------------------------- */
+.bw-progress {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-placeholder);
+  border: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-progress--sm {
+  height: var(--gap-inline-xs);
+}
+
+.bw-progress--md {
+  height: var(--indicator-dot-size);
+}
+
+.bw-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 180ms ease;
+}
+
+.bw-progress__fill--accent {
+  background-color: var(--border-accent);
+}
+
+.bw-progress__fill--success {
+  background-color: var(--status-success-border);
+}
+
+.bw-progress__fill--info {
+  background-color: var(--status-info-border);
+}
+
+.bw-progress__fill--warning {
+  background-color: var(--status-warning-border);
+}
+
+.bw-progress__fill--danger {
+  background-color: var(--status-danger-border);
+}
+
+.bw-progress__fill--neutral {
+  background-color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-progress__fill {
+    transition: none;
+  }
+}
