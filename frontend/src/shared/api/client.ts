@@ -1,3 +1,23 @@
+import {
+  ApiClientError,
+  CONTRACT_ERROR_STATUS,
+  CONTRACT_INVALID_ERROR_CODE,
+  REQUEST_TIMEOUT_STATUS,
+  TIMEOUT_ERROR_CODE,
+  extractApiErrorMessage,
+} from "./errors";
+
+export {
+  ApiClientError,
+  CONTRACT_ERROR_STATUS,
+  CONTRACT_INVALID_ERROR_CODE,
+  REQUEST_TIMEOUT_STATUS,
+  TIMEOUT_ERROR_CODE,
+  extractApiErrorMessage,
+  isAbortError,
+} from "./errors";
+export type { ApiClientErrorOptions } from "./errors";
+
 export interface TenantContextHeaders {
   readonly orgSlug: string;
   readonly role: string;
@@ -19,30 +39,22 @@ export interface ResponseSchema<TOutput> {
       };
 }
 
-export class ApiClientError extends Error {
-  readonly status: number;
-  readonly payload: unknown;
-
-  constructor(message: string, status: number, payload: unknown = null) {
-    super(message);
-    this.name = "ApiClientError";
-    this.status = status;
-    this.payload = payload;
-  }
-}
-
-export interface ApiRequestOptions<TResponse = unknown> {
+export interface ApiRequestOptions<TResponse> {
   readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;
   readonly tenant?: TenantContextHeaders;
   readonly headers?: Readonly<Record<string, string>>;
   readonly signal?: AbortSignal;
+  readonly timeoutMs?: number;
   readonly fallbackErrorMessage?: string;
-  readonly schema?: ResponseSchema<TResponse>;
+  readonly schema: ResponseSchema<TResponse>;
 }
 
 const DEFAULT_API_BASE_URL = "http://localhost:8000";
-const CONTRACT_ERROR_STATUS = 502;
+const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+const REQUEST_ID_HEADER = "X-Request-ID";
+const MAX_REQUEST_ID_LENGTH = 64;
+const REQUEST_ID_PATTERN = /^[a-zA-Z0-9._-]+$/;
 
 function stripTrailingSlashes(value: string): string {
   let end = value.length;
@@ -62,47 +74,46 @@ function buildApiUrl(path: string): string {
   return `${getApiBaseUrl()}${normalizedPath}`;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+function isValidRequestId(value: string): boolean {
+  return (
+    value.length > 0 &&
+    value.length <= MAX_REQUEST_ID_LENGTH &&
+    REQUEST_ID_PATTERN.test(value)
+  );
 }
 
-function getNonEmptyString(value: unknown): string | null {
-  if (typeof value !== "string") {
-    return null;
+function applyRequestIdHeader(requestHeaders: Record<string, string>): string {
+  for (const [key, value] of Object.entries(requestHeaders)) {
+    if (key.toLowerCase() === REQUEST_ID_HEADER.toLowerCase()) {
+      const trimmed = value.trim();
+      if (isValidRequestId(trimmed)) {
+        return trimmed;
+      }
+      delete requestHeaders[key];
+    }
   }
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+
+  const generated = crypto.randomUUID();
+  requestHeaders[REQUEST_ID_HEADER] = generated;
+  return generated;
 }
 
-function extractFirstValidationMessage(
-  detail: readonly unknown[],
-): string | null {
-  const firstItem = detail[0];
-  if (!isRecord(firstItem)) {
-    return null;
+function resolveTimeoutMs(timeoutMs: number | undefined): number {
+  if (timeoutMs !== undefined && Number.isFinite(timeoutMs) && timeoutMs > 0) {
+    return timeoutMs;
   }
-  return getNonEmptyString(firstItem.msg);
+  return DEFAULT_REQUEST_TIMEOUT_MS;
 }
 
-export function extractApiErrorMessage(
-  payload: unknown,
-  fallback: string,
-): string {
-  if (!isRecord(payload)) {
-    return fallback;
-  }
-
-  const { detail } = payload;
-  const directMessage = getNonEmptyString(detail);
-  if (directMessage) {
-    return directMessage;
-  }
-
-  if (Array.isArray(detail)) {
-    return extractFirstValidationMessage(detail) ?? fallback;
-  }
-
-  return fallback;
+function buildRequestSignal(
+  externalSignal: AbortSignal | undefined,
+  timeoutMs: number,
+): { readonly signal: AbortSignal; readonly timeoutSignal: AbortSignal } {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const signal = externalSignal
+    ? AbortSignal.any([timeoutSignal, externalSignal])
+    : timeoutSignal;
+  return { signal, timeoutSignal };
 }
 
 function formatSchemaIssue(issue: ResponseSchemaIssue | undefined): string {
@@ -114,16 +125,28 @@ function formatSchemaIssue(issue: ResponseSchemaIssue | undefined): string {
   return `${fieldPath}: ${issue.message}`;
 }
 
+function readResponseRequestId(
+  response: Response,
+  fallbackRequestId: string,
+): string {
+  const headerValue = response.headers.get(REQUEST_ID_HEADER)?.trim();
+  if (headerValue && headerValue.length > 0) {
+    return headerValue;
+  }
+  return fallbackRequestId;
+}
+
 export async function apiRequest<TResponse>(
   path: string,
-  options: ApiRequestOptions<TResponse> = {},
+  options: ApiRequestOptions<TResponse>,
 ): Promise<TResponse> {
   const {
     method = "GET",
     body,
     tenant,
     headers,
-    signal,
+    signal: externalSignal,
+    timeoutMs,
     fallbackErrorMessage,
     schema,
   } = options;
@@ -142,15 +165,52 @@ export async function apiRequest<TResponse>(
     requestHeaders["X-User-Role"] = tenant.role;
   }
 
-  const response = await fetch(buildApiUrl(path), {
-    method,
-    headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal,
-  });
+  const requestId = applyRequestIdHeader(requestHeaders);
+  const resolvedTimeoutMs = resolveTimeoutMs(timeoutMs);
+  const { signal, timeoutSignal } = buildRequestSignal(
+    externalSignal,
+    resolvedTimeoutMs,
+  );
 
-  const payload: unknown =
-    response.status === 204 ? null : await response.json().catch(() => null);
+  let response: Response;
+  let payload: unknown;
+
+  try {
+    response = await fetch(buildApiUrl(path), {
+      method,
+      headers: requestHeaders,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
+
+    payload =
+      response.status === 204
+        ? undefined
+        : await response.json().catch(() => null);
+  } catch (error: unknown) {
+    const isTimeoutError =
+      (timeoutSignal.aborted && !externalSignal?.aborted) ||
+      (typeof DOMException !== "undefined" &&
+        error instanceof DOMException &&
+        error.name === "TimeoutError");
+
+    if (isTimeoutError) {
+      throw new ApiClientError(
+        `La petición al servidor superó el tiempo límite (${resolvedTimeoutMs} ms).`,
+        REQUEST_TIMEOUT_STATUS,
+        null,
+        {
+          requestId,
+          code: TIMEOUT_ERROR_CODE,
+          details: { timeoutMs: resolvedTimeoutMs },
+        },
+      );
+    }
+
+    throw error;
+  }
+
+  const responseRequestId = readResponseRequestId(response, requestId);
 
   if (!response.ok) {
     const fallback =
@@ -160,21 +220,24 @@ export async function apiRequest<TResponse>(
       extractApiErrorMessage(payload, fallback),
       response.status,
       payload,
+      { requestId: responseRequestId },
     );
   }
 
-  if (schema) {
-    const parsed = schema.safeParse(payload);
-    if (!parsed.success) {
-      const detail = formatSchemaIssue(parsed.error.issues[0]);
-      throw new ApiClientError(
-        `Contrato de respuesta inválido desde el servidor (${detail}).`,
-        CONTRACT_ERROR_STATUS,
-        payload,
-      );
-    }
-    return parsed.data;
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) {
+    const detail = formatSchemaIssue(parsed.error.issues[0]);
+    throw new ApiClientError(
+      `Contrato de respuesta inválido desde el servidor (${detail}).`,
+      CONTRACT_ERROR_STATUS,
+      payload,
+      {
+        requestId: responseRequestId,
+        code: CONTRACT_INVALID_ERROR_CODE,
+        details: parsed.error.issues,
+      },
+    );
   }
 
-  return payload as TResponse;
+  return parsed.data;
 }

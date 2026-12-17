@@ -1,9 +1,10 @@
 import { apiRequest } from "@shared/api/client";
-import type {
-  DemoAccessSession,
-  DemoLeadFormValues,
-  FleetSizeBracket,
-  OperationalPainPoint,
+import {
+  demoAccessSessionSchema,
+  type DemoAccessSession,
+  type DemoLeadFormValues,
+  type FleetSizeBracket,
+  type OperationalPainPoint,
 } from "../model/demoLeads";
 
 interface DemoLeadApiRequest {
@@ -34,6 +35,7 @@ export function requestDemoAccess(
   return apiRequest<DemoAccessSession>("/api/v1/leads/demo-access", {
     method: "POST",
     body: requestBody,
+    schema: demoAccessSessionSchema,
     fallbackErrorMessage: "No se pudo activar el entorno demo.",
   });
 }

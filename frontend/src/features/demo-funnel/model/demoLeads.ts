@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { SelectOption } from "@shared/ui/atoms";
 
 export type FleetSizeBracket = "1_10" | "11_30" | "31_75" | "76_plus";
@@ -29,6 +30,20 @@ export interface DemoAccessSession {
   readonly default_role: string;
   readonly redirect_path: string;
 }
+
+export const demoAccessSessionSchema: z.ZodType<DemoAccessSession> = z.object({
+  lead_id: z.string().uuid(),
+  demo_org_slug: z.string().min(1),
+  demo_org_name: z.string().min(1),
+  default_role: z.string().min(1),
+  redirect_path: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => value.startsWith("/") && !value.startsWith("//"),
+      "La ruta de redirección debe ser relativa al dominio.",
+    ),
+});
 
 export const INITIAL_DEMO_FORM_VALUES: DemoLeadFormValues = {
   fullName: "",

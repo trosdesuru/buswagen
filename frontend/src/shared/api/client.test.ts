@@ -1,163 +1,253 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import {
-  ApiClientError,
-  apiRequest,
-  extractApiErrorMessage,
-  getApiBaseUrl,
-} from "./client";
+import { apiRequest } from "./client";
+import { ApiClientError, isAbortError } from "./errors";
 
-const ORIGINAL_API_URL = process.env.NEXT_PUBLIC_API_URL;
-const DEMO_TENANT = { orgSlug: "autocares-demo", role: "traffic_manager" };
+const sampleSchema = z.object({
+  id: z.string(),
+  version: z.number().int().positive(),
+});
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-  if (ORIGINAL_API_URL === undefined) {
-    delete process.env.NEXT_PUBLIC_API_URL;
-  } else {
-    process.env.NEXT_PUBLIC_API_URL = ORIGINAL_API_URL;
+function createJsonResponse(body: unknown, init?: ResponseInit): Response {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
-});
+  return new Response(JSON.stringify(body), {
+    ...init,
+    headers,
+  });
+}
 
-describe("getApiBaseUrl", () => {
-  it("normalizes trailing slashes from NEXT_PUBLIC_API_URL", () => {
-    process.env.NEXT_PUBLIC_API_URL = "https://api.buswagen.es///";
-    expect(getApiBaseUrl()).toBe("https://api.buswagen.es");
+function getCapturedHeaders(
+  mockFetch: ReturnType<typeof vi.fn<typeof fetch>>,
+): Headers {
+  const firstCall = mockFetch.mock.calls[0];
+  if (!firstCall) {
+    throw new Error("Se esperaba al menos una llamada a fetch.");
+  }
+  return new Headers(firstCall[1]?.headers);
+}
+
+async function expectApiClientError(
+  promise: Promise<unknown>,
+): Promise<ApiClientError> {
+  try {
+    await promise;
+  } catch (error: unknown) {
+    if (error instanceof ApiClientError) {
+      return error;
+    }
+    throw error;
+  }
+  throw new Error("Se esperaba un ApiClientError y la promesa se resolvió.");
+}
+
+describe("apiRequest (Zero Trust HTTP client)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
-  it("falls back to localhost:8000 when env variable is unset", () => {
-    delete process.env.NEXT_PUBLIC_API_URL;
-    expect(getApiBaseUrl()).toBe("http://localhost:8000");
-  });
-});
+  it("valida payload con Zod y envía cabeceras tenant y X-Request-ID generado", async () => {
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        createJsonResponse(
+          { id: "exp-1", version: 2 },
+          { status: 200, headers: { "X-Request-ID": "server-req-01" } },
+        ),
+      );
+    vi.stubGlobal("fetch", mockFetch);
 
-describe("extractApiErrorMessage", () => {
-  it("returns string detail directly when present", () => {
-    expect(
-      extractApiErrorMessage({ detail: "Conflicto de horario" }, "Fallback"),
-    ).toBe("Conflicto de horario");
-  });
-
-  it("extracts the first validation msg from FastAPI 422 array", () => {
-    expect(
-      extractApiErrorMessage(
-        { detail: [{ msg: "Field required" }, { msg: "Second error" }] },
-        "Fallback",
-      ),
-    ).toBe("Field required");
-  });
-
-  it("falls back when payload is empty or malformed", () => {
-    expect(extractApiErrorMessage(null, "Error por defecto")).toBe(
-      "Error por defecto",
-    );
-    expect(extractApiErrorMessage({ detail: "   " }, "Error por defecto")).toBe(
-      "Error por defecto",
-    );
-  });
-});
-
-describe("apiRequest", () => {
-  it("sends tenant headers, JSON body and validates response against Zod schema", async () => {
-    process.env.NEXT_PUBLIC_API_URL = "http://localhost:8000";
-    const schema = z.object({
-      id: z.string(),
-      line_code: z.string(),
+    const result = await apiRequest("/api/v1/dispatch/expeditions/exp-1", {
+      method: "PATCH",
+      tenant: { orgSlug: "autocares-demo", role: "traffic_manager" },
+      body: { expected_version: 1 },
+      schema: sampleSchema,
     });
 
-    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(JSON.stringify({ id: "line-1", line_code: "L-04" }), {
-        status: 201,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
+    expect(result).toEqual({ id: "exp-1", version: 2 });
 
-    const data = await apiRequest("/api/v1/dispatch/lines", {
-      method: "POST",
-      tenant: DEMO_TENANT,
-      body: { line_code: "L-04" },
-      schema,
-    });
-
-    expect(data).toEqual({ id: "line-1", line_code: "L-04" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-
-    const firstCall = fetchMock.mock.calls[0];
-    expect(firstCall?.[0]).toBe("http://localhost:8000/api/v1/dispatch/lines");
-
-    const headers = new Headers(firstCall?.[1]?.headers);
-    expect(headers.get("Accept")).toBe("application/json");
-    expect(headers.get("Content-Type")).toBe("application/json");
-    expect(headers.get("X-Org-Slug")).toBe("autocares-demo");
-    expect(headers.get("X-User-Role")).toBe("traffic_manager");
+    const headers = getCapturedHeaders(mockFetch);
+    expect(headers.get("accept")).toBe("application/json");
+    expect(headers.get("content-type")).toBe("application/json");
+    expect(headers.get("x-org-slug")).toBe("autocares-demo");
+    expect(headers.get("x-user-role")).toBe("traffic_manager");
+    expect(headers.get("x-request-id")).toMatch(/^[a-zA-Z0-9._-]{1,64}$/);
   });
 
-  it("throws ApiClientError with HTTP 502 when server payload breaks Zod contract", async () => {
-    const schema = z.object({
-      drivers_count: z.number(),
-    });
+  it("preserva X-Request-ID personalizado y lo usa como correlación de error si no hay eco", async () => {
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        createJsonResponse(
+          { detail: "Conflicto de concurrencia" },
+          { status: 409 },
+        ),
+      );
+    vi.stubGlobal("fetch", mockFetch);
 
-    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(JSON.stringify({ drivers_count: "not-a-number" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-
-    await expect(
-      apiRequest("/api/v1/dispatch/board", { tenant: DEMO_TENANT, schema }),
-    ).rejects.toMatchObject({
-      name: "ApiClientError",
-      status: 502,
-      message: expect.stringContaining("drivers_count"),
-    });
-  });
-
-  it("throws ApiClientError with server status and detail on HTTP 409 conflict", async () => {
-    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          detail: "El vehículo BUS-102 está inmovilizado en taller.",
-        }),
-        {
-          status: 409,
-          headers: { "Content-Type": "application/json" },
-        },
-      ),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-
-    let caughtError: unknown;
-    try {
-      await apiRequest("/api/v1/dispatch/expeditions/exp-1/assign", {
+    const error = await expectApiClientError(
+      apiRequest("/api/v1/dispatch/expeditions/exp-1/assign", {
         method: "PATCH",
-        tenant: DEMO_TENANT,
-        body: { vehicle_id: "bus-102" },
-      });
-    } catch (error: unknown) {
-      caughtError = error;
-    }
+        headers: { "x-request-id": "trace-custom-409" },
+        schema: sampleSchema,
+      }),
+    );
 
-    expect(caughtError).toBeInstanceOf(ApiClientError);
-    if (caughtError instanceof ApiClientError) {
-      expect(caughtError.status).toBe(409);
-      expect(caughtError.message).toContain("BUS-102");
-    }
+    const headers = getCapturedHeaders(mockFetch);
+    expect(headers.get("x-request-id")).toBe("trace-custom-409");
+    expect(error.status).toBe(409);
+    expect(error.isConflict).toBe(true);
+    expect(error.isForbidden).toBe(false);
+    expect(error.isValidationError).toBe(false);
+    expect(error.message).toBe("Conflicto de concurrencia");
+    expect(error.requestId).toBe("trace-custom-409");
   });
 
-  it("returns null on HTTP 204 No Content without parsing JSON", async () => {
-    const fetchMock = vi
+  it("valida respuestas 204 No Content devolviendo undefined para z.void()", async () => {
+    const mockFetch = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response(null, { status: 204 }));
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", mockFetch);
 
-    const result = await apiRequest<null>("/api/v1/dispatch/noop", {
+    const result = await apiRequest("/api/v1/dispatch/expeditions/exp-1", {
       method: "DELETE",
+      schema: z.void(),
     });
 
-    expect(result).toBeNull();
+    expect(result).toBeUndefined();
+  });
+
+  it("lanza ApiClientError 502 CONTRACT_INVALID si el payload incumple el esquema Zod", async () => {
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        createJsonResponse(
+          { id: "exp-1", version: 0 },
+          { status: 200, headers: { "X-Request-ID": "trace-bad-contract" } },
+        ),
+      );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const error = await expectApiClientError(
+      apiRequest("/api/v1/dispatch/expeditions/exp-1", {
+        schema: sampleSchema,
+      }),
+    );
+
+    expect(error.status).toBe(502);
+    expect(error.code).toBe("CONTRACT_INVALID");
+    expect(error.isContractError).toBe(true);
+    expect(error.requestId).toBe("trace-bad-contract");
+    expect(error.message).toContain("version:");
+    expect(Array.isArray(error.details)).toBe(true);
+  });
+
+  it("expone getters isForbidden (403) e isValidationError (422) y extrae detail Pydantic", async () => {
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          { detail: "Sin permisos RBAC", code: "RBAC_DENIED" },
+          { status: 403, headers: { "X-Request-ID": "trace-403" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          { detail: [{ msg: "Campo obligatorio" }] },
+          { status: 422, headers: { "X-Request-ID": "trace-422" } },
+        ),
+      );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const forbidden = await expectApiClientError(
+      apiRequest("/api/v1/timesheets/overview", { schema: sampleSchema }),
+    );
+    expect(forbidden.isForbidden).toBe(true);
+    expect(forbidden.code).toBe("RBAC_DENIED");
+    expect(forbidden.requestId).toBe("trace-403");
+
+    const validation = await expectApiClientError(
+      apiRequest("/api/v1/leads/demo-access", {
+        method: "POST",
+        schema: sampleSchema,
+      }),
+    );
+    expect(validation.isValidationError).toBe(true);
+    expect(validation.message).toBe("Campo obligatorio");
+    expect(validation.requestId).toBe("trace-422");
+  });
+
+  it("lanza ApiClientError 408 TIMEOUT cuando se excede timeoutMs", async () => {
+    const mockFetch = vi.fn<typeof fetch>((_input, init) => {
+      return new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal;
+        if (signal?.aborted) {
+          reject(signal.reason);
+          return;
+        }
+        signal?.addEventListener(
+          "abort",
+          () => {
+            reject(
+              signal.reason ?? new DOMException("Timed out", "TimeoutError"),
+            );
+          },
+          { once: true },
+        );
+      });
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const error = await expectApiClientError(
+      apiRequest("/api/v1/dispatch/board", {
+        timeoutMs: 25,
+        schema: sampleSchema,
+      }),
+    );
+
+    const sentHeaders = getCapturedHeaders(mockFetch);
+    expect(error.status).toBe(408);
+    expect(error.code).toBe("TIMEOUT");
+    expect(error.isTimeout).toBe(true);
+    expect(error.requestId).toBe(sentHeaders.get("x-request-id"));
+  });
+
+  it("propaga AbortError nativo cuando aborta la señal externa", async () => {
+    const controller = new AbortController();
+    const mockFetch = vi.fn<typeof fetch>((_input, init) => {
+      return new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal;
+        if (signal?.aborted) {
+          reject(new DOMException("Aborted", "AbortError"));
+          return;
+        }
+        signal?.addEventListener(
+          "abort",
+          () => {
+            reject(new DOMException("Aborted", "AbortError"));
+          },
+          { once: true },
+        );
+      });
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const pending = apiRequest("/api/v1/dispatch/board", {
+      signal: controller.signal,
+      timeoutMs: 5_000,
+      schema: sampleSchema,
+    });
+    controller.abort();
+
+    try {
+      await pending;
+      throw new Error("Se esperaba cancelación por AbortError.");
+    } catch (error: unknown) {
+      expect(error).not.toBeInstanceOf(ApiClientError);
+      expect(isAbortError(error)).toBe(true);
+    }
   });
 });
