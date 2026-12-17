@@ -8,6 +8,7 @@ import { EntityCell } from "./EntityCell";
 import { FilterPillGroup } from "./FilterPillGroup";
 import { FormField } from "./FormField";
 import { KpiCard } from "./KpiCard";
+import { NavigationItem } from "./NavigationItem";
 
 describe("shared/ui/molecules (A2.1: FormField, AlertBanner y EmptyState)", () => {
   it("FormField vincula label, input, errorMessage y helperText mediante aria-describedby y aria-invalid", () => {
@@ -205,5 +206,67 @@ describe("shared/ui/molecules (A2.2a: KpiCard, EntityCell y FilterPillGroup)", (
     expect(html).toContain("(14)");
     expect(html).toContain("(2)");
     expect(html).toContain("disabled");
+  });
+});
+
+describe("shared/ui/molecules (A2.2b: NavigationItem)", () => {
+  it("renderiza enlace <a> sin <li> raíz, con aria-current='page' cuando está activo y chevron opcional", () => {
+    const html = renderToStaticMarkup(
+      <NavigationItem
+        label="Torre de Control"
+        icon="home"
+        href="/dispatch"
+        active
+        hasChevron
+      />,
+    );
+
+    expect(html).toMatch(/^<a\b/);
+    expect(html).not.toContain("<li");
+    expect(html).toContain('href="/dispatch"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain("bw-nav-item bw-nav-item--active");
+    expect(html).toContain("bw-nav-item__chevron");
+    expect(html).toContain("Torre de Control");
+  });
+
+  it("renderiza <button> autocontenido con aria-pressed y sin inyectar clases bw-button", () => {
+    const html = renderToStaticMarkup(
+      <NavigationItem
+        label="Cambiar tema"
+        icon="theme"
+        pressed
+        onClick={() => undefined}
+      />,
+    );
+
+    expect(html).toMatch(/^<button\b/);
+    expect(html).not.toContain("<li");
+    expect(html).not.toContain("bw-button");
+    expect(html).toContain('type="button"');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain("bw-nav-item bw-nav-item--action");
+  });
+
+  it("renderiza <span> con aria-disabled cuando está deshabilitado o no recibe acción", () => {
+    const staticHtml = renderToStaticMarkup(
+      <NavigationItem label="Próximamente" icon="settings" />,
+    );
+    expect(staticHtml).toMatch(/^<span\b/);
+    expect(staticHtml).not.toContain("<li");
+    expect(staticHtml).toContain('aria-disabled="true"');
+    expect(staticHtml).toContain("bw-nav-item--disabled");
+
+    const disabledLinkHtml = renderToStaticMarkup(
+      <NavigationItem
+        label="Cierre económico"
+        icon="services"
+        href="/finance"
+        disabled
+      />,
+    );
+    expect(disabledLinkHtml).toMatch(/^<span\b/);
+    expect(disabledLinkHtml).not.toContain("<a");
+    expect(disabledLinkHtml).toContain('aria-disabled="true"');
   });
 });

@@ -812,3 +812,68 @@
   font-family: var(--font-numeric);
   font-variant-numeric: tabular-nums;
 }
+
+/* --------------------------------------------------------------------------
+   11. NAVIGATION ITEM
+   -------------------------------------------------------------------------- */
+.bw-nav-item {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  padding: var(--inset-control-sm);
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-xs);
+  background-color: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--type-label-sm-size);
+  line-height: var(--type-label-sm-leading);
+  font-weight: var(--weight-regular);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.bw-nav-item__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+a.bw-nav-item,
+button.bw-nav-item--action {
+  cursor: pointer;
+}
+
+a.bw-nav-item:hover,
+button.bw-nav-item--action:hover {
+  background-color: var(--bg-hover);
+}
+
+a.bw-nav-item:focus-visible,
+button.bw-nav-item--action:focus-visible {
+  outline: var(--border-width-focus) solid var(--border-accent);
+  outline-offset: var(--border-width-focus);
+}
+
+.bw-nav-item--active {
+  background-color: var(--bg-accent-tint);
+  color: var(--text-accent);
+  font-weight: var(--weight-medium);
+}
+
+.bw-nav-item--disabled,
+span.bw-nav-item[aria-disabled="true"] {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.bw-nav-item__chevron {
+  margin-left: auto;
+}

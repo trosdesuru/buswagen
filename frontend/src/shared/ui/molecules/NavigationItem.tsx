@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@shared/lib/cn";
-import { AppIcon, type AppIconName } from "../atoms/AppIcon";
+import { AppIcon, type AppIconName } from "../atoms";
+import "./molecules.css";
 
 export interface NavigationItemProps {
   readonly label: string;
@@ -9,6 +10,8 @@ export interface NavigationItemProps {
   readonly active?: boolean;
   readonly hasChevron?: boolean;
   readonly pressed?: boolean;
+  readonly disabled?: boolean;
+  readonly className?: string;
   readonly onClick?: () => void;
 }
 
@@ -19,58 +22,57 @@ export function NavigationItem({
   active = false,
   hasChevron = false,
   pressed,
+  disabled = false,
+  className,
   onClick,
 }: Readonly<NavigationItemProps>) {
-  const baseClassName = cn("bw-nav-item", active && "bw-nav-item--active");
+  const baseClassName = cn(
+    "bw-nav-item",
+    active && "bw-nav-item--active",
+    className,
+  );
 
   const content = (
     <>
       <AppIcon name={icon} />
-      <span>{label}</span>
+      <span className="bw-nav-item__label">{label}</span>
       {hasChevron ? (
         <AppIcon name="chevron" className="bw-nav-item__chevron" />
       ) : null}
     </>
   );
 
-  if (href) {
+  if (!disabled && href) {
     return (
-      <li>
-        <Link
-          className={baseClassName}
-          href={href}
-          aria-current={active ? "page" : undefined}
-        >
-          {content}
-        </Link>
-      </li>
+      <Link
+        className={baseClassName}
+        href={href}
+        aria-current={active ? "page" : undefined}
+      >
+        {content}
+      </Link>
     );
   }
 
-  if (onClick) {
+  if (!disabled && onClick) {
     return (
-      <li>
-        <button
-          type="button"
-          className={cn(
-            "bw-button bw-button--ghost bw-button--full",
-            baseClassName,
-            "bw-nav-item--action",
-          )}
-          aria-pressed={pressed}
-          onClick={onClick}
-        >
-          {content}
-        </button>
-      </li>
+      <button
+        type="button"
+        className={cn(baseClassName, "bw-nav-item--action")}
+        aria-pressed={pressed}
+        onClick={onClick}
+      >
+        {content}
+      </button>
     );
   }
 
   return (
-    <li>
-      <span className={baseClassName} aria-disabled="true">
-        {content}
-      </span>
-    </li>
+    <span
+      className={cn(baseClassName, "bw-nav-item--disabled")}
+      aria-disabled="true"
+    >
+      {content}
+    </span>
   );
 }

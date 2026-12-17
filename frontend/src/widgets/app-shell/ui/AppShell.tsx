@@ -19,8 +19,8 @@ import { useDemoSession } from "@features/demo-shell/model/DemoSessionContext";
 import {
   DEMO_SESSION_STORAGE_KEY,
   ROLE_SELECT_OPTIONS,
-  isOperationalRole,
 } from "@features/demo-shell/model/roleConfig";
+import { isActorRole } from "@shared/model/session";
 import { t } from "@shared/i18n";
 import { cn } from "@shared/lib/cn";
 import { AppIcon, Avatar, Badge, Button, Card, Input } from "@shared/ui/atoms";
@@ -280,24 +280,30 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
             >
               <h2>{t("navigation.sectionOperations")}</h2>
               <ul>
-                <NavigationItem
-                  label={t("navigation.dispatch")}
-                  icon="home"
-                  href="/dispatch"
-                  active={pathname === "/dispatch"}
-                />
-                <NavigationItem
-                  label={t("navigation.incidents")}
-                  icon="alert"
-                  href="/incidents"
-                  active={pathname === "/incidents"}
-                />
-                <NavigationItem
-                  label={t("navigation.hrTimesheets")}
-                  icon="clock"
-                  href="/hr-timesheets"
-                  active={pathname === "/hr-timesheets"}
-                />
+                <li>
+                  <NavigationItem
+                    label={t("navigation.dispatch")}
+                    icon="home"
+                    href="/dispatch"
+                    active={pathname === "/dispatch"}
+                  />
+                </li>
+                <li>
+                  <NavigationItem
+                    label={t("navigation.incidents")}
+                    icon="alert"
+                    href="/incidents"
+                    active={pathname === "/incidents"}
+                  />
+                </li>
+                <li>
+                  <NavigationItem
+                    label={t("navigation.hrTimesheets")}
+                    icon="clock"
+                    href="/hr-timesheets"
+                    active={pathname === "/hr-timesheets"}
+                  />
+                </li>
               </ul>
             </nav>
 
@@ -307,24 +313,30 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
             >
               <h2>{t("navigation.sectionResources")}</h2>
               <ul>
-                <NavigationItem
-                  label={t("navigation.drivers")}
-                  icon="drivers"
-                  href="/drivers"
-                  active={pathname === "/drivers"}
-                />
-                <NavigationItem
-                  label={t("navigation.fleet")}
-                  icon="fleet"
-                  href="/fleet"
-                  active={pathname === "/fleet"}
-                />
-                <NavigationItem
-                  label={t("navigation.services")}
-                  icon="services"
-                  href="/services"
-                  active={pathname === "/services"}
-                />
+                <li>
+                  <NavigationItem
+                    label={t("navigation.drivers")}
+                    icon="drivers"
+                    href="/drivers"
+                    active={pathname === "/drivers"}
+                  />
+                </li>
+                <li>
+                  <NavigationItem
+                    label={t("navigation.fleet")}
+                    icon="fleet"
+                    href="/fleet"
+                    active={pathname === "/fleet"}
+                  />
+                </li>
+                <li>
+                  <NavigationItem
+                    label={t("navigation.services")}
+                    icon="services"
+                    href="/services"
+                    active={pathname === "/services"}
+                  />
+                </li>
               </ul>
             </nav>
           </div>
@@ -396,7 +408,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
                         key={option.value}
                         checked={option.value === activeRole}
                         onSelect={() => {
-                          if (isOperationalRole(option.value)) {
+                          if (isActorRole(option.value)) {
                             setActiveRole(option.value);
                           }
                         }}
