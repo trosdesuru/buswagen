@@ -73,6 +73,7 @@ function createExpedition(
     driver_id: SAMPLE_DRIVER.id,
     status: "in_progress",
     notes: null,
+    version: 1,
     created_at: "2026-12-15T05:00:00Z",
     line: SAMPLE_LINE,
     vehicle: SAMPLE_VEHICLE_ACTIVE,

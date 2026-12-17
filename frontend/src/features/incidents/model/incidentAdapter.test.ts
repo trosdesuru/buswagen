@@ -95,6 +95,7 @@ const SAMPLE_EXPEDITION: DailyExpeditionItem = {
   driver_id: ORIGINAL_DRIVER.id,
   status: "incident",
   notes: null,
+  version: 1,
   created_at: CREATED_AT,
   line: SAMPLE_LINE,
   vehicle: ORIGINAL_BUS,

@@ -75,6 +75,7 @@ export interface DailyExpeditionItem {
   readonly driver_id: string | null;
   readonly status: ExpeditionStatus;
   readonly notes: string | null;
+  readonly version: number;
   readonly created_at: string;
   readonly line: RegularLineItem;
   readonly vehicle: VehicleItem | null;
@@ -109,6 +110,7 @@ export interface ExpeditionAssignPayload {
   readonly driver_id?: string | null;
   readonly status?: ExpeditionStatus | null;
   readonly notes?: string | null;
+  readonly expected_version: number;
 }
 
 export interface GenerateExpeditionsResult {

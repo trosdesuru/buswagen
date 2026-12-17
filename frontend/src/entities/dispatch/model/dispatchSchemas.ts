@@ -65,11 +65,12 @@ export const dailyExpeditionSchema: z.ZodType<DailyExpeditionItem> = z.object({
   service_code: z.string(),
   planned_start: z.string(),
   planned_end: z.string(),
-  duration_minutes: z.number(),
+  duration_minutes: z.number().int().nonnegative(),
   vehicle_id: z.string().nullable(),
   driver_id: z.string().nullable(),
   status: expeditionStatusSchema,
   notes: z.string().nullable(),
+  version: z.number().int().positive(),
   created_at: z.string(),
   line: regularLineSchema,
   vehicle: vehicleItemSchema.nullable(),
@@ -79,9 +80,9 @@ export const dailyExpeditionSchema: z.ZodType<DailyExpeditionItem> = z.object({
 const dispatchDriverBoardItemSchema: z.ZodType<DispatchDriverBoardItem> =
   z.object({
     driver: driverItemSchema,
-    monthly_minutes: z.number(),
-    monthly_hours_target: z.number(),
-    monthly_hours_percent: z.number(),
+    monthly_minutes: z.number().int().nonnegative(),
+    monthly_hours_target: z.number().int().nonnegative(),
+    monthly_hours_percent: z.number().int().nonnegative(),
     active_expeditions: z.array(dailyExpeditionSchema),
     upcoming_expeditions: z.array(dailyExpeditionSchema),
   });
@@ -91,10 +92,10 @@ export const dispatchBoardSchema: z.ZodType<DispatchBoardData> = z.object({
   organization_name: z.string(),
   active_role: fleetActorRoleSchema,
   service_date: z.string(),
-  drivers_count: z.number(),
-  available_drivers_count: z.number(),
-  active_vehicles_count: z.number(),
-  total_vehicles_count: z.number(),
+  drivers_count: z.number().int().nonnegative(),
+  available_drivers_count: z.number().int().nonnegative(),
+  active_vehicles_count: z.number().int().nonnegative(),
+  total_vehicles_count: z.number().int().nonnegative(),
   drivers: z.array(dispatchDriverBoardItemSchema),
   unassigned_expeditions: z.array(dailyExpeditionSchema),
   vehicles: z.array(vehicleItemSchema),
@@ -103,7 +104,7 @@ export const dispatchBoardSchema: z.ZodType<DispatchBoardData> = z.object({
 export const generateExpeditionsResultSchema: z.ZodType<GenerateExpeditionsResult> =
   z.object({
     service_date: z.string(),
-    created_count: z.number(),
-    skipped_count: z.number(),
+    created_count: z.number().int().nonnegative(),
+    skipped_count: z.number().int().nonnegative(),
     expeditions: z.array(dailyExpeditionSchema),
   });

@@ -18,6 +18,7 @@ import {
   type DriverItem,
   type VehicleItem,
 } from "@entities/fleet/model/fleetTypes";
+import { t } from "@shared/i18n";
 import {
   Badge,
   Button,
@@ -31,7 +32,8 @@ const AUTO_STATUS_VALUE = "auto";
 type StatusSelectValue = typeof AUTO_STATUS_VALUE | ExpeditionStatus;
 
 interface SubmitErrorState {
-  readonly status: number | null;
+  readonly isConflict: boolean;
+  readonly requestId: string | null;
   readonly message: string;
 }
 
@@ -109,6 +111,7 @@ export interface ExpeditionAssignFormProps {
   readonly drivers: readonly DriverItem[];
   readonly onSaved: (updated: DailyExpeditionItem) => void;
   readonly onCancel: () => void;
+  readonly onConflictReload?: () => void;
 }
 
 export function ExpeditionAssignForm({
@@ -118,6 +121,7 @@ export function ExpeditionAssignForm({
   drivers,
   onSaved,
   onCancel,
+  onConflictReload,
 }: Readonly<ExpeditionAssignFormProps>) {
   const [vehicleId, setVehicleId] = useState<string>(
     expedition.vehicle_id ?? "",
@@ -154,6 +158,7 @@ export function ExpeditionAssignForm({
       vehicle_id: vehicleId || null,
       driver_id: driverId || null,
       notes: trimmedNotes.length > 0 ? trimmedNotes : null,
+      expected_version: expedition.version,
       ...(statusValue !== AUTO_STATUS_VALUE ? { status: statusValue } : {}),
     };
 
@@ -167,14 +172,15 @@ export function ExpeditionAssignForm({
     } catch (error: unknown) {
       if (error instanceof DispatchApiError) {
         setSubmitError({
-          status: error.status,
+          isConflict: error.isConflict,
+          requestId: error.requestId,
           message: error.message,
         });
       } else {
         setSubmitError({
-          status: null,
-          message:
-            "No se pudo guardar la asignación. Verifica la conexión con el backend.",
+          isConflict: false,
+          requestId: null,
+          message: t("errors.connectionFailed"),
         });
       }
     } finally {
@@ -253,18 +259,25 @@ export function ExpeditionAssignForm({
 
       {submitError ? (
         <div className="bw-dispatch-assign-form__alert" role="alert">
-          {submitError.status === 409 ? (
+          {submitError.isConflict ? (
             <div>
               <Badge tone="danger" label="Conflicto operativo · HTTP 409" />
             </div>
           ) : null}
           <p>{submitError.message}</p>
+          {submitError.isConflict && onConflictReload ? (
+            <div>
+              <Button variant="secondary" size="xs" onClick={onConflictReload}>
+                {t("common.retry")}
+              </Button>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
       <div className="bw-dispatch-assign-form__actions">
         <Button variant="ghost" size="sm" onClick={onCancel}>
-          Cancelar
+          {t("common.cancel")}
         </Button>
         <Button
           type="submit"
