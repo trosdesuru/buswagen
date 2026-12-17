@@ -537,12 +537,14 @@
    7. PROGRESS BAR
    -------------------------------------------------------------------------- */
 .bw-progress {
-  position: relative;
+  display: block;
   width: 100%;
+  appearance: none;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background-color: var(--bg-placeholder);
   border: var(--border-width-default) solid var(--border-subtle);
+  --bw-progress-fill-color: var(--border-accent);
 }
 
 .bw-progress--sm {
@@ -553,39 +555,50 @@
   height: var(--indicator-dot-size);
 }
 
-.bw-progress__fill {
-  display: block;
-  height: 100%;
+.bw-progress--accent {
+  --bw-progress-fill-color: var(--border-accent);
+}
+
+.bw-progress--success {
+  --bw-progress-fill-color: var(--status-success-border);
+}
+
+.bw-progress--info {
+  --bw-progress-fill-color: var(--status-info-border);
+}
+
+.bw-progress--warning {
+  --bw-progress-fill-color: var(--status-warning-border);
+}
+
+.bw-progress--danger {
+  --bw-progress-fill-color: var(--status-danger-border);
+}
+
+.bw-progress--neutral {
+  --bw-progress-fill-color: var(--text-secondary);
+}
+
+.bw-progress::-webkit-progress-bar {
   border-radius: var(--radius-pill);
+  background-color: var(--bg-placeholder);
+}
+
+.bw-progress::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background-color: var(--bw-progress-fill-color);
   transition: width 180ms ease;
 }
 
-.bw-progress__fill--accent {
-  background-color: var(--border-accent);
-}
-
-.bw-progress__fill--success {
-  background-color: var(--status-success-border);
-}
-
-.bw-progress__fill--info {
-  background-color: var(--status-info-border);
-}
-
-.bw-progress__fill--warning {
-  background-color: var(--status-warning-border);
-}
-
-.bw-progress__fill--danger {
-  background-color: var(--status-danger-border);
-}
-
-.bw-progress__fill--neutral {
-  background-color: var(--text-secondary);
+.bw-progress::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background-color: var(--bw-progress-fill-color);
+  transition: width 180ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bw-progress__fill {
+  .bw-progress::-webkit-progress-value,
+  .bw-progress::-moz-progress-bar {
     transition: none;
   }
 }

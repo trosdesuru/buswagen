@@ -222,7 +222,7 @@ describe("shared/ui/atoms (semántica accesible y pureza)", () => {
     expect(html).toContain('aria-describedby="checkbox-help"');
   });
 
-  it("ProgressBar expone atributos WAI-ARIA obligatorios y acota valores fuera de rango", () => {
+  it("ProgressBar usa <progress> nativo con aria-label obligatorio y normaliza valores fuera de rango", () => {
     const normalHtml = renderToStaticMarkup(
       <ProgressBar
         value={40}
@@ -234,27 +234,32 @@ describe("shared/ui/atoms (semántica accesible y pureza)", () => {
         aria-valuetext="40 de 60 horas"
       />,
     );
-    expect(normalHtml).toContain('role="progressbar"');
+    expect(normalHtml).toMatch(/^<progress\b/);
+    expect(normalHtml).not.toContain('role="progressbar"');
     expect(normalHtml).toContain('aria-label="Horas mensuales del conductor"');
-    expect(normalHtml).toContain('aria-valuemin="20"');
-    expect(normalHtml).toContain('aria-valuemax="60"');
-    expect(normalHtml).toContain('aria-valuenow="40"');
     expect(normalHtml).toContain('aria-valuetext="40 de 60 horas"');
+    expect(normalHtml).toContain('value="20"');
+    expect(normalHtml).toContain('max="40"');
     expect(normalHtml).toContain("bw-progress--sm");
-    expect(normalHtml).toContain("bw-progress__fill--success");
-    expect(normalHtml).toContain("width:50%");
+    expect(normalHtml).toContain("bw-progress--success");
 
     const overflowHtml = renderToStaticMarkup(
       <ProgressBar value={145} aria-label="Exceso de carga" />,
     );
-    expect(overflowHtml).toContain('aria-valuenow="100"');
-    expect(overflowHtml).toContain("width:100%");
+    expect(overflowHtml).toContain('value="100"');
+    expect(overflowHtml).toContain('max="100"');
 
     const underflowHtml = renderToStaticMarkup(
       <ProgressBar value={-15} aria-label="Sin carga" />,
     );
-    expect(underflowHtml).toContain('aria-valuenow="0"');
-    expect(underflowHtml).toContain("width:0%");
+    expect(underflowHtml).toContain('value="0"');
+    expect(underflowHtml).toContain('max="100"');
+
+    const nanHtml = renderToStaticMarkup(
+      <ProgressBar value={Number.NaN} aria-label="Carga indefinida" />,
+    );
+    expect(nanHtml).toContain('value="0"');
+    expect(nanHtml).toContain('max="100"');
   });
 
   it("ButtonLink renderiza un enlace <a> con variantes .bw-button compartidas", () => {

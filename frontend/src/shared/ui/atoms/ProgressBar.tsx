@@ -16,25 +16,24 @@ export interface ProgressBarProps {
   readonly className?: string;
 }
 
-function clampProgressRange(
+function normalizeProgress(
   value: number,
   min: number,
   max: number,
 ): {
-  readonly safeMin: number;
-  readonly safeMax: number;
-  readonly safeValue: number;
-  readonly percentage: number;
+  readonly normalizedValue: number;
+  readonly normalizedMax: number;
 } {
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeMax = Number.isFinite(max) && max > safeMin ? max : safeMin + 100;
   const safeValue = Number.isFinite(value)
     ? Math.min(safeMax, Math.max(safeMin, value))
     : safeMin;
-  const rawPercent = ((safeValue - safeMin) / (safeMax - safeMin)) * 100;
-  const percentage = Math.round(rawPercent * 100) / 100;
 
-  return { safeMin, safeMax, safeValue, percentage };
+  return {
+    normalizedValue: safeValue - safeMin,
+    normalizedMax: safeMax - safeMin,
+  };
 }
 
 export function ProgressBar({
@@ -47,26 +46,20 @@ export function ProgressBar({
   "aria-valuetext": ariaValueText,
   className,
 }: Readonly<ProgressBarProps>) {
-  const { safeMin, safeMax, safeValue, percentage } = clampProgressRange(
-    value,
-    min,
-    max,
-  );
+  const { normalizedValue, normalizedMax } = normalizeProgress(value, min, max);
 
   return (
-    <div
-      role="progressbar"
+    <progress
+      value={normalizedValue}
+      max={normalizedMax}
       aria-label={ariaLabel}
-      aria-valuemin={safeMin}
-      aria-valuemax={safeMax}
-      aria-valuenow={safeValue}
       aria-valuetext={ariaValueText}
-      className={cn("bw-progress", `bw-progress--${size}`, className)}
-    >
-      <span
-        className={cn("bw-progress__fill", `bw-progress__fill--${tone}`)}
-        style={{ width: `${percentage}%` }}
-      />
-    </div>
+      className={cn(
+        "bw-progress",
+        `bw-progress--${size}`,
+        `bw-progress--${tone}`,
+        className,
+      )}
+    />
   );
 }
