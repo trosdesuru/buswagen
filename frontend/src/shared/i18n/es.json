@@ -11,7 +11,8 @@
     "emptyDefault": "No hay registros disponibles.",
     "readOnlyMode": "Modo solo lectura",
     "all": "Todos",
-    "today": "Hoy"
+    "today": "Hoy",
+    "moreOptions": "Más opciones"
   },
   "errors": {
     "unexpectedTitle": "Se ha producido un error inesperado en esta vista",

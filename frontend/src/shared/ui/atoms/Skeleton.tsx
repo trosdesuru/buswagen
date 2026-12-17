@@ -1,3 +1,4 @@
+import { cn } from "@shared/lib/cn";
 import "./atoms.css";
 
 export type SkeletonShape = "none" | "control" | "card" | "pill";
@@ -6,20 +7,20 @@ export interface SkeletonProps {
   readonly width?: string;
   readonly height?: string;
   readonly shape?: SkeletonShape;
-  readonly ariaLabel?: string;
+  readonly className?: string;
 }
 
 export function Skeleton({
   width,
   height,
   shape = "control",
-  ariaLabel = "Cargando contenido",
-}: SkeletonProps) {
+  className,
+}: Readonly<SkeletonProps>) {
   return (
-    <progress
-      className={`bw-skeleton bw-skeleton--${shape}`}
+    <span
+      className={cn("bw-skeleton", `bw-skeleton--${shape}`, className)}
       style={{ width, height }}
-      aria-label={ariaLabel}
+      aria-hidden="true"
     />
   );
 }

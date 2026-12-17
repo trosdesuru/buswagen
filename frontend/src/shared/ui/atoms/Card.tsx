@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
+import { cn } from "@shared/lib/cn";
 import "./atoms.css";
 
 export type CardVariant = "default" | "subtle" | "elevated";
@@ -19,14 +20,12 @@ export function Card({
   children,
   ...rest
 }: Readonly<CardProps>) {
-  const classes = [
+  const classes = cn(
     "bw-card",
     `bw-card--${variant}`,
     `bw-card--pad-${padding}`,
-    className ?? "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    className,
+  );
 
   return (
     <Component className={classes} {...rest}>

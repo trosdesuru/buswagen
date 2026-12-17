@@ -9,6 +9,7 @@ import {
   IconChevronUp,
   IconClock,
   IconDots,
+  IconDotsVertical,
   IconDownload,
   IconEdit,
   IconFilter,
@@ -18,6 +19,7 @@ import {
   IconRefresh,
   IconRoute,
   IconSearch,
+  IconSelector,
   IconSettings,
   IconSun,
   IconUserCircle,
@@ -35,6 +37,7 @@ export type AppIconName =
   | "chevron-left"
   | "clock"
   | "close"
+  | "dots-vertical"
   | "download"
   | "drivers"
   | "edit"
@@ -46,6 +49,7 @@ export type AppIconName =
   | "profile"
   | "refresh"
   | "search"
+  | "selector"
   | "services"
   | "settings"
   | "sort-down"
@@ -63,6 +67,7 @@ const ICON_COMPONENTS: Record<AppIconName, TablerIconComponent> = {
   "chevron-left": IconChevronLeft,
   clock: IconClock,
   close: IconX,
+  "dots-vertical": IconDotsVertical,
   download: IconDownload,
   drivers: IconUsers,
   edit: IconEdit,
@@ -74,6 +79,7 @@ const ICON_COMPONENTS: Record<AppIconName, TablerIconComponent> = {
   profile: IconUserCircle,
   refresh: IconRefresh,
   search: IconSearch,
+  selector: IconSelector,
   services: IconRoute,
   settings: IconSettings,
   "sort-down": IconChevronDown,
