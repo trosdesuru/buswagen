@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { t } from "@shared/i18n";
 import { AppIcon, Avatar, Button } from "../atoms";
+import { DataTableCard, type DataTableColumn } from "./DataTableCard";
+import { KpiStrip } from "./KpiStrip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +15,11 @@ import {
   SideDrawer,
 } from "./index";
 import { isTopOverlay, pushOverlay } from "./overlay";
+
+const SAMPLE_COLUMNS: readonly DataTableColumn<"code">[] = [
+  { id: "code", label: "Servicio", sortKey: "code" },
+  { id: "status", label: "Estado", align: "right" },
+];
 
 describe("shared/ui/organisms/overlay (pila LIFO compartida)", () => {
   it("mantiene el orden LIFO para que solo el overlay superior capture Escape", () => {
@@ -239,5 +246,140 @@ describe("shared/ui/organisms (A3.1b: SideDrawer y DropdownMenu endurecidos)", (
       expect(html).toContain(`aria-controls="${menuIdMatch[1]}"`);
       expect(html).toContain(`aria-labelledby="${triggerIdMatch[1]}"`);
     }
+  });
+});
+
+describe("shared/ui/organisms (A3.2a: DataTableCard paginada y KpiStrip)", () => {
+  it("DataTableCard acota los nodos DOM renderizados por página y muestra el rango i18n", () => {
+    const rows = Array.from({ length: 12 }, (_, index) => (
+      <tr key={`row-${index + 1}`}>
+        <td>SRV-{index + 1}</td>
+        <td className="bw-data-table__cell--right">Operativo</td>
+      </tr>
+    ));
+
+    const html = renderToStaticMarkup(
+      <DataTableCard
+        title="Expediciones"
+        columns={SAMPLE_COLUMNS}
+        sortKey="code"
+        sortDirection="asc"
+        onSort={() => undefined}
+        pageSize={5}
+      >
+        {rows}
+      </DataTableCard>,
+    );
+
+    expect(html).toContain("SRV-1");
+    expect(html).toContain("SRV-5");
+    expect(html).not.toContain("SRV-6");
+    expect(html).toContain(`aria-label="${t("pagination.navigationLabel")}"`);
+    expect(html).toContain(
+      t("pagination.showingRange", { start: 1, end: 5, total: 12 }),
+    );
+    expect(html).toContain(t("pagination.pageOf", { page: 1, totalPages: 3 }));
+  });
+
+  it("DataTableCard acota páginas fuera de rango y soporta paginación controlada por servidor", () => {
+    const rows = Array.from({ length: 7 }, (_, index) => (
+      <tr key={`row-${index + 1}`}>
+        <td>BUS-{index + 1}</td>
+        <td>Activo</td>
+      </tr>
+    ));
+
+    const clampedHtml = renderToStaticMarkup(
+      <DataTableCard
+        title="Flota"
+        columns={SAMPLE_COLUMNS}
+        pageSize={5}
+        page={99}
+      >
+        {rows}
+      </DataTableCard>,
+    );
+    expect(clampedHtml).toContain("BUS-6");
+    expect(clampedHtml).toContain("BUS-7");
+    expect(clampedHtml).not.toContain("BUS-5");
+    expect(clampedHtml).toContain(
+      t("pagination.pageOf", { page: 2, totalPages: 2 }),
+    );
+
+    const serverSliceHtml = renderToStaticMarkup(
+      <DataTableCard
+        title="Histórico"
+        columns={SAMPLE_COLUMNS}
+        pageSize={25}
+        page={2}
+        totalItems={60}
+      >
+        <tr>
+          <td>REG-26</td>
+          <td>Validado</td>
+        </tr>
+      </DataTableCard>,
+    );
+    expect(serverSliceHtml).toContain("REG-26");
+    expect(serverSliceHtml).toContain(
+      t("pagination.showingRange", { start: 26, end: 50, total: 60 }),
+    );
+    expect(serverSliceHtml).toContain(
+      t("pagination.pageOf", { page: 2, totalPages: 3 }),
+    );
+  });
+
+  it("DataTableCard renderiza EmptyState con fallback i18n, estado de carga aria-busy y oculta paginación cuando no aplica", () => {
+    const emptyHtml = renderToStaticMarkup(
+      <DataTableCard title="Vacía" columns={SAMPLE_COLUMNS} isEmpty>
+        {null}
+      </DataTableCard>,
+    );
+    expect(emptyHtml).toContain("bw-empty-state");
+    expect(emptyHtml).toContain(t("common.emptyDefault"));
+    expect(emptyHtml).not.toContain("bw-data-table-card__pagination");
+
+    const loadingHtml = renderToStaticMarkup(
+      <DataTableCard
+        title="Cargando"
+        columns={SAMPLE_COLUMNS}
+        isLoading
+        skeletonRows={3}
+      >
+        {null}
+      </DataTableCard>,
+    );
+    expect(loadingHtml).toContain('aria-busy="true"');
+    expect(loadingHtml).toContain("bw-skeleton");
+    expect(loadingHtml).not.toContain("<table");
+  });
+
+  it("KpiStrip aplica columnas responsivas, aria-label y propaga isLoading a las KpiCard", () => {
+    const loadedHtml = renderToStaticMarkup(
+      <KpiStrip
+        ariaLabel="Indicadores de incidencias"
+        columns={3}
+        items={[
+          { id: "open", label: "Abiertas", value: 2, tone: "danger" },
+          { id: "progress", label: "En gestión", value: 1, tone: "warning" },
+          { id: "resolved", label: "Resueltas", value: 9, tone: "success" },
+        ]}
+      />,
+    );
+    expect(loadedHtml).toContain('aria-label="Indicadores de incidencias"');
+    expect(loadedHtml).toContain("bw-kpi-strip bw-kpi-strip--cols-3");
+    expect(loadedHtml).toContain("bw-kpi-card__value--danger");
+    expect(loadedHtml).toContain("Resueltas");
+
+    const loadingHtml = renderToStaticMarkup(
+      <KpiStrip
+        ariaLabel="Indicadores de flota"
+        isLoading
+        items={[{ id: "total", label: "Total", value: 42 }]}
+      />,
+    );
+    expect(loadingHtml).toContain("bw-kpi-strip--cols-4");
+    expect(loadingHtml).toContain('aria-busy="true"');
+    expect(loadingHtml).toContain("bw-skeleton");
   });
 });

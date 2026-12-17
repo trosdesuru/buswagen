@@ -457,3 +457,217 @@
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   4. DATA TABLE CARD & PAGINATION
+   -------------------------------------------------------------------------- */
+.bw-data-table-card {
+  width: 100%;
+  min-width: 0;
+  gap: var(--gap-stack-md);
+  padding: var(--inset-card);
+  border-radius: var(--radius-card);
+}
+
+.bw-data-table-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-stack-sm);
+}
+
+.bw-data-table-card__heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline-xs);
+}
+
+.bw-data-table-card__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-data-table-card__title {
+  font-family: var(--font-display);
+  font-size: var(--type-body-md-size);
+  line-height: var(--type-body-md-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-data-table-card__subtitle {
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+.bw-data-table-card__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-data-table-card__scroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.bw-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+}
+
+.bw-data-table th {
+  padding: var(--inset-control-sm);
+  border-bottom: var(--border-width-default) solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.bw-data-table th.bw-data-table__cell--center,
+.bw-data-table td.bw-data-table__cell--center {
+  text-align: center;
+}
+
+.bw-data-table th.bw-data-table__cell--right,
+.bw-data-table td.bw-data-table__cell--right {
+  text-align: right;
+}
+
+.bw-data-table td {
+  padding: var(--inset-control);
+  border-bottom: var(--border-width-default) solid var(--border-subtle);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.bw-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bw-data-table tbody tr:hover td {
+  background-color: var(--bg-hover);
+}
+
+.bw-data-table tbody tr[aria-selected="true"] td {
+  background-color: var(--bg-accent-tint);
+}
+
+.bw-data-table__sort-btn {
+  padding-left: var(--inset-none);
+  padding-right: var(--inset-none);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.bw-data-table__sort-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.bw-data-table__sort-icons {
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: var(--gap-button-icon);
+  vertical-align: middle;
+}
+
+.bw-data-table__sort-icon--active {
+  color: var(--text-accent);
+}
+
+.bw-data-table-card__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack-xs);
+  padding: var(--inset-control-sm) var(--inset-none);
+}
+
+.bw-data-table-card__empty-state {
+  margin-top: var(--gap-stack-sm);
+}
+
+.bw-data-table-card__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+  padding-top: var(--gap-stack-sm);
+  border-top: var(--border-width-default) solid var(--border-subtle);
+}
+
+.bw-data-table-card__range,
+.bw-data-table-card__page-indicator {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-data-table-card__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+}
+
+@media (max-width: 40rem) {
+  .bw-data-table-card__toolbar {
+    width: 100%;
+  }
+
+  .bw-data-table-card__pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bw-data-table-card__pager {
+    justify-content: space-between;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. KPI STRIP (Grid responsivo de tarjetas KPI)
+   -------------------------------------------------------------------------- */
+.bw-kpi-strip {
+  display: grid;
+  gap: var(--gap-stack-md);
+}
+
+.bw-kpi-strip--cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bw-kpi-strip--cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bw-kpi-strip--cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 56rem) {
+  .bw-kpi-strip--cols-3,
+  .bw-kpi-strip--cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 36rem) {
+  .bw-kpi-strip--cols-2,
+  .bw-kpi-strip--cols-3,
+  .bw-kpi-strip--cols-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

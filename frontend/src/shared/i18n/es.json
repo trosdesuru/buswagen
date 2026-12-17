@@ -79,5 +79,12 @@
     "title": "Cuadre Horario y Dietas (RRHH)",
     "exportCsv": "Exportar CSV nóminas",
     "validateAction": "Validar jornada"
+  },
+  "pagination": {
+    "navigationLabel": "Paginación de la tabla",
+    "showingRange": "Mostrando {{start}}–{{end}} de {{total}}",
+    "pageOf": "Página {{page}} de {{totalPages}}",
+    "previous": "Anterior",
+    "next": "Siguiente"
   }
 }
