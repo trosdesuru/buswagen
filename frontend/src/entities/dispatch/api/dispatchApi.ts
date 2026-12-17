@@ -1,10 +1,11 @@
 import {
   ApiClientError,
+  REQUEST_TIMEOUT_STATUS,
+  TIMEOUT_ERROR_CODE,
   apiRequest,
   extractApiErrorMessage,
   getApiBaseUrl,
 } from "@shared/api/client";
-
 import {
   dailyExpeditionSchema,
   dispatchBoardSchema,
@@ -14,7 +15,6 @@ import {
   regularLineListSchema,
   regularLineSchema,
 } from "../model/dispatchSchemas";
-
 import type {
   DailyExpeditionItem,
   DispatchBoardData,
@@ -28,6 +28,31 @@ import type {
 } from "../model/dispatchTypes";
 
 export { ApiClientError as DispatchApiError } from "@shared/api/client";
+
+const PDF_DOWNLOAD_TIMEOUT_MS = 15_000;
+const REQUEST_ID_HEADER = "X-Request-ID";
+
+function buildDownloadSignal(
+  externalSignal: AbortSignal | undefined,
+  timeoutMs: number,
+): { readonly signal: AbortSignal; readonly timeoutSignal: AbortSignal } {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const signal = externalSignal
+    ? AbortSignal.any([timeoutSignal, externalSignal])
+    : timeoutSignal;
+  return { signal, timeoutSignal };
+}
+
+function readResponseRequestId(
+  response: Response,
+  fallbackRequestId: string,
+): string {
+  const headerValue = response.headers.get(REQUEST_ID_HEADER)?.trim();
+  if (headerValue && headerValue.length > 0) {
+    return headerValue;
+  }
+  return fallbackRequestId;
+}
 
 export function fetchRegularLines(
   tenant: DispatchTenantContext,
@@ -184,6 +209,7 @@ export async function downloadExpeditionPdfDocument(
   expeditionId: string,
   kind: ExpeditionPdfDocumentKind,
   serviceCode?: string,
+  externalSignal?: AbortSignal,
 ): Promise<DownloadedExpeditionPdf> {
   const endpointSuffix =
     kind === "service-sheet" ? "service-sheet.pdf" : "passenger-manifest.pdf";
@@ -191,14 +217,48 @@ export async function downloadExpeditionPdfDocument(
     expeditionId,
   )}/${endpointSuffix}`;
 
-  const response = await fetch(url, {
-    method: "GET",
-    headers: {
-      Accept: "application/pdf",
-      "X-Org-Slug": tenant.orgSlug,
-      "X-User-Role": tenant.role,
-    },
-  });
+  const requestId = crypto.randomUUID();
+  const { signal, timeoutSignal } = buildDownloadSignal(
+    externalSignal,
+    PDF_DOWNLOAD_TIMEOUT_MS,
+  );
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/pdf",
+        "X-Org-Slug": tenant.orgSlug,
+        "X-User-Role": tenant.role,
+        [REQUEST_ID_HEADER]: requestId,
+      },
+      signal,
+    });
+  } catch (error: unknown) {
+    const isTimeoutError =
+      (timeoutSignal.aborted && !externalSignal?.aborted) ||
+      (typeof DOMException !== "undefined" &&
+        error instanceof DOMException &&
+        error.name === "TimeoutError");
+
+    if (isTimeoutError) {
+      throw new ApiClientError(
+        `La descarga del documento PDF superó el tiempo límite (${PDF_DOWNLOAD_TIMEOUT_MS} ms).`,
+        REQUEST_TIMEOUT_STATUS,
+        null,
+        {
+          requestId,
+          code: TIMEOUT_ERROR_CODE,
+          details: { timeoutMs: PDF_DOWNLOAD_TIMEOUT_MS },
+        },
+      );
+    }
+
+    throw error;
+  }
+
+  const responseRequestId = readResponseRequestId(response, requestId);
 
   if (!response.ok) {
     const errorPayload: unknown = await response.json().catch(() => null);
@@ -209,6 +269,7 @@ export async function downloadExpeditionPdfDocument(
       ),
       response.status,
       errorPayload,
+      { requestId: responseRequestId },
     );
   }
 

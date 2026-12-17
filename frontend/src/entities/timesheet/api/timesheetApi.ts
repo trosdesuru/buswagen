@@ -1,5 +1,7 @@
 import {
   ApiClientError,
+  REQUEST_TIMEOUT_STATUS,
+  TIMEOUT_ERROR_CODE,
   apiRequest,
   extractApiErrorMessage,
   getApiBaseUrl,
@@ -18,14 +20,40 @@ import type {
 
 export { ApiClientError as TimesheetApiError } from "@shared/api/client";
 
+const CSV_DOWNLOAD_TIMEOUT_MS = 15_000;
+const REQUEST_ID_HEADER = "X-Request-ID";
+
 export interface ExportTimesheetsCsvOptions {
   readonly serviceDate?: string;
   readonly validatedOnly?: boolean;
+  readonly signal?: AbortSignal;
 }
 
 export interface ExportedTimesheetsCsv {
   readonly csvContent: string;
   readonly filename: string;
+}
+
+function buildDownloadSignal(
+  externalSignal: AbortSignal | undefined,
+  timeoutMs: number,
+): { readonly signal: AbortSignal; readonly timeoutSignal: AbortSignal } {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const signal = externalSignal
+    ? AbortSignal.any([timeoutSignal, externalSignal])
+    : timeoutSignal;
+  return { signal, timeoutSignal };
+}
+
+function readResponseRequestId(
+  response: Response,
+  fallbackRequestId: string,
+): string {
+  const headerValue = response.headers.get(REQUEST_ID_HEADER)?.trim();
+  if (headerValue && headerValue.length > 0) {
+    return headerValue;
+  }
+  return fallbackRequestId;
 }
 
 export function fetchTimesheetsOverview(
@@ -116,14 +144,48 @@ export async function downloadTimesheetsCsv(
     query ? `?${query}` : ""
   }`;
 
-  const response = await fetch(url, {
-    method: "GET",
-    headers: {
-      Accept: "text/csv",
-      "X-Org-Slug": tenant.orgSlug,
-      "X-User-Role": tenant.role,
-    },
-  });
+  const requestId = crypto.randomUUID();
+  const { signal, timeoutSignal } = buildDownloadSignal(
+    options.signal,
+    CSV_DOWNLOAD_TIMEOUT_MS,
+  );
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: "text/csv",
+        "X-Org-Slug": tenant.orgSlug,
+        "X-User-Role": tenant.role,
+        [REQUEST_ID_HEADER]: requestId,
+      },
+      signal,
+    });
+  } catch (error: unknown) {
+    const isTimeoutError =
+      (timeoutSignal.aborted && !options.signal?.aborted) ||
+      (typeof DOMException !== "undefined" &&
+        error instanceof DOMException &&
+        error.name === "TimeoutError");
+
+    if (isTimeoutError) {
+      throw new ApiClientError(
+        `La exportación CSV de nóminas superó el tiempo límite (${CSV_DOWNLOAD_TIMEOUT_MS} ms).`,
+        REQUEST_TIMEOUT_STATUS,
+        null,
+        {
+          requestId,
+          code: TIMEOUT_ERROR_CODE,
+          details: { timeoutMs: CSV_DOWNLOAD_TIMEOUT_MS },
+        },
+      );
+    }
+
+    throw error;
+  }
+
+  const responseRequestId = readResponseRequestId(response, requestId);
 
   if (!response.ok) {
     const errorPayload: unknown = await response.json().catch(() => null);
@@ -134,6 +196,7 @@ export async function downloadTimesheetsCsv(
       ),
       response.status,
       errorPayload,
+      { requestId: responseRequestId },
     );
   }
 
