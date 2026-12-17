@@ -1,10 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { t } from "@shared/i18n";
-import { Button, Checkbox, Input } from "../atoms";
+import { Badge, Button, Checkbox, Input } from "../atoms";
 import { AlertBanner } from "./AlertBanner";
 import { EmptyState } from "./EmptyState";
+import { EntityCell } from "./EntityCell";
+import { FilterPillGroup } from "./FilterPillGroup";
 import { FormField } from "./FormField";
+import { KpiCard } from "./KpiCard";
 
 describe("shared/ui/molecules (A2.1: FormField, AlertBanner y EmptyState)", () => {
   it("FormField vincula label, input, errorMessage y helperText mediante aria-describedby y aria-invalid", () => {
@@ -113,5 +116,94 @@ describe("shared/ui/molecules (A2.1: FormField, AlertBanner y EmptyState)", () =
       "No hay unidades libres sin solape en este tramo horario.",
     );
     expect(html).toContain("Actualizar");
+  });
+});
+
+describe("shared/ui/molecules (A2.2a: KpiCard, EntityCell y FilterPillGroup)", () => {
+  it("KpiCard renderiza etiqueta, valor con tono, icono, subtítulo y estado de carga accesible", () => {
+    const loadedHtml = renderToStaticMarkup(
+      <KpiCard
+        label="Incidencias activas"
+        value={3}
+        subtitle="2 en pista · 1 en cochera"
+        icon="alert"
+        tone="danger"
+      />,
+    );
+    expect(loadedHtml).toContain("bw-kpi-card");
+    expect(loadedHtml).toContain("Incidencias activas");
+    expect(loadedHtml).toContain(
+      "bw-kpi-card__value bw-kpi-card__value--danger",
+    );
+    expect(loadedHtml).toContain("2 en pista · 1 en cochera");
+    expect(loadedHtml).toContain("bw-app-icon");
+    expect(loadedHtml).not.toContain('aria-busy="true"');
+
+    const loadingHtml = renderToStaticMarkup(
+      <KpiCard label="Disponibles" value={0} isLoading />,
+    );
+    expect(loadingHtml).toContain('aria-busy="true"');
+    expect(loadingHtml).toContain("bw-skeleton");
+    expect(loadingHtml).not.toContain("bw-kpi-card__value");
+  });
+
+  it("EntityCell renderiza avatar + metadato atenuado y soporta leading custom con acción primaria", () => {
+    const mutedHtml = renderToStaticMarkup(
+      <EntityCell
+        avatar="vehicle"
+        primary="Sin vehículo asignado"
+        secondary="L04-M1"
+        muted
+      />,
+    );
+    expect(mutedHtml).toContain("bw-entity-cell");
+    expect(mutedHtml).toContain("bw-avatar--vehicle");
+    expect(mutedHtml).toContain(
+      'class="bw-entity-cell__primary bw-entity-cell__primary--muted"',
+    );
+    expect(mutedHtml).toContain("Sin vehículo asignado");
+    expect(mutedHtml).toContain("L04-M1");
+
+    const interactiveHtml = renderToStaticMarkup(
+      <EntityCell
+        leading={<Badge tone="info" label="L04" />}
+        primary="Javier Navarro"
+        secondary="COND-001"
+        onPrimaryClick={() => undefined}
+      />,
+    );
+    expect(interactiveHtml).toContain("bw-badge--info");
+    expect(interactiveHtml).toContain("<button");
+    expect(interactiveHtml).toContain("bw-entity-cell__primary-btn");
+    expect(interactiveHtml).toContain("Javier Navarro");
+    expect(interactiveHtml).toContain("COND-001");
+  });
+
+  it("FilterPillGroup usa <fieldset> y <legend> nativos, marca aria-pressed y muestra contadores", () => {
+    const html = renderToStaticMarkup(
+      <FilterPillGroup
+        ariaLabel="Filtrar expediciones por estado"
+        value="unassigned"
+        onChange={() => undefined}
+        options={[
+          { value: "all", label: "Todas", count: 14 },
+          { value: "unassigned", label: "Sin asignar", count: 2 },
+          { value: "incident", label: "Incidencias", disabled: true },
+        ]}
+      />,
+    );
+
+    expect(html).toMatch(/^<fieldset\b/);
+    expect(html).not.toContain('role="group"');
+    expect(html).toContain(
+      '<legend class="bw-sr-only">Filtrar expediciones por estado</legend>',
+    );
+    expect(html).toContain("bw-filter-pills__icon");
+    expect(html).toContain("bw-button--primary");
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain("(14)");
+    expect(html).toContain("(2)");
+    expect(html).toContain("disabled");
   });
 });

@@ -668,3 +668,147 @@
 .bw-empty-state__action {
   padding-top: var(--gap-inline-xs);
 }
+
+/* --------------------------------------------------------------------------
+   8. KPI CARD
+   -------------------------------------------------------------------------- */
+.bw-kpi-card {
+  gap: var(--gap-stack-xs);
+}
+
+.bw-kpi-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline-sm);
+}
+
+.bw-kpi-card__label {
+  font-family: var(--font-body);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+
+.bw-kpi-card__icon {
+  color: var(--text-secondary);
+}
+
+.bw-kpi-card__value {
+  font-family: var(--font-numeric);
+  font-size: var(--type-heading-lg-size);
+  line-height: var(--type-heading-lg-leading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-kpi-card__value--accent {
+  color: var(--text-accent);
+}
+
+.bw-kpi-card__value--success {
+  color: var(--status-success-fg);
+}
+
+.bw-kpi-card__value--info {
+  color: var(--status-info-fg);
+}
+
+.bw-kpi-card__value--warning {
+  color: var(--status-warning-fg);
+}
+
+.bw-kpi-card__value--danger {
+  color: var(--text-danger-strong);
+}
+
+.bw-kpi-card__subtitle {
+  font-family: var(--font-body);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   9. ENTITY CELL
+   -------------------------------------------------------------------------- */
+.bw-entity-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline-sm);
+  min-width: 0;
+}
+
+.bw-entity-cell__leading {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bw-entity-cell__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-button-icon);
+}
+
+.bw-entity-cell__primary {
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-entity-cell__primary--muted {
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.bw-entity-cell__primary-btn {
+  justify-content: flex-start;
+  padding: var(--inset-none);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.bw-entity-cell__primary-btn:hover:not(:disabled) {
+  background-color: transparent;
+  color: var(--text-accent);
+}
+
+.bw-entity-cell__secondary {
+  font-family: var(--font-numeric);
+  font-size: var(--type-label-xs-size);
+  line-height: var(--type-label-xs-leading);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   10. FILTER PILL GROUP
+   -------------------------------------------------------------------------- */
+.bw-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline-xs);
+  border: none;
+  padding: var(--inset-none);
+  margin: var(--inset-none);
+  min-inline-size: 0;
+}
+
+.bw-filter-pills__icon {
+  color: var(--text-secondary);
+  margin-right: var(--space-1);
+}
+
+.bw-filter-pills__count {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
