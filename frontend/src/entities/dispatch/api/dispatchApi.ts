@@ -7,6 +7,7 @@ import {
   getApiBaseUrl,
 } from "@shared/api/client";
 import {
+  dailyExpeditionListSchema,
   dailyExpeditionSchema,
   dispatchBoardSchema,
   generateExpeditionsResultSchema,
@@ -137,6 +138,28 @@ export function fetchDispatchBoard(
     schema: dispatchBoardSchema,
     fallbackErrorMessage: "No se pudo cargar el tablero de Torre de Control.",
   });
+}
+
+export function fetchDailyExpeditions(
+  tenant: DispatchTenantContext,
+  serviceDate?: string,
+  signal?: AbortSignal,
+): Promise<DailyExpeditionItem[]> {
+  const query = serviceDate
+    ? `?service_date=${encodeURIComponent(serviceDate)}`
+    : "";
+
+  return apiRequest<DailyExpeditionItem[]>(
+    `/api/v1/dispatch/expeditions${query}`,
+    {
+      method: "GET",
+      tenant,
+      signal,
+      schema: dailyExpeditionListSchema,
+      fallbackErrorMessage:
+        "No se pudieron cargar las expediciones de la jornada.",
+    },
+  );
 }
 
 export function generateDailyExpeditionsRequest(

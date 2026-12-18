@@ -3,7 +3,7 @@ import {
   driverItemSchema,
   fleetActorRoleSchema,
   vehicleItemSchema,
-} from "@entities/fleet/model/fleetSchemas";
+} from "@entities/fleet";
 import type {
   DailyExpeditionItem,
   DispatchBoardData,
@@ -76,6 +76,9 @@ export const dailyExpeditionSchema: z.ZodType<DailyExpeditionItem> = z.object({
   vehicle: vehicleItemSchema.nullable(),
   driver: driverItemSchema.nullable(),
 });
+
+export const dailyExpeditionListSchema: z.ZodType<DailyExpeditionItem[]> =
+  z.array(dailyExpeditionSchema);
 
 const dispatchDriverBoardItemSchema: z.ZodType<DispatchDriverBoardItem> =
   z.object({

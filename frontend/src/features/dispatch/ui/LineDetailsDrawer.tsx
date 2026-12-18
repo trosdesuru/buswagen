@@ -1,39 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { z } from "zod";
-import { dailyExpeditionSchema } from "@entities/dispatch/model/dispatchSchemas";
-import {
-  EXPEDITION_STATUS_META,
-  type DailyExpeditionItem,
-  type DispatchTenantContext,
-  type LineScheduleTemplateItem,
-  type RegularLineItem,
-} from "@entities/dispatch/model/dispatchTypes";
+import { useEffect, useMemo, useState } from "react";
 import {
   DispatchApiError,
+  EXPEDITION_STATUS_META,
   downloadExpeditionPdfDocument,
+  fetchDailyExpeditions,
   triggerBrowserPdfDownload,
+  type DailyExpeditionItem,
+  type DispatchTenantContext,
   type ExpeditionPdfDocumentKind,
-} from "@entities/dispatch/api/dispatchApi";
-import { apiRequest, ApiClientError } from "@shared/api/client";
-import { cn } from "@shared/lib/cn";
-import { AppIcon, Badge, Button } from "@shared/ui/atoms";
-import { SideDrawer } from "@shared/ui/molecules/SideDrawer";
-
-type LineDrawerTabId = "ficha" | "horarios" | "expediciones";
-
-interface LineDrawerTabConfig {
-  readonly id: LineDrawerTabId;
-  readonly label: string;
-}
-
-const LINE_DRAWER_TABS: readonly LineDrawerTabConfig[] = [
-  { id: "ficha", label: "Ficha y Ruta" },
-  { id: "horarios", label: "Horarios tipo" },
-  { id: "expediciones", label: "Expediciones hoy" },
-];
+  type LineScheduleTemplateItem,
+  type RegularLineItem,
+} from "@entities/dispatch";
+import { t } from "@shared/i18n";
+import { formatOperationalDate, formatOperationalTime } from "@shared/lib/date";
+import { AppIcon, Badge, Button, ButtonLink } from "@shared/ui/atoms";
+import {
+  AlertBanner,
+  EmptyState,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from "@shared/ui/molecules";
+import { SideDrawer } from "@shared/ui/organisms";
 
 const WEEKDAY_SHORT_LABELS: Readonly<Record<string, string>> = {
   "1": "L",
@@ -44,35 +35,6 @@ const WEEKDAY_SHORT_LABELS: Readonly<Record<string, string>> = {
   "6": "S",
   "7": "D",
 };
-
-const dailyExpeditionListSchema = z.array(dailyExpeditionSchema);
-
-const UTC_CLOCK_FORMATTER = new Intl.DateTimeFormat("es-ES", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: "UTC",
-});
-
-function formatUtcClock(isoDatetime: string): string {
-  const parsed = new Date(isoDatetime);
-  if (Number.isNaN(parsed.getTime())) {
-    return "--:--";
-  }
-  return UTC_CLOCK_FORMATTER.format(parsed);
-}
-
-function formatRegistrationDate(isoValue: string): string {
-  const parsed = new Date(isoValue);
-  if (Number.isNaN(parsed.getTime())) {
-    return "Fecha no disponible";
-  }
-  return new Intl.DateTimeFormat("es-ES", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(parsed);
-}
 
 function formatDurationMinutes(totalMinutes: number): string {
   const safe = Math.max(0, totalMinutes);
@@ -165,7 +127,11 @@ function LineOverviewSection({
         </div>
         <div className="bw-services-drawer__meta-row">
           <dt>Alta en catálogo</dt>
-          <dd>{formatRegistrationDate(line.created_at)}</dd>
+          <dd>
+            {formatOperationalDate(line.created_at, {
+              invalidFallback: "Fecha no disponible",
+            })}
+          </dd>
         </div>
       </dl>
     </section>
@@ -211,9 +177,11 @@ function LineTemplatesSection({
       </div>
 
       {templates.length === 0 ? (
-        <p className="bw-services-drawer__empty">
-          Esta línea todavía no tiene horarios tipo configurados.
-        </p>
+        <EmptyState
+          icon="calendar"
+          title="Esta línea todavía no tiene horarios tipo configurados."
+          compact
+        />
       ) : (
         <div className="bw-services-drawer__list">
           {templates.map((tpl) => (
@@ -290,18 +258,16 @@ function LineExpeditionsSection({
   }
 
   if (errorMessage) {
-    return (
-      <p className="bw-services-drawer__empty" role="alert">
-        {errorMessage}
-      </p>
-    );
+    return <AlertBanner tone="danger">{errorMessage}</AlertBanner>;
   }
 
   if (expeditions.length === 0) {
     return (
-      <p className="bw-services-drawer__empty">
-        No hay expediciones generadas hoy para esta línea regular.
-      </p>
+      <EmptyState
+        icon="services"
+        title="No hay expediciones generadas hoy para esta línea regular."
+        compact
+      />
     );
   }
 
@@ -315,9 +281,9 @@ function LineExpeditionsSection({
       </h3>
 
       {downloadError ? (
-        <p className="bw-services-drawer__empty" role="alert">
+        <AlertBanner tone="danger" onDismiss={() => setDownloadError(null)}>
           {downloadError}
-        </p>
+        </AlertBanner>
       ) : null}
 
       <div className="bw-services-drawer__list">
@@ -342,8 +308,8 @@ function LineExpeditionsSection({
               </div>
 
               <p className="bw-services-drawer__item-primary">
-                {formatUtcClock(exp.planned_start)} –{" "}
-                {formatUtcClock(exp.planned_end)} ·{" "}
+                {formatOperationalTime(exp.planned_start)} –{" "}
+                {formatOperationalTime(exp.planned_end)} ·{" "}
                 {formatDurationMinutes(exp.duration_minutes)}
               </p>
 
@@ -377,13 +343,14 @@ function LineExpeditionsSection({
                 </Button>
 
                 {exp.status === "incident" ? (
-                  <Link
+                  <ButtonLink
                     href={`/incidents?expeditionId=${encodeURIComponent(exp.id)}`}
-                    className="bw-button bw-button--danger bw-button--xs"
+                    variant="danger"
+                    size="xs"
                   >
                     <AppIcon name="alert" size={12} />
                     <span>Gestionar incidencia</span>
-                  </Link>
+                  </ButtonLink>
                 ) : null}
               </div>
             </div>
@@ -413,7 +380,6 @@ export function LineDetailsDrawer({
   onAddTemplate,
   onClose,
 }: Readonly<LineDetailsDrawerProps>) {
-  const [activeTab, setActiveTab] = useState<LineDrawerTabId>("ficha");
   const [todayExpeditions, setTodayExpeditions] = useState<
     readonly DailyExpeditionItem[]
   >([]);
@@ -431,14 +397,7 @@ export function LineDetailsDrawer({
     setIsLoadingExpeditions(true);
     setExpeditionsError(null);
 
-    void apiRequest<DailyExpeditionItem[]>("/api/v1/dispatch/expeditions", {
-      method: "GET",
-      tenant: stableTenant,
-      signal: controller.signal,
-      schema: dailyExpeditionListSchema,
-      fallbackErrorMessage:
-        "No se pudieron cargar las expediciones de hoy para esta línea.",
-    })
+    void fetchDailyExpeditions(stableTenant, undefined, controller.signal)
       .then((items) => {
         setTodayExpeditions(
           items.filter((expedition) => expedition.line_id === line.id),
@@ -449,9 +408,9 @@ export function LineDetailsDrawer({
           return;
         }
         const message =
-          error instanceof ApiClientError
+          error instanceof DispatchApiError
             ? error.message
-            : "No se pudieron consultar las expediciones de la jornada.";
+            : t("errors.connectionFailed");
         setExpeditionsError(message);
         setTodayExpeditions([]);
       })
@@ -466,40 +425,11 @@ export function LineDetailsDrawer({
     };
   }, [stableTenant, line.id]);
 
-  let tabContent: ReactNode;
-  if (activeTab === "horarios") {
-    tabContent = (
-      <LineTemplatesSection
-        templates={templates}
-        isLoading={isLoadingTemplates}
-        canPlan={canPlan}
-        onAddTemplate={onAddTemplate}
-      />
-    );
-  } else if (activeTab === "expediciones") {
-    tabContent = (
-      <LineExpeditionsSection
-        tenant={stableTenant}
-        expeditions={todayExpeditions}
-        isLoading={isLoadingExpeditions}
-        errorMessage={expeditionsError}
-      />
-    );
-  } else {
-    tabContent = (
-      <LineOverviewSection
-        line={line}
-        templatesCount={templates.length}
-        todayExpeditionsCount={todayExpeditions.length}
-      />
-    );
-  }
-
   return (
     <SideDrawer
       title={`${line.line_code} · ${line.name}`}
       ariaLabel={`Detalles de la línea ${line.line_code}`}
-      closeLabel="Cerrar detalles de la línea regular"
+      closeLabel={t("common.close")}
       leading={<AppIcon name="services" size={20} />}
       subtitle={
         <>
@@ -513,13 +443,10 @@ export function LineDetailsDrawer({
       }
       footer={
         <div className="bw-services-drawer__footer">
-          <Link
-            href="/dispatch"
-            className="bw-button bw-button--secondary bw-button--sm"
-          >
+          <ButtonLink href="/dispatch" variant="secondary" size="sm">
             <AppIcon name="calendar" size={14} />
             <span>Ver en Torre de Control</span>
-          </Link>
+          </ButtonLink>
 
           {canPlan ? (
             <Button variant="primary" size="sm" onClick={onAddTemplate}>
@@ -531,32 +458,39 @@ export function LineDetailsDrawer({
       }
       onClose={onClose}
     >
-      <div
-        className="bw-services-drawer__tabs"
-        role="tablist"
-        aria-label="Secciones de la línea regular"
-      >
-        {LINE_DRAWER_TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={cn(
-                "bw-services-drawer__tab",
-                isActive && "bw-services-drawer__tab--active",
-              )}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs defaultValue="ficha">
+        <TabList ariaLabel="Secciones de la línea regular">
+          <Tab value="ficha">Ficha y Ruta</Tab>
+          <Tab value="horarios">Horarios tipo</Tab>
+          <Tab value="expediciones">Expediciones hoy</Tab>
+        </TabList>
 
-      {tabContent}
+        <TabPanel value="ficha">
+          <LineOverviewSection
+            line={line}
+            templatesCount={templates.length}
+            todayExpeditionsCount={todayExpeditions.length}
+          />
+        </TabPanel>
+
+        <TabPanel value="horarios">
+          <LineTemplatesSection
+            templates={templates}
+            isLoading={isLoadingTemplates}
+            canPlan={canPlan}
+            onAddTemplate={onAddTemplate}
+          />
+        </TabPanel>
+
+        <TabPanel value="expediciones">
+          <LineExpeditionsSection
+            tenant={stableTenant}
+            expeditions={todayExpeditions}
+            isLoading={isLoadingExpeditions}
+            errorMessage={expeditionsError}
+          />
+        </TabPanel>
+      </Tabs>
     </SideDrawer>
   );
 }

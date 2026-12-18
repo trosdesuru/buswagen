@@ -3,22 +3,21 @@
 import { useMemo, useState, type SubmitEvent } from "react";
 import {
   DispatchApiError,
-  assignExpeditionRequest,
-} from "@entities/dispatch/api/dispatchApi";
-import {
   EXPEDITION_STATUS_META,
+  assignExpeditionRequest,
   type DailyExpeditionItem,
   type DispatchTenantContext,
   type ExpeditionAssignPayload,
   type ExpeditionStatus,
-} from "@entities/dispatch/model/dispatchTypes";
+} from "@entities/dispatch";
 import {
   DRIVER_STATUS_META,
   VEHICLE_STATUS_META,
   type DriverItem,
   type VehicleItem,
-} from "@entities/fleet/model/fleetTypes";
+} from "@entities/fleet";
 import { t } from "@shared/i18n";
+import { formatOperationalTime } from "@shared/lib/date";
 import {
   Badge,
   Button,
@@ -26,6 +25,7 @@ import {
   Select,
   type SelectOption,
 } from "@shared/ui/atoms";
+import { AlertBanner, FormField } from "@shared/ui/molecules";
 
 const AUTO_STATUS_VALUE = "auto";
 
@@ -33,7 +33,6 @@ type StatusSelectValue = typeof AUTO_STATUS_VALUE | ExpeditionStatus;
 
 interface SubmitErrorState {
   readonly isConflict: boolean;
-  readonly requestId: string | null;
   readonly message: string;
 }
 
@@ -46,21 +45,6 @@ const EXPEDITION_STATUS_OPTIONS: readonly SelectOption[] = [
   { value: "incident", label: "Incidencia" },
   { value: "cancelled", label: "Cancelada" },
 ];
-
-const UTC_CLOCK_FORMATTER = new Intl.DateTimeFormat("es-ES", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: "UTC",
-});
-
-function formatUtcClock(isoValue: string): string {
-  const parsed = new Date(isoValue);
-  if (Number.isNaN(parsed.getTime())) {
-    return "--:--";
-  }
-  return UTC_CLOCK_FORMATTER.format(parsed);
-}
 
 function isStatusSelectValue(value: string): value is StatusSelectValue {
   return (
@@ -140,7 +124,7 @@ export function ExpeditionAssignForm({
   const driverOptions = useMemo(() => buildDriverOptions(drivers), [drivers]);
 
   const currentStatusMeta = EXPEDITION_STATUS_META[expedition.status];
-  const scheduleLabel = `${formatUtcClock(expedition.planned_start)} – ${formatUtcClock(expedition.planned_end)}`;
+  const scheduleLabel = `${formatOperationalTime(expedition.planned_start)} – ${formatOperationalTime(expedition.planned_end)}`;
 
   function clearError(): void {
     if (submitError) {
@@ -173,13 +157,11 @@ export function ExpeditionAssignForm({
       if (error instanceof DispatchApiError) {
         setSubmitError({
           isConflict: error.isConflict,
-          requestId: error.requestId,
           message: error.message,
         });
       } else {
         setSubmitError({
           isConflict: false,
-          requestId: null,
           message: t("errors.connectionFailed"),
         });
       }
@@ -210,73 +192,104 @@ export function ExpeditionAssignForm({
       </div>
 
       <div className="bw-dispatch-assign-form__fields">
-        <Select
+        <FormField
           label="Vehículo asignado"
-          options={vehicleOptions}
-          value={vehicleId}
           helperText="Los vehículos en taller o solapados se bloquean automáticamente."
-          onChange={(event) => {
-            setVehicleId(event.target.value);
-            clearError();
-          }}
-        />
+        >
+          {(controlProps) => (
+            <Select
+              {...controlProps}
+              options={vehicleOptions}
+              value={vehicleId}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                setVehicleId(event.target.value);
+                clearError();
+              }}
+            />
+          )}
+        </FormField>
 
-        <Select
+        <FormField
           label="Conductor/a"
-          options={driverOptions}
-          value={driverId}
           helperText="Se valida descanso reglamentario y solapes horarios en servidor."
-          onChange={(event) => {
-            setDriverId(event.target.value);
-            clearError();
-          }}
-        />
+        >
+          {(controlProps) => (
+            <Select
+              {...controlProps}
+              options={driverOptions}
+              value={driverId}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                setDriverId(event.target.value);
+                clearError();
+              }}
+            />
+          )}
+        </FormField>
 
-        <Select
-          label="Estado de la expedición"
-          options={EXPEDITION_STATUS_OPTIONS}
-          value={statusValue}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (isStatusSelectValue(next)) {
-              setStatusValue(next);
-              clearError();
-            }
-          }}
-        />
+        <FormField label="Estado de la expedición">
+          {(controlProps) => (
+            <Select
+              {...controlProps}
+              options={EXPEDITION_STATUS_OPTIONS}
+              value={statusValue}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (isStatusSelectValue(next)) {
+                  setStatusValue(next);
+                  clearError();
+                }
+              }}
+            />
+          )}
+        </FormField>
 
-        <Input
-          label="Notas operativas"
-          placeholder="Ej. Relevo en cabecera o refuerzo de tarde"
-          maxLength={280}
-          value={notes}
-          onChange={(event) => {
-            setNotes(event.target.value);
-            clearError();
-          }}
-        />
+        <FormField label="Notas operativas">
+          {(controlProps) => (
+            <Input
+              {...controlProps}
+              placeholder="Ej. Relevo en cabecera o refuerzo de tarde"
+              maxLength={280}
+              value={notes}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                setNotes(event.target.value);
+                clearError();
+              }}
+            />
+          )}
+        </FormField>
       </div>
 
       {submitError ? (
-        <div className="bw-dispatch-assign-form__alert" role="alert">
-          {submitError.isConflict ? (
-            <div>
-              <Badge tone="danger" label="Conflicto operativo · HTTP 409" />
-            </div>
-          ) : null}
-          <p>{submitError.message}</p>
-          {submitError.isConflict && onConflictReload ? (
-            <div>
+        <AlertBanner
+          tone="danger"
+          title={
+            submitError.isConflict
+              ? "Conflicto operativo · HTTP 409"
+              : undefined
+          }
+          action={
+            submitError.isConflict && onConflictReload ? (
               <Button variant="secondary" size="xs" onClick={onConflictReload}>
                 {t("common.retry")}
               </Button>
-            </div>
-          ) : null}
-        </div>
+            ) : undefined
+          }
+        >
+          {submitError.message}
+        </AlertBanner>
       ) : null}
 
       <div className="bw-dispatch-assign-form__actions">
-        <Button variant="ghost" size="sm" onClick={onCancel}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={isSubmitting}
+          onClick={onCancel}
+        >
           {t("common.cancel")}
         </Button>
         <Button

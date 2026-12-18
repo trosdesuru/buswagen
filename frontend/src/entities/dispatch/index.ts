@@ -4,6 +4,7 @@ export {
   createLineTemplateRequest,
   createRegularLineRequest,
   downloadExpeditionPdfDocument,
+  fetchDailyExpeditions,
   fetchDispatchBoard,
   fetchLineTemplates,
   fetchRegularLines,
@@ -16,6 +17,7 @@ export type {
 } from "./api/dispatchApi";
 
 export {
+  dailyExpeditionListSchema,
   dailyExpeditionSchema,
   dispatchBoardSchema,
   generateExpeditionsResultSchema,
