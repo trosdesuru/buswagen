@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { t } from "@shared/i18n";
 import { ACTOR_ROLES, DEMO_ORG_SLUG } from "@shared/model/session";
 import {
+  DASHBOARD_ROUTES,
   DEFAULT_DEMO_SESSION,
   ROLE_DEFINITIONS,
   ROLE_SELECT_OPTIONS,
+  SHELL_NAV_SECTIONS,
   isOperationalRole,
   parseStoredDemoSession,
 } from "./roleConfig";
@@ -22,6 +25,29 @@ describe("features/demo-shell/model/roleConfig", () => {
       expect(ROLE_DEFINITIONS[role].id).toBe(role);
     }
     expect(isOperationalRole("unknown_role")).toBe(false);
+  });
+
+  it("expone únicamente rutas reales del dashboard sin enlaces 404 en roles ni en secciones del sidebar", () => {
+    const validRoutes = new Set<string>(DASHBOARD_ROUTES);
+
+    for (const role of ACTOR_ROLES) {
+      const def = ROLE_DEFINITIONS[role];
+      expect(validRoutes.has(def.defaultRoute)).toBe(true);
+      expect(def.navItems.length).toBeGreaterThan(0);
+
+      for (const item of def.navItems) {
+        expect(validRoutes.has(item.href)).toBe(true);
+        expect(t(item.labelKey).trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    const sectionHrefs = SHELL_NAV_SECTIONS.flatMap((section) => {
+      expect(t(section.labelKey).trim().length).toBeGreaterThan(0);
+      return section.items.map((item) => item.href);
+    });
+
+    expect([...sectionHrefs].sort()).toEqual([...DASHBOARD_ROUTES].sort());
+    expect(new Set(sectionHrefs).size).toBe(DASHBOARD_ROUTES.length);
   });
 
   it("parsea una sesión válida de sessionStorage recortando espacios", () => {

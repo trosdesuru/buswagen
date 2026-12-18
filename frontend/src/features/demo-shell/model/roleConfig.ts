@@ -1,3 +1,4 @@
+import type { MessageKey } from "@shared/i18n";
 import {
   DEMO_ORG_SLUG,
   isActorRole,
@@ -15,11 +16,36 @@ export {
 /** @deprecated Usar ActorRole desde @shared/model/session */
 export type OperationalRole = ActorRole;
 
+export const DASHBOARD_ROUTES = [
+  "/dispatch",
+  "/incidents",
+  "/hr-timesheets",
+  "/drivers",
+  "/fleet",
+  "/services",
+] as const;
+
+export type DashboardRoute = (typeof DASHBOARD_ROUTES)[number];
+
+export type ShellNavSectionId = "operations" | "resources";
+
+export type ShellNavIcon =
+  "home" | "alert" | "clock" | "drivers" | "fleet" | "services";
+
 export interface ShellNavItem {
   readonly id: string;
   readonly label: string;
-  readonly href: string;
+  readonly labelKey: MessageKey;
+  readonly href: DashboardRoute;
+  readonly icon: ShellNavIcon;
+  readonly section: ShellNavSectionId;
   readonly phaseTag: string;
+}
+
+export interface ShellNavSection {
+  readonly id: ShellNavSectionId;
+  readonly labelKey: MessageKey;
+  readonly items: readonly ShellNavItem[];
 }
 
 export interface RoleDefinition {
@@ -28,7 +54,7 @@ export interface RoleDefinition {
   readonly areaTag: string;
   readonly summary: string;
   readonly badgeTone: SemanticTone;
-  readonly defaultRoute: string;
+  readonly defaultRoute: DashboardRoute;
   readonly navItems: readonly ShellNavItem[];
 }
 
@@ -44,37 +70,75 @@ export interface StoredDemoSession {
 const NAV_DISPATCH: ShellNavItem = {
   id: "dispatch",
   label: "Torre de Control",
+  labelKey: "navigation.dispatch",
   href: "/dispatch",
+  icon: "home",
+  section: "operations",
   phaseTag: "Líneas Regulares",
 };
 
-const NAV_FLEET: ShellNavItem = {
-  id: "fleet",
-  label: "Flota y Conductores",
-  href: "/fleet",
-  phaseTag: "Maestros",
+const NAV_INCIDENTS: ShellNavItem = {
+  id: "incidents",
+  label: "Incidencias",
+  labelKey: "navigation.incidents",
+  href: "/incidents",
+  icon: "alert",
+  section: "operations",
+  phaseTag: "Pista y Relevos",
 };
 
 const NAV_HR: ShellNavItem = {
   id: "hrTimesheets",
   label: "Cuadre Horario RRHH",
+  labelKey: "navigation.hrTimesheets",
   href: "/hr-timesheets",
+  icon: "clock",
+  section: "operations",
   phaseTag: "Nóminas",
 };
 
-const NAV_DRIVER: ShellNavItem = {
-  id: "myShift",
-  label: "Mi Hoja de Ruta",
-  href: "/my-shift",
-  phaseTag: "Móvil",
+const NAV_DRIVERS: ShellNavItem = {
+  id: "drivers",
+  label: "Conductores",
+  labelKey: "navigation.drivers",
+  href: "/drivers",
+  icon: "drivers",
+  section: "resources",
+  phaseTag: "Plantilla",
 };
 
-const NAV_FINANCE: ShellNavItem = {
-  id: "finance",
-  label: "Cierre Económico",
-  href: "/finance",
-  phaseTag: "Facturación",
+const NAV_FLEET: ShellNavItem = {
+  id: "fleet",
+  label: "Flota",
+  labelKey: "navigation.fleet",
+  href: "/fleet",
+  icon: "fleet",
+  section: "resources",
+  phaseTag: "Maestros",
 };
+
+const NAV_SERVICES: ShellNavItem = {
+  id: "services",
+  label: "Servicios",
+  labelKey: "navigation.services",
+  href: "/services",
+  icon: "services",
+  section: "resources",
+  phaseTag: "Concesiones",
+};
+
+export const SHELL_NAV_SECTIONS: readonly ShellNavSection[] = [
+  {
+    id: "operations",
+    labelKey: "navigation.sectionOperations",
+    items: [NAV_DISPATCH, NAV_INCIDENTS, NAV_HR],
+  },
+  {
+    id: "resources",
+    labelKey: "navigation.sectionResources",
+    items: [NAV_DRIVERS, NAV_FLEET, NAV_SERVICES],
+  },
+];
 
 export const ROLE_DEFINITIONS: Record<ActorRole, RoleDefinition> = {
   traffic_manager: {
@@ -85,7 +149,13 @@ export const ROLE_DEFINITIONS: Record<ActorRole, RoleDefinition> = {
       "Dirige la Torre de Control diaria, genera expediciones regulares y resuelve conflictos de flota y descansos.",
     badgeTone: "info",
     defaultRoute: "/dispatch",
-    navItems: [NAV_DISPATCH, NAV_FLEET],
+    navItems: [
+      NAV_DISPATCH,
+      NAV_INCIDENTS,
+      NAV_DRIVERS,
+      NAV_FLEET,
+      NAV_SERVICES,
+    ],
   },
   inspector: {
     id: "inspector",
@@ -95,7 +165,13 @@ export const ROLE_DEFINITIONS: Record<ActorRole, RoleDefinition> = {
       "Monitoriza salidas en tiempo real, registra incidencias en caliente y reasigna conductores de reserva.",
     badgeTone: "warning",
     defaultRoute: "/dispatch",
-    navItems: [NAV_DISPATCH, NAV_FLEET],
+    navItems: [
+      NAV_DISPATCH,
+      NAV_INCIDENTS,
+      NAV_DRIVERS,
+      NAV_FLEET,
+      NAV_SERVICES,
+    ],
   },
   sub_inspector: {
     id: "sub_inspector",
@@ -105,37 +181,51 @@ export const ROLE_DEFINITIONS: Record<ActorRole, RoleDefinition> = {
       "Audita horas reales ejecutadas, nocturnidad y dietas antes de consolidar el cierre para nóminas.",
     badgeTone: "info",
     defaultRoute: "/hr-timesheets",
-    navItems: [NAV_HR, NAV_DISPATCH],
+    navItems: [
+      NAV_DISPATCH,
+      NAV_INCIDENTS,
+      NAV_HR,
+      NAV_DRIVERS,
+      NAV_FLEET,
+      NAV_SERVICES,
+    ],
   },
   hr_finance: {
     id: "hr_finance",
     label: "RRHH y Financiero",
     areaTag: "Administración",
     summary:
-      "Consolida cuadrantes validados para nóminas y audita kilómetros y rentabilidad por línea.",
+      "Consolida cuadrantes validados para nóminas y audita kilómetros y horas ejecutadas por línea.",
     badgeTone: "success",
-    defaultRoute: "/finance",
-    navItems: [NAV_FINANCE, NAV_HR],
+    defaultRoute: "/hr-timesheets",
+    navItems: [NAV_HR, NAV_DISPATCH, NAV_DRIVERS, NAV_FLEET, NAV_SERVICES],
   },
   driver: {
     id: "driver",
     label: "Conducción",
-    areaTag: "Portal Móvil",
+    areaTag: "Operativa móvil",
     summary:
-      "Consulta su turno asignado, vehículo, horarios de cabecera y listado de viajeros autorizados.",
+      "Consulta su turno asignado, vehículo, horarios de cabecera y reporta incidencias en pista.",
     badgeTone: "neutral",
-    defaultRoute: "/my-shift",
-    navItems: [NAV_DRIVER],
+    defaultRoute: "/dispatch",
+    navItems: [NAV_DISPATCH, NAV_INCIDENTS],
   },
   admin: {
     id: "admin",
     label: "Dirección / Admin",
     areaTag: "Control Total",
     summary:
-      "Visibilidad transversal multi-cochera sobre planificación, incidencias, RRHH y cierre económico.",
+      "Visibilidad transversal multi-cochera sobre planificación, incidencias, RRHH y recursos.",
     badgeTone: "success",
     defaultRoute: "/dispatch",
-    navItems: [NAV_DISPATCH, NAV_FLEET, NAV_HR, NAV_FINANCE, NAV_DRIVER],
+    navItems: [
+      NAV_DISPATCH,
+      NAV_INCIDENTS,
+      NAV_HR,
+      NAV_DRIVERS,
+      NAV_FLEET,
+      NAV_SERVICES,
+    ],
   },
 };
 
