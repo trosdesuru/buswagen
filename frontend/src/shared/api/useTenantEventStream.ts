@@ -26,7 +26,7 @@ const SUBSCRIBED_EVENT_TYPES: readonly TenantOperationalEventType[] = [
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isOperationalEventType(
@@ -100,26 +100,28 @@ export function useTenantEventStream({
     const streamUrl = buildStreamUrl({ orgSlug, role });
     const eventSource = new EventSource(streamUrl);
 
-    function handleIncomingMessage(message: MessageEvent<string>): void {
-      const parsed = parseTenantEventPayload(message.data);
+    function handleIncomingEvent(event: Event): void {
+      if (
+        typeof MessageEvent === "undefined" ||
+        !(event instanceof MessageEvent) ||
+        typeof event.data !== "string"
+      ) {
+        return;
+      }
+
+      const parsed = parseTenantEventPayload(event.data);
       if (parsed !== null) {
         onEventRef.current(parsed);
       }
     }
 
     for (const eventType of SUBSCRIBED_EVENT_TYPES) {
-      eventSource.addEventListener(
-        eventType,
-        handleIncomingMessage as EventListener,
-      );
+      eventSource.addEventListener(eventType, handleIncomingEvent);
     }
 
     return () => {
       for (const eventType of SUBSCRIBED_EVENT_TYPES) {
-        eventSource.removeEventListener(
-          eventType,
-          handleIncomingMessage as EventListener,
-        );
+        eventSource.removeEventListener(eventType, handleIncomingEvent);
       }
       eventSource.close();
     };
