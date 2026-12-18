@@ -14,6 +14,7 @@ import {
   IconEdit,
   IconFilter,
   IconHome,
+  IconLogout,
   IconMoon,
   IconPlus,
   IconRefresh,
@@ -23,6 +24,7 @@ import {
   IconSettings,
   IconSun,
   IconUserCircle,
+  IconUserEdit,
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
@@ -44,6 +46,7 @@ export type AppIconName =
   | "filter"
   | "fleet"
   | "home"
+  | "logout"
   | "more-horizontal"
   | "plus"
   | "profile"
@@ -55,7 +58,8 @@ export type AppIconName =
   | "sort-down"
   | "sort-up"
   | "sun"
-  | "theme";
+  | "theme"
+  | "user-edit";
 
 type TablerIconComponent = typeof IconHome;
 
@@ -74,6 +78,7 @@ const ICON_COMPONENTS: Record<AppIconName, TablerIconComponent> = {
   filter: IconFilter,
   fleet: IconBus,
   home: IconHome,
+  logout: IconLogout,
   "more-horizontal": IconDots,
   plus: IconPlus,
   profile: IconUserCircle,
@@ -86,6 +91,7 @@ const ICON_COMPONENTS: Record<AppIconName, TablerIconComponent> = {
   "sort-up": IconChevronUp,
   sun: IconSun,
   theme: IconMoon,
+  "user-edit": IconUserEdit,
 };
 
 const COMPACT_ICONS = new Set<AppIconName>(["sort-up", "sort-down"]);
