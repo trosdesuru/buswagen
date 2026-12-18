@@ -28,12 +28,32 @@ const SHARED_CORE_TYPES = [
 
 const ALL_SHARED_TYPES = [...SHARED_UI_TYPES, ...SHARED_CORE_TYPES];
 const FEATURE_TYPES = ["feature", "feature-model", "feature-ui"];
-const PRODUCTION_TYPES = [
-  "app",
-  "widget",
-  ...FEATURE_TYPES,
-  "entity",
-  ...ALL_SHARED_TYPES,
+
+const TEST_AND_FIGMA_IGNORES = [
+  "src/**/*.test.{ts,tsx}",
+  "src/**/*.spec.{ts,tsx}",
+  "src/**/*.figma.tsx",
+];
+
+const INVIOLABILITY_IMPORT_PATTERNS = [
+  {
+    group: [
+      "*.test",
+      "*.test.*",
+      "**/*.test",
+      "**/*.test.*",
+      "*.spec",
+      "*.spec.*",
+      "**/*.spec",
+      "**/*.spec.*",
+      "*.figma",
+      "*.figma.*",
+      "**/*.figma",
+      "**/*.figma.*",
+    ],
+    message:
+      "Arquitectura: el código de producción no puede importar archivos *.test.*, *.spec.* ni *.figma.tsx.",
+  },
 ];
 
 const eslintConfig = [
@@ -58,6 +78,7 @@ const eslintConfig = [
   },
   {
     files: ["src/**/*.{ts,tsx}"],
+    ignores: TEST_AND_FIGMA_IGNORES,
     plugins: {
       boundaries,
     },
@@ -70,16 +91,6 @@ const eslintConfig = [
       },
       "boundaries/include": ["src/**/*.{ts,tsx}"],
       "boundaries/elements": [
-        {
-          type: "test",
-          partialMatch: false,
-          pattern: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-        },
-        {
-          type: "figma",
-          partialMatch: false,
-          pattern: ["src/**/*.figma.tsx"],
-        },
         {
           type: "app",
           pattern: "src/app",
@@ -157,15 +168,7 @@ const eslintConfig = [
         {
           default: "allow",
           policies: [
-            // 1. Inviolabilidad: producción no puede importar tests ni archivos Code Connect
-            {
-              from: { element: { type: PRODUCTION_TYPES } },
-              disallow: [{ to: { element: { type: ["test", "figma"] } } }],
-              message:
-                "Arquitectura: el código de producción no puede importar archivos *.test.* ni *.figma.tsx.",
-            },
-
-            // 2. Jerarquía FSD unidireccional (app -> widgets -> features -> entities -> shared)
+            // 1. Jerarquía FSD unidireccional (app -> widgets -> features -> entities -> shared)
             {
               from: { element: { type: ALL_SHARED_TYPES } },
               disallow: [
@@ -204,7 +207,7 @@ const eslintConfig = [
               message: "FSD: la capa widgets/ no puede importar desde app/.",
             },
 
-            // 3. Pureza Atomic Design en shared/ui (atoms -> molecules -> organisms -> templates)
+            // 2. Pureza Atomic Design en shared/ui (atoms -> molecules -> organisms -> templates)
             {
               from: { element: { type: SHARED_UI_TYPES } },
               disallow: [{ to: { element: { type: "shared-api" } } }],
@@ -250,7 +253,7 @@ const eslintConfig = [
                 "Atomic Design: organisms/ no puede importar templates/.",
             },
 
-            // 4. Prohibición de inversión model -> ui
+            // 3. Prohibición de inversión model -> ui
             {
               from: { element: { type: "entity" } },
               disallow: [{ to: { element: { type: SHARED_UI_TYPES } } }],
@@ -274,7 +277,7 @@ const eslintConfig = [
               allow: [{ to: { element: { type: "shared-ui-atoms" } } }],
             },
 
-            // 5. Aislamiento horizontal entre slices hermanos
+            // 4. Aislamiento horizontal entre slices hermanos
             {
               from: { element: { type: "widget" } },
               disallow: [{ to: { element: { type: "widget" } } }],
@@ -372,9 +375,23 @@ const eslintConfig = [
     },
   },
   {
-    // Único bloque no-restricted-imports (sin solapamientos Flat Config)
+    // Inviolabilidad global: producción nunca importa tests ni archivos Code Connect
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: TEST_AND_FIGMA_IGNORES,
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: INVIOLABILITY_IMPORT_PATTERNS,
+        },
+      ],
+    },
+  },
+  {
+    // Restricciones adicionales FSD en widgets/ y features/*/ui/ (conserva Inviolabilidad)
     files: ["src/widgets/**/*.{ts,tsx}", "src/features/**/ui/**/*.{ts,tsx}"],
     ignores: [
+      ...TEST_AND_FIGMA_IGNORES,
       // Deuda temporal A5.2 / A5.4 (retirar al migrar a entities/dispatch/api)
       "src/widgets/incidents-console/ui/IncidentsConsoleWidget.tsx",
       "src/features/dispatch/ui/LineDetailsDrawer.tsx",
@@ -383,6 +400,7 @@ const eslintConfig = [
       "no-restricted-imports": [
         "error",
         {
+          patterns: INVIOLABILITY_IMPORT_PATTERNS,
           paths: [
             {
               name: "zod",

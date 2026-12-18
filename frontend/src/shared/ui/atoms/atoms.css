@@ -414,7 +414,7 @@
 
 .bw-checkbox[aria-invalid="true"] {
   outline: var(--border-width-default) solid var(--border-danger);
-  outline-offset: var(--border-width-thin);
+  outline-offset: var(--border-width-default);
 }
 
 .bw-checkbox:disabled {

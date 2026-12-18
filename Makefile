@@ -1,6 +1,6 @@
 DIGEST_DIR := .digests
 
-.PHONY: help verify-governance db-up up down logs reset-cache migrate migrate-status migrate-new lint typecheck test digest digest-backend digest-backend-tests digest-frontend-core digest-frontend-ui digest-clean
+.PHONY: help verify-governance db-up up down logs reset-cache migrate migrate-status migrate-new lint typecheck test digest digest-root digest-backend digest-backend-tests digest-frontend-core digest-frontend-ui digest-clean
 
 help:
 	@echo "Comandos disponibles en Buswagen:"
@@ -17,6 +17,7 @@ help:
 	@echo "  make typecheck             - Verifica tipado estricto en frontend y backend"
 	@echo "  make test                  - Ejecuta suites de tests (pytest + vitest)"
 	@echo "  make digest                - Genera todos los digests fragmentados en $(DIGEST_DIR)/"
+	@echo "  make digest-root           - Digest de la raiz del proyecto, backend root y frontend root"
 	@echo "  make digest-backend        - Digest de backend/app"
 	@echo "  make digest-backend-tests  - Digest de backend/tests y migraciones Alembic"
 	@echo "  make digest-frontend-core  - Digest de frontend/src (shared, entities, features)"
@@ -68,6 +69,35 @@ test:
 	docker compose exec backend pytest
 	docker compose exec frontend npm test
 
+digest-root:
+	@command -v gitingest >/dev/null 2>&1 || (echo "ERROR: Instala gitingest con 'pipx install gitingest'" && exit 1)
+	@mkdir -p $(DIGEST_DIR)
+	gitingest . \
+		-e "$(DIGEST_DIR)/*" \
+		-e "backend/app/*" \
+		-e "backend/tests/*" \
+		-e "backend/alembic/versions/*" \
+		-e "backend/**/__pycache__/*" \
+		-e "backend/.venv/*" \
+		-e "backend/.pytest_cache/*" \
+		-e "backend/.mypy_cache/*" \
+		-e "backend/.ruff_cache/*" \
+		-e "*.pyc" \
+		-e "frontend/src/*" \
+		-e "frontend/public/*" \
+		-e "frontend/node_modules/*" \
+		-e "frontend/.next/*" \
+		-e "frontend/coverage/*" \
+		-e "frontend/next-env.d.ts" \
+		-e "*-lock.json" \
+		-e "*.lock" \
+		-e ".env" \
+		-e "**/.env" \
+		-e "**/.env.local" \
+		-e "**/.env.*.local" \
+		-s 102400 \
+		-o $(DIGEST_DIR)/project-root.txt
+
 digest-backend:
 	@command -v gitingest >/dev/null 2>&1 || (echo "ERROR: Instala gitingest con 'pipx install gitingest'" && exit 1)
 	@mkdir -p $(DIGEST_DIR)
@@ -76,7 +106,7 @@ digest-backend:
 digest-backend-tests:
 	@command -v gitingest >/dev/null 2>&1 || (echo "ERROR: Instala gitingest con 'pipx install gitingest'" && exit 1)
 	@mkdir -p $(DIGEST_DIR)
-	gitingest backend -i "tests/*" -i "alembic/versions/*" -e "**/__pycache__/*" -s 102400 -o $(DIGEST_DIR)/backend-tests.txt
+	gitingest backend -i "tests/*" -i "alembic/versions/*" -e "**/__pycache__/*" -e "*.pyc" -s 102400 -o $(DIGEST_DIR)/backend-tests.txt
 
 digest-frontend-core:
 	@command -v gitingest >/dev/null 2>&1 || (echo "ERROR: Instala gitingest con 'pipx install gitingest'" && exit 1)
@@ -88,7 +118,7 @@ digest-frontend-ui:
 	@mkdir -p $(DIGEST_DIR)
 	gitingest frontend/src -i "widgets/*" -i "app/*" -s 102400 -o $(DIGEST_DIR)/frontend-ui.txt
 
-digest: digest-backend digest-backend-tests digest-frontend-core digest-frontend-ui
+digest: digest-root digest-backend digest-backend-tests digest-frontend-core digest-frontend-ui
 	@wc -l $(DIGEST_DIR)/*.txt
 
 digest-clean:
