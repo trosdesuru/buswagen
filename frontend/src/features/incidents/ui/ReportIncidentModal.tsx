@@ -1,35 +1,46 @@
 "use client";
 
-import { useEffect, useMemo, useState, type SyntheticEvent } from "react";
-import type { DailyExpeditionItem } from "@entities/dispatch/model/dispatchTypes";
-import type {
-  IncidentCreatePayload,
-  IncidentSeverity,
-  IncidentType,
-} from "@entities/incident/model/incidentTypes";
+import { useMemo, useState, type SyntheticEvent } from "react";
+import type { DailyExpeditionItem } from "@entities/dispatch";
+import {
+  isIncidentSeverity,
+  isIncidentType,
+  type IncidentCreatePayload,
+  type IncidentSeverity,
+  type IncidentType,
+} from "@entities/incident";
 import { t } from "@shared/i18n";
-import { AppIcon } from "@shared/ui/atoms/AppIcon";
-import { Button } from "@shared/ui/atoms/Button";
-import { Card } from "@shared/ui/atoms/Card";
-import { Input } from "@shared/ui/atoms/Input";
-import { Select, type SelectOption } from "@shared/ui/atoms/Select";
-import { formatUtcTime } from "../model/incidentAdapter";
+import { formatOperationalTime } from "@shared/lib/date";
+import {
+  AppIcon,
+  Button,
+  Checkbox,
+  Input,
+  Select,
+  Textarea,
+  type SelectOption,
+} from "@shared/ui/atoms";
+import { AlertBanner, FormField } from "@shared/ui/molecules";
+import { Modal } from "@shared/ui/organisms";
 
-interface ReportIncidentModalProps {
-  expeditions: readonly DailyExpeditionItem[];
-  initialExpeditionId?: string | null;
-  isLoadingExpeditions: boolean;
-  isSubmitting: boolean;
-  errorMessage: string | null;
-  onClose: () => void;
-  onSubmit: (payload: IncidentCreatePayload) => Promise<void>;
+const REPORT_INCIDENT_FORM_ID = "report-incident-form";
+
+export interface ReportIncidentModalProps {
+  readonly expeditions: readonly DailyExpeditionItem[];
+  readonly initialExpeditionId?: string | null;
+  readonly isLoadingExpeditions: boolean;
+  readonly isSubmitting: boolean;
+  readonly errorMessage: string | null;
+  readonly onClose: () => void;
+  readonly onSubmit: (payload: IncidentCreatePayload) => Promise<void>;
 }
 
 interface ExpeditionFieldProps {
-  expeditions: readonly DailyExpeditionItem[];
-  isLoading: boolean;
-  selectedId: string;
-  onChange: (expeditionId: string) => void;
+  readonly expeditions: readonly DailyExpeditionItem[];
+  readonly isLoading: boolean;
+  readonly selectedId: string;
+  readonly disabled: boolean;
+  readonly onChange: (expeditionId: string) => void;
 }
 
 const INCIDENT_TYPE_OPTIONS: readonly SelectOption[] = [
@@ -48,7 +59,7 @@ const SEVERITY_OPTIONS: readonly SelectOption[] = [
 ];
 
 function formatExpeditionOption(exp: DailyExpeditionItem): string {
-  const windowLabel = `${formatUtcTime(exp.planned_start)}–${formatUtcTime(exp.planned_end)}`;
+  const windowLabel = `${formatOperationalTime(exp.planned_start)}–${formatOperationalTime(exp.planned_end)}`;
   const busLabel = exp.vehicle ? exp.vehicle.fleet_code : "Sin bus";
   const driverLabel = exp.driver ? exp.driver.full_name : "Sin conductor";
   return `${exp.service_code} (${exp.line.line_code} · ${windowLabel}) — ${busLabel} · ${driverLabel}`;
@@ -72,6 +83,7 @@ function ExpeditionSelectField({
   expeditions,
   isLoading,
   selectedId,
+  disabled,
   onChange,
 }: Readonly<ExpeditionFieldProps>) {
   const options = useMemo<SelectOption[]>(
@@ -85,29 +97,30 @@ function ExpeditionSelectField({
 
   if (isLoading) {
     return (
-      <div className="bw-incident-drawer__empty-note">
-        {t("common.loading")}
-      </div>
+      <p className="bw-incident-drawer__empty-note">{t("common.loading")}</p>
     );
   }
 
   if (options.length === 0) {
     return (
-      <div className="bw-incidents__feedback bw-incidents__feedback--warning">
+      <AlertBanner tone="warning" live="off">
         No hay expediciones activas o programadas para hoy.
-      </div>
+      </AlertBanner>
     );
   }
 
   return (
-    <Select
-      id="incident-expedition"
-      label="Expedición afectada"
-      required
-      options={options}
-      value={selectedId}
-      onChange={(event) => onChange(event.target.value)}
-    />
+    <FormField id="incident-expedition" label="Expedición afectada" required>
+      {(controlProps) => (
+        <Select
+          {...controlProps}
+          options={options}
+          value={selectedId}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+    </FormField>
   );
 }
 
@@ -142,18 +155,6 @@ export function ReportIncidentModal({
     reportableExpeditions,
   );
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !isSubmitting) {
-        onClose();
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isSubmitting, onClose]);
-
   const trimmedTitle = title.trim();
   const canSubmit =
     !isSubmitting &&
@@ -178,159 +179,147 @@ export function ReportIncidentModal({
     });
   }
 
-  return (
-    <dialog
-      open
-      aria-modal="true"
-      aria-labelledby="report-incident-modal-title"
-      className="bw-incident-modal"
-    >
-      <button
-        type="button"
-        aria-label={t("common.close")}
-        disabled={isSubmitting}
+  const modalFooter = (
+    <>
+      <Button
+        variant="secondary"
+        size="sm"
         onClick={onClose}
-        className="bw-incident-modal__backdrop"
-      />
-
-      <Card
-        variant="elevated"
-        padding="none"
-        className="bw-incident-modal__panel"
+        disabled={isSubmitting}
       >
-        <header className="bw-incident-modal__header">
-          <div className="bw-incident-modal__heading">
-            <span className="bw-incident-modal__icon" aria-hidden="true">
-              <AppIcon name="alert" size={20} />
-            </span>
-            <div>
-              <h2
-                id="report-incident-modal-title"
-                className="bw-incident-modal__title"
-              >
-                {t("incidents.reportAction")}
-              </h2>
-              <p className="bw-incident-modal__subtitle">
-                Registra un parte en tiempo real asociado a una expedición de
-                hoy.
-              </p>
-            </div>
-          </div>
+        {t("common.cancel")}
+      </Button>
+      <Button
+        type="submit"
+        form={REPORT_INCIDENT_FORM_ID}
+        variant="primary"
+        size="sm"
+        isLoading={isSubmitting}
+        disabled={!canSubmit}
+      >
+        {t("incidents.reportAction")}
+      </Button>
+    </>
+  );
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label={t("common.close")}
-          >
-            <AppIcon name="close" />
-          </Button>
-        </header>
+  return (
+    <Modal
+      open
+      size="md"
+      title={t("incidents.reportAction")}
+      subtitle="Registra un parte en tiempo real asociado a una expedición de hoy."
+      leading={
+        <span className="bw-incident-modal__icon" aria-hidden="true">
+          <AppIcon name="alert" size={20} />
+        </span>
+      }
+      closeLabel={t("common.close")}
+      closeDisabled={isSubmitting}
+      footer={modalFooter}
+      onClose={onClose}
+    >
+      <form
+        id={REPORT_INCIDENT_FORM_ID}
+        onSubmit={(event) => void handleSubmit(event)}
+        className="bw-incident-drawer__form"
+      >
+        <ExpeditionSelectField
+          expeditions={reportableExpeditions}
+          isLoading={isLoadingExpeditions}
+          selectedId={effectiveExpeditionId}
+          disabled={isSubmitting}
+          onChange={setSelectedExpeditionId}
+        />
 
-        <form
-          onSubmit={(event) => void handleSubmit(event)}
-          className="bw-incident-modal__form"
+        <div className="bw-incident-modal__grid">
+          <FormField id="incident-type" label="Tipo de incidencia">
+            {(controlProps) => (
+              <Select
+                {...controlProps}
+                options={INCIDENT_TYPE_OPTIONS}
+                value={incidentType}
+                disabled={isSubmitting}
+                onChange={(event) => {
+                  const nextType = event.target.value;
+                  if (isIncidentType(nextType)) {
+                    setIncidentType(nextType);
+                  }
+                }}
+              />
+            )}
+          </FormField>
+
+          <FormField id="incident-severity" label="Severidad">
+            {(controlProps) => (
+              <Select
+                {...controlProps}
+                options={SEVERITY_OPTIONS}
+                value={severity}
+                disabled={isSubmitting}
+                onChange={(event) => {
+                  const nextSeverity = event.target.value;
+                  if (isIncidentSeverity(nextSeverity)) {
+                    setSeverity(nextSeverity);
+                  }
+                }}
+              />
+            )}
+          </FormField>
+        </div>
+
+        <FormField
+          id="incident-title"
+          label="Resumen breve (mínimo 4 caracteres)"
+          required
         >
-          <ExpeditionSelectField
-            expeditions={reportableExpeditions}
-            isLoading={isLoadingExpeditions}
-            selectedId={effectiveExpeditionId}
-            onChange={setSelectedExpeditionId}
-          />
-
-          <div className="bw-incident-modal__grid">
-            <Select
-              id="incident-type"
-              label="Tipo de incidencia"
-              options={INCIDENT_TYPE_OPTIONS}
-              value={incidentType}
-              onChange={(event) =>
-                setIncidentType(event.target.value as IncidentType)
-              }
+          {(controlProps) => (
+            <Input
+              {...controlProps}
+              minLength={4}
+              maxLength={140}
+              value={title}
+              disabled={isSubmitting}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Ej. Pérdida de presión en puerta central en Plaza Cataluña"
             />
+          )}
+        </FormField>
 
-            <Select
-              id="incident-severity"
-              label="Severidad"
-              options={SEVERITY_OPTIONS}
-              value={severity}
-              onChange={(event) =>
-                setSeverity(event.target.value as IncidentSeverity)
-              }
-            />
-          </div>
-
-          <Input
-            id="incident-title"
-            label="Resumen breve (mínimo 4 caracteres)"
-            required
-            minLength={4}
-            maxLength={140}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="Ej. Pérdida de presión en puerta central en Plaza Cataluña"
-          />
-
-          <div className="bw-field bw-field--full">
-            <label htmlFor="incident-description" className="bw-field__label">
-              Detalles operativos (opcional)
-            </label>
-            <textarea
-              id="incident-description"
+        <FormField
+          id="incident-description"
+          label="Detalles operativos (opcional)"
+        >
+          {(controlProps) => (
+            <Textarea
+              {...controlProps}
               rows={3}
               maxLength={500}
               value={description}
+              disabled={isSubmitting}
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Ubicación exacta, estado del pasaje o necesidad de grúa/relevo..."
-              className="bw-incident-textarea"
             />
-          </div>
+          )}
+        </FormField>
 
-          <label className="bw-incident-drawer__checkbox">
-            <input
-              type="checkbox"
-              checked={markExpeditionAsIncident}
-              onChange={(event) =>
-                setMarkExpeditionAsIncident(event.target.checked)
-              }
-            />
-            <span>
-              Marcar inmediatamente la expedición en estado{" "}
-              <strong>Incidencia</strong> en la Torre de Control
-            </span>
-          </label>
+        <label className="bw-incident-drawer__checkbox">
+          <Checkbox
+            checked={markExpeditionAsIncident}
+            disabled={isSubmitting}
+            onChange={(event) =>
+              setMarkExpeditionAsIncident(event.target.checked)
+            }
+          />
+          <span>
+            Marcar inmediatamente la expedición en estado{" "}
+            <strong>Incidencia</strong> en la Torre de Control
+          </span>
+        </label>
 
-          {errorMessage ? (
-            <div
-              role="alert"
-              className="bw-incidents__feedback bw-incidents__feedback--danger"
-            >
-              {errorMessage}
-            </div>
-          ) : null}
-
-          <footer className="bw-incident-modal__footer">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              isLoading={isSubmitting}
-              disabled={!canSubmit}
-            >
-              {t("incidents.reportAction")}
-            </Button>
-          </footer>
-        </form>
-      </Card>
-    </dialog>
+        {errorMessage ? (
+          <AlertBanner tone="danger">{errorMessage}</AlertBanner>
+        ) : null}
+      </form>
+    </Modal>
   );
 }

@@ -392,9 +392,8 @@ const eslintConfig = [
     files: ["src/widgets/**/*.{ts,tsx}", "src/features/**/ui/**/*.{ts,tsx}"],
     ignores: [
       ...TEST_AND_FIGMA_IGNORES,
-      // Deuda temporal A5.2 / A5.4 (retirar al migrar a entities/dispatch/api)
+      // Deuda temporal A5.4 (retirar al migrar a entities/dispatch/api)
       "src/widgets/incidents-console/ui/IncidentsConsoleWidget.tsx",
-      "src/features/dispatch/ui/LineDetailsDrawer.tsx",
     ],
     rules: {
       "no-restricted-imports": [
